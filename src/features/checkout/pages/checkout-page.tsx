@@ -205,6 +205,8 @@ export function CheckoutPage({
                 ? 'Đang xử lý...'
                 : paymentMethod === CheckoutPaymentMethod.VNPAY
                 ? 'Đặt hàng & Thanh toán VNPay'
+                : paymentMethod === CheckoutPaymentMethod.BANK_TRANSFER
+                ? 'Đặt hàng & Lấy mã QR'
                 : 'Đặt hàng'
             }
           />

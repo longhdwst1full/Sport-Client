@@ -25,6 +25,7 @@ export function OrderPaymentPanel({
     error,
     view,
     canSubmit,
+    awaitingAutoConfirm,
     canRetryVnpay,
     file,
     setFile,
@@ -132,6 +133,54 @@ export function OrderPaymentPanel({
         <div className="mt-4 flex items-center gap-2.5 rounded-2xl bg-success-50 border border-success-200/80 p-3.5 text-sm font-bold text-success-800">
           <CheckCircle2 className="size-5 shrink-0 text-success-600" />
           <span>Đã xác nhận thanh toán đủ tiền thành công.</span>
+        </div>
+      )}
+
+      {/* Chuyển khoản QR tự xác nhận (SePay) */}
+      {awaitingAutoConfirm && view.bankTransfer && (
+        <div className="mt-4 rounded-2xl border border-neutral-200/90 bg-white p-4 sm:p-5 shadow-sm">
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+            {view.bankTransfer.qrImageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element -- ảnh QR động từ host tin cậy, không cần tối ưu ảnh
+              <img
+                src={view.bankTransfer.qrImageUrl}
+                alt={`Mã QR chuyển khoản ${view.bankTransfer.amountLabel} với nội dung ${view.bankTransfer.transferContent}`}
+                width={208}
+                height={208}
+                className="size-52 shrink-0 rounded-xl border border-neutral-200 bg-white"
+              />
+            )}
+            <dl className="w-full space-y-2.5 text-xs">
+              {([
+                ['Ngân hàng', view.bankTransfer.bankCode, null],
+                ['Số tài khoản', view.bankTransfer.accountNumber, view.bankTransfer.accountNumber],
+                ...(view.bankTransfer.accountHolder ? [['Chủ tài khoản', view.bankTransfer.accountHolder, null]] : []),
+                ['Số tiền', view.bankTransfer.amountLabel, null],
+                ['Nội dung', view.bankTransfer.transferContent, view.bankTransfer.transferContent],
+              ] as Array<[string, string, string | null]>).map(([label, value, copy]) => (
+                <div key={label} className="flex items-center justify-between gap-3 border-b border-neutral-100 pb-2 last:border-0">
+                  <dt className="text-neutral-500">{label}</dt>
+                  <dd className="flex items-center gap-1.5 text-right font-mono font-semibold text-neutral-900 break-all">
+                    {value}
+                    {copy && (
+                      <CopyButton
+                        value={copy}
+                        className="grid size-8 place-items-center rounded-lg text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-700 focus-ring-tight"
+                        title={`Sao chép ${label.toLowerCase()}`}
+                        aria-label={`Sao chép ${label.toLowerCase()}`}
+                        idleIcon={<CreditCard className="size-3.5" />}
+                        copiedIcon={<CheckCircle2 className="size-3.5 text-success-600" />}
+                      />
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <p className="mt-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs leading-5 text-amber-800">
+            Chuyển <strong>đúng số tiền</strong> và <strong>đúng nội dung</strong> ở trên để đơn được xác nhận tự động,
+            thường trong vài giây. Trang sẽ tự cập nhật khi ngân hàng báo tiền về — bạn không cần gửi ảnh chuyển khoản.
+          </p>
         </div>
       )}
 

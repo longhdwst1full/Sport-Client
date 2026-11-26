@@ -1,10 +1,10 @@
 # Storefront Orders — maintenance note
 
-> **Document version:** 1.11.0
+> **Document version:** 1.12.0
 >
-> **Last updated:** 2026-11-16
+> **Last updated:** 2026-11-26
 >
-> **Change summary:** SECURITY: `redirectUrl` của cổng thanh toán chỉ được dùng khi là `https:` tới domain VNPay (`model/payment-redirect.ts`); URL khác → `null`, UI coi như cổng chưa sẵn sàng.
+> **Change summary:** Chuyển khoản QR tự xác nhận (SePay): panel thanh toán hiện QR + tài khoản + nội dung (`instruction.bankTransfer`), không đòi ảnh bằng chứng khi đang chờ, hỏi lại 5 giây/lần tới khi tiền về; ảnh QR chỉ nhận từ `qr.sepay.vn`. Trước đó: SECURITY: `redirectUrl` của cổng thanh toán chỉ được dùng khi là `https:` tới domain VNPay (`model/payment-redirect.ts`); URL khác → `null`, UI coi như cổng chưa sẵn sàng.
 
 ## Phạm vi và ranh giới
 
@@ -19,6 +19,13 @@
 - Payment mutation cập nhật Payment detail và invalidate cả Order detail lẫn mọi trang Account Order list vì `paymentStatus` là summary của Order.
 - Lỗi localStorage sau khi server tạo Order không được biến thành lỗi đặt hàng; UI cảnh báo khách lưu mã đơn/liên hệ cửa hàng.
 - DTO/request chỉ nhập từ `src/generated/api/orders`; không hard-code endpoint.
+
+## Chuyển khoản QR tự xác nhận (SePay)
+
+- API trả `instruction.bankTransfer` (`provider = SEPAY`) cho đơn `BANK_TRANSFER` khi SePay bật và payment còn hạn. `toPaymentDetailView` map sang `view.bankTransfer`; `OrderPaymentPanel` hiện QR, ngân hàng, số tài khoản, số tiền, nội dung (có nút sao chép).
+- Đang chờ tiền (`PENDING` + có `bankTransfer`): `awaitingAutoConfirm` → ẩn form gửi ảnh, `useOrderPayment` hỏi lại mỗi 5 giây; khi trạng thái rời `PENDING` thì gọi `onPaymentChanged` (làm mới đơn). Lệch tiền (`NEED_REVIEW`) hoặc bị từ chối (`FAILED`) → form gửi ảnh hiện lại để nhân viên đối soát.
+- SECURITY: `qrImageUrl` đi qua `trustedBankQrUrl` (https + đúng host `qr.sepay.vn`); host khác → bỏ ảnh, vẫn hiện tài khoản + nội dung để chuyển tay.
+- Sau khi đặt `BANK_TRANSFER`, checkout chuyển thẳng sang `/orders/<orderNo>` để khách thấy QR. Danh sách phương thức ở checkout do API quyết định (`listCheckoutPaymentMethods`, xem checkout README).
 
 ## Tra cứu đơn bằng OTP email (V1.1)
 

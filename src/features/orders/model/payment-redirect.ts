@@ -26,3 +26,23 @@ export function trustedPaymentRedirectUrl(raw: string | null | undefined): strin
   }
   return url.protocol === 'https:' && isVnpayHost(url.hostname) && !url.username && !url.password ? url.href : null;
 }
+
+/** Ảnh QR VietQR do SePay dựng sẵn số tiền + nội dung (`BankTransferPaymentProvider` bên API). */
+const BANK_QR_HOST = 'qr.sepay.vn';
+
+/**
+ * SECURITY: `qrImageUrl` đi thẳng vào `<img src>`. Chỉ nhận `https:` tới đúng host QR của SePay, để dữ liệu sai/bị
+ * chèn không nhúng ảnh QR của bên khác (QR trỏ tới tài khoản lạ) đúng lúc khách sắp chuyển tiền.
+ */
+export function trustedBankQrUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  return url.protocol === 'https:' && url.hostname.toLowerCase() === BANK_QR_HOST && !url.username && !url.password
+    ? url.href
+    : null;
+}

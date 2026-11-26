@@ -79,6 +79,7 @@ export const paymentEvidenceStatusLabels: Record<PaymentEvidenceStatus, string> 
 export const paymentProviderLabels: Record<string, string> = {
   INTERNAL_COD: 'Thu hộ khi nhận hàng (COD)',
   VNPAY: 'Cổng thanh toán VNPay',
+  SEPAY: 'Chuyển khoản QR (tự xác nhận)',
 };
 
 /**

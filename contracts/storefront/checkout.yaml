@@ -41,6 +41,20 @@ paths:
       summary: Estimate the shipping fee for cart lines and a recipient area (no side effects)
       tags:
         - Storefront Guest Checkout
+  /api/v1/checkouts/payment-methods:
+    get:
+      operationId: listCheckoutPaymentMethods
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutPaymentMethodsDto"
+      summary: Phương thức thanh toán Storefront đang nhận (theo công tắc VNPay/SePay)
+      tags:
+        - Storefront Guest Checkout
   /api/v1/checkouts/guest/quote:
     post:
       operationId: quoteGuestCheckout
@@ -328,6 +342,20 @@ components:
       enum:
         - COD
         - VNPAY
+        - BANK_TRANSFER
+    CheckoutPaymentMethodsDto:
+      type: object
+      properties:
+        methods:
+          type: array
+          example:
+            - COD
+            - BANK_TRANSFER
+          description: Phương thức Storefront đang nhận (COD luôn có; VNPAY/BANK_TRANSFER theo công tắc VNPAY_ENABLED/SEPAY_ENABLED và cấu hình).
+          items:
+            $ref: "#/components/schemas/CheckoutPaymentMethod"
+      required:
+        - methods
     CheckoutQuoteDto:
       type: object
       properties:
@@ -348,7 +376,7 @@ components:
         branchName:
           type: string
         paymentMethod:
-          description: Checkout mới từ Storefront chỉ có COD/VNPAY; BANK_TRANSFER chỉ xuất hiện ở báo giá cũ.
+          description: "Checkout từ Storefront: COD/VNPAY/BANK_TRANSFER (QR SePay)."
           allOf:
             - $ref: "#/components/schemas/CheckoutQuotePaymentMethod"
         shippingMethod:
@@ -446,7 +474,7 @@ components:
         - BANK_TRANSFER
         - COD
         - VNPAY
-      description: Checkout mới từ Storefront chỉ có COD/VNPAY; BANK_TRANSFER chỉ xuất hiện ở báo giá cũ.
+      description: "Checkout từ Storefront: COD/VNPAY/BANK_TRANSFER (QR SePay)."
     CheckoutQuoteStatus:
       type: string
       enum:
@@ -611,7 +639,7 @@ components:
           $ref: "#/components/schemas/CheckoutRecipientDto"
         paymentMethod:
           example: COD
-          description: Storefront chỉ nhận COD hoặc VNPAY. BANK_TRANSFER bị từ chối (400 VALIDATION_ERROR); chuyển khoản thủ công chỉ dùng ở POS.
+          description: COD, VNPAY hoặc BANK_TRANSFER (chuyển khoản QR tự xác nhận qua SePay). Phương thức đang tắt trả 400 CHECKOUT_PAYMENT_METHOD_UNAVAILABLE.
           allOf:
             - $ref: "#/components/schemas/CheckoutPaymentMethod"
         requestShippingConsultation:

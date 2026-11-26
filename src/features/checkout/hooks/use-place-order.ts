@@ -205,6 +205,11 @@ export function usePlaceOrder({
       // Lỗi không chặn thanh toán: cờ khôi phục còn nguyên nên lần mở app sau sẽ thử lại.
       if (confirmed.context.mode === 'ACCOUNT') await restoreAccountCartFromDevice().catch(() => undefined);
       if (paymentMethod === 'VNPAY' && (await redirectToVnpay(order))) return;
+      // Chuyển khoản QR: mở thẳng trang đơn có mã QR + nội dung chuyển khoản (đơn tự xác nhận khi tiền về).
+      if (paymentMethod === 'BANK_TRANSFER') {
+        window.location.assign(`/orders/${encodeURIComponent(order.orderNo)}`);
+        return;
+      }
       setPlacedOrder(order);
       toast({
         type: order.guestAccessPersisted === false ? 'warning' : 'success',

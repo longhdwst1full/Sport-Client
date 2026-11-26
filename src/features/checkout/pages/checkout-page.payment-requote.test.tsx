@@ -98,6 +98,12 @@ vi.mock('../api/checkout.workflow', async () => {
 // Màn thành công dùng view model đơn thật; test chỉ cần biết đã tới bước này.
 vi.mock('../components/checkout-success', () => ({ CheckoutSuccess: () => <p>đặt hàng xong</p> }));
 
+// API quyết định phương thức hiển thị (công tắc VNPAY_ENABLED/SEPAY_ENABLED): test này cần cả ba lựa chọn.
+vi.mock('@/generated/api/checkout/checkout', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useListCheckoutPaymentMethods: () => ({ data: { methods: ['COD', 'VNPAY', 'BANK_TRANSFER'] } }),
+}));
+
 vi.mock('@/generated/api/customer/customer', () => ({
   listCustomerAddresses: vi.fn().mockResolvedValue([]),
 }));

@@ -3,7 +3,7 @@ import { vndMoney } from '@/shared/format/money';
 import { formatDateTime } from '@/shared/format/date-time';
 import { paymentEvidenceStatusLabels, paymentProviderLabels, paymentStatusLabels } from './order.constants';
 import { paymentMethodLabels } from './order.mapper';
-import { trustedPaymentRedirectUrl } from './payment-redirect';
+import { trustedBankQrUrl, trustedPaymentRedirectUrl } from './payment-redirect';
 
 export interface PaymentEvidenceView {
   id: string;
@@ -13,6 +13,18 @@ export interface PaymentEvidenceView {
   statusLabel: string;
   submittedLabel: string;
   reviewReason: string | null;
+}
+
+/** Chuyển khoản QR tự xác nhận (SePay): quét QR hoặc nhập tay đúng số tiền + nội dung thì đơn tự được xác nhận. */
+export interface BankTransferView {
+  bankCode: string;
+  accountNumber: string;
+  accountHolder: string | null;
+  amountLabel: string;
+  /** Nội dung BẮT BUỘC: sai nội dung thì hệ thống không tự khớp đơn. */
+  transferContent: string;
+  /** Null khi URL ảnh QR không phải host tin cậy: UI vẫn hiện tài khoản + nội dung để chuyển tay. */
+  qrImageUrl: string | null;
 }
 
 export interface PaymentDetailView {
@@ -32,6 +44,8 @@ export interface PaymentDetailView {
   providerLabel: string;
   customerMessage: string;
   redirectUrl: string | null;
+  /** Null khi không dùng chuyển khoản QR (COD, VNPay, chuyển khoản thủ công, hoặc đã hết hạn). */
+  bankTransfer: BankTransferView | null;
   version: string;
   evidences: PaymentEvidenceView[];
 }
@@ -53,6 +67,16 @@ export function toPaymentDetailView(dto: PaymentDetailDto): PaymentDetailView {
     customerMessage: dto.instruction.customerMessage,
     // URL không phải cổng VNPay https → null: nút thanh toán ẩn, UI báo cổng chưa sẵn sàng.
     redirectUrl: trustedPaymentRedirectUrl(dto.instruction.redirectUrl),
+    bankTransfer: dto.instruction.bankTransfer
+      ? {
+        bankCode: dto.instruction.bankTransfer.bankCode,
+        accountNumber: dto.instruction.bankTransfer.accountNumber,
+        accountHolder: dto.instruction.bankTransfer.accountHolder ?? null,
+        amountLabel: vndMoney.format(dto.instruction.bankTransfer.amount),
+        transferContent: dto.instruction.bankTransfer.transferContent,
+        qrImageUrl: trustedBankQrUrl(dto.instruction.bankTransfer.qrImageUrl),
+      }
+      : null,
     version: dto.version,
     evidences: dto.evidences.map((evidence) => ({
       id: evidence.id,
