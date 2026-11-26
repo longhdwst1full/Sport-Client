@@ -57,6 +57,12 @@ paths:
             application/json:
               schema:
                 $ref: ./_components.yaml#/components/schemas/ErrorResponseDto
+        "409":
+          description: Không có dòng hàng đã mua nào đang chờ đánh giá, hoặc đã giữ quá 10 ảnh chưa gắn bài trong 24 giờ
+          content:
+            application/json:
+              schema:
+                $ref: ./_components.yaml#/components/schemas/ErrorResponseDto
       security:
         - bearer: []
       summary: Tạo chữ ký upload ảnh đánh giá cho khách đã đăng nhập

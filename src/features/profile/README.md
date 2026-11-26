@@ -1,7 +1,7 @@
 # Profile feature
 
-> **Version:** 2.1.1 · **Last updated:** 2026-10-06
-> **Change summary:** Gỡ tab tra cứu bảo hành cùng fixture `MOCK_WARRANTIES` và cờ `FEATURE_FLAGS.WARRANTY_LOOKUP`; chưa có API bảo hành.
+> **Version:** 2.2.0 · **Last updated:** 2026-11-26
+> **Change summary:** Đổi email/SĐT ở hồ sơ phải nhập mật khẩu hiện tại (`currentPassword`).
 
 ## Cài đặt tài khoản
 
@@ -15,6 +15,11 @@
 **Email và số điện thoại ở đây cũng là định danh đăng nhập.** Backend ghi đồng thời sang `users` và
 `customers` trong một transaction. V1 chưa có xác thực email/OTP nên đổi là có hiệu lực ngay — giới
 hạn đã biết, khi có xác thực thì tách thành luồng riêng có bước xác nhận.
+
+SECURITY (2026-11-26): đổi email hoặc SĐT phải nhập lại **mật khẩu hiện tại** (`currentPassword`; API trả
+`CURRENT_PASSWORD_REQUIRED` / `CURRENT_PASSWORD_INCORRECT`). Ô mật khẩu chỉ hiện khi khách sửa một trong hai
+trường, và bị xoá khỏi state sau khi gửi. Lý do: access token lộ (XSS, máy dùng chung) không được đủ để đổi
+email rồi "quên mật khẩu" về email mới — tức chiếm tài khoản vĩnh viễn.
 
 Bản trước hiển thị thông tin chỉ đọc kèm câu "liên hệ chăm sóc khách hàng để thay đổi", vì Storefront
 Auth khi đó chưa có operation nào cho việc này.
@@ -73,5 +78,6 @@ TanStack Query sở hữu sổ địa chỉ. `staleTime: 0`, `gcTime: 0` và que
 
 | Version | Date | Change summary |
 | --- | --- | --- |
+| 2.2.0 | 2026-11-26 | Form hồ sơ: ô mật khẩu hiện tại khi đổi email/SĐT (API `currentPassword`). |
 | 2.1.1 | 2026-10-06 | `EMPTY_LOCATION`/`toCode`/`joinAddress` chuyển sang `@/features/address` (`EMPTY_SELECTED_ADDRESS`, `toSelectedAddressData`, `joinAddressParts`); `toSelectorInitialData` giờ gọi `toSelectedAddressData(…, { dropNamesWithoutCode: true })`. Checkbox/nút dùng primitive foundation. |
 | 2.1.0 | 2026-09-25 | Gỡ tab tra cứu bảo hành. |

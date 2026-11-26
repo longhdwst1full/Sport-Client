@@ -53,6 +53,17 @@ describe('buildSignedUploadForm', () => {
   });
 });
 
+describe('buildSignedUploadForm with a signed transformation', () => {
+  it('sends the signed incoming transformation verbatim', () => {
+    const form = buildSignedUploadForm(image(), { ...ticket, transformation: 'c_limit,w_2560,h_2560' });
+    expect(form.get('transformation')).toBe('c_limit,w_2560,h_2560');
+  });
+
+  it('omits transformation when the API did not sign one', () => {
+    expect(buildSignedUploadForm(image(), { ...ticket, transformation: null }).has('transformation')).toBe(false);
+  });
+});
+
 describe('uploadSignedMedia', () => {
   it('rejects an unsupported MIME type before requesting a signature', async () => {
     const requestTicket = vi.fn();

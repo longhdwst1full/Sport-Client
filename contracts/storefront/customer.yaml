@@ -138,6 +138,7 @@ paths:
       tags:
         - Storefront Customer
     patch:
+      description: Đổi email hoặc số điện thoại (định danh đăng nhập) phải gửi kèm `currentPassword`.
       operationId: updateCustomerProfile
       parameters: []
       requestBody:
@@ -154,7 +155,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/CustomerProfileDto"
         "400":
-          description: ""
+          description: Dữ liệu không hợp lệ; CURRENT_PASSWORD_REQUIRED / CURRENT_PASSWORD_INCORRECT khi đổi email/SĐT
           content:
             application/json:
               schema:
@@ -423,6 +424,11 @@ components:
         marketingConsent:
           type: boolean
           description: Khách có đồng ý nhận tin khuyến mãi
+        currentPassword:
+          type: string
+          format: password
+          maxLength: 128
+          description: Mật khẩu hiện tại. BẮT BUỘC khi đổi email hoặc số điện thoại (định danh đăng nhập); thiếu → 400 CURRENT_PASSWORD_REQUIRED, sai → 400 CURRENT_PASSWORD_INCORRECT.
       required:
         - expectedVersion
   securitySchemes:

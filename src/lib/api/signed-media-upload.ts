@@ -37,6 +37,11 @@ export interface SignedMediaUploadTicket {
   overwrite: boolean;
   uniqueFilename: boolean;
   maxBytes: number;
+  /**
+   * Incoming transformation API đã ký (thu nhỏ ảnh quá lớn); `null`/thiếu = không ký. CONTRACT: khác null thì
+   * PHẢI gửi nguyên văn, nếu không Cloudinary từ chối chữ ký. Tuỳ chọn để chạy được với contract cũ.
+   */
+  transformation?: string | null;
 }
 
 /** Phản hồi của nhà cung cấp, đã đổi sang camelCase. */
@@ -64,7 +69,10 @@ export function signedImageContentType(file: File): SignedImageMimeType {
   return file.type;
 }
 
-/** Đúng 9 trường mà chữ ký của API phủ; thêm/bớt trường làm nhà cung cấp từ chối chữ ký. */
+/**
+ * Đúng các trường mà chữ ký của API phủ (9 trường, thêm `transformation` khi API ký nó); thêm/bớt trường
+ * làm nhà cung cấp từ chối chữ ký.
+ */
 export function buildSignedUploadForm(file: File, ticket: SignedMediaUploadTicket): FormData {
   const form = new FormData();
   form.set('file', file);
@@ -76,6 +84,7 @@ export function buildSignedUploadForm(file: File, ticket: SignedMediaUploadTicke
   form.set('allowed_formats', ticket.allowedFormats.join(','));
   form.set('overwrite', String(ticket.overwrite));
   form.set('unique_filename', String(ticket.uniqueFilename));
+  if (ticket.transformation) form.set('transformation', ticket.transformation);
   return form;
 }
 

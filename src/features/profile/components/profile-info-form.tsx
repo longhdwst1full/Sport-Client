@@ -19,6 +19,7 @@ export function ProfileInfoForm({ profile }: { profile: CustomerProfileDto }) {
     email: profile.email ?? '',
     phone: profile.phone ?? '',
     marketingConsent: profile.marketingConsent,
+    currentPassword: '',
   }));
   const { mutation: updateProfile, notice: profileNotice, error: profileError } = useUpdateProfile();
   const fieldId = useId();
@@ -26,6 +27,11 @@ export function ProfileInfoForm({ profile }: { profile: CustomerProfileDto }) {
   // Hồ sơ cũ có thể chưa có SĐT/email: chỉ bắt buộc định dạng khi khách nhập.
   const emailMessage = touched.email ? emailError(form.email) : undefined;
   const phoneMessage = touched.phone ? phoneError(form.phone, { required: false }) : undefined;
+  // SECURITY: email/SĐT là định danh đăng nhập; API bắt nhập lại mật khẩu khi đổi (CURRENT_PASSWORD_REQUIRED).
+  // So sánh lỏng (email không phân biệt hoa thường, SĐT chỉ xét chữ số) — backend vẫn quyết định cuối.
+  const identityChanged =
+    form.email.trim().toLowerCase() !== (profile.email ?? '').trim().toLowerCase()
+    || form.phone.replace(/\D/g, '') !== (profile.phone ?? '').replace(/\D/g, '');
 
   return (
     <form
@@ -43,7 +49,11 @@ export function ProfileInfoForm({ profile }: { profile: CustomerProfileDto }) {
             email: form.email.trim(),
             phone: form.phone.trim(),
             marketingConsent: form.marketingConsent,
+            ...(identityChanged ? { currentPassword: form.currentPassword } : {}),
           },
+        }, {
+          // Không giữ mật khẩu trong state sau khi gửi xong.
+          onSettled: () => setForm((c) => ({ ...c, currentPassword: '' })),
         });
       }}
     >
@@ -107,6 +117,28 @@ export function ProfileInfoForm({ profile }: { profile: CustomerProfileDto }) {
         Email và số điện thoại cũng là thông tin dùng để đăng nhập. Đổi xong, lần sau bạn cần
         dùng thông tin mới để vào tài khoản.
       </p>
+
+      {identityChanged && (
+        <div>
+          <Field label="Mật khẩu hiện tại" labelClassName={PROFILE_LABEL_CLASS}>
+            <TextInput
+              id={`${fieldId}-current-password`}
+              required
+              type="password"
+              autoComplete="current-password"
+              maxLength={128}
+              value={form.currentPassword}
+              onChange={(event) => setForm((c) => ({ ...c, currentPassword: event.target.value }))}
+              aria-describedby={`${fieldId}-current-password-hint`}
+              size="md"
+              className="mt-1.5"
+            />
+          </Field>
+          <p id={`${fieldId}-current-password-hint`} className="mt-1 text-2xs text-neutral-600">
+            Đổi email hoặc số điện thoại cần xác nhận bằng mật khẩu hiện tại.
+          </p>
+        </div>
+      )}
 
       <Checkbox
         checked={form.marketingConsent}
