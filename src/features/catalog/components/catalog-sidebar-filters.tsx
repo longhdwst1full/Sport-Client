@@ -308,15 +308,15 @@ export function CatalogFilterGroups({
 
       {/* Availability */}
       <div className={isSidebar ? 'border-t border-neutral-100 pt-5' : undefined}>
-        <label className={`flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-neutral-800 ${isSidebar ? 'px-3' : ''}`}>
+        <label className={`flex cursor-pointer items-center gap-2 text-xs font-semibold text-neutral-800 ${isSidebar ? 'px-3' : ''}`}>
           <input
             type="checkbox"
             checked={inStockOnly}
             onChange={(event) => onToggleInStock(event.target.checked)}
-            className={`size-4 cursor-pointer rounded border-neutral-300 accent-neutral-900 ${FOCUS_RING}`}
+            className={`size-4 shrink-0 cursor-pointer rounded border-neutral-300 accent-neutral-900 ${FOCUS_RING}`}
           />
-          <PackageCheck aria-hidden className="size-3.5 text-neutral-900" />
-          Chỉ hiện sản phẩm còn hàng
+          <PackageCheck aria-hidden className="size-3.5 shrink-0 text-neutral-900" />
+          <span className="leading-snug">Còn hàng</span>
         </label>
       </div>
     </>

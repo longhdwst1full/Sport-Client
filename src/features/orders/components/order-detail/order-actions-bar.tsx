@@ -1,90 +1,63 @@
 import Link from 'next/link';
-import { ArrowLeft, Headphones, Printer, RotateCcw, ShoppingBag, X } from 'lucide-react';
+import { Printer, RotateCcw, ShoppingBag, X } from 'lucide-react';
 import { Button, buttonVariants } from '@/foundation/components/buttons';
 import { ORDER_STATUS } from '../../model/order.constants';
 
-/** Nút trong thanh hành động: chữ nhỏ đậm, đệm ngang 16px. */
-const ACTION_CLASS = 'px-4 text-xs font-bold';
+const ACTION_CLASS = 'px-3.5 text-xs font-semibold';
 
 /**
- * Hành động sau bán: mua tiếp, mua lại cả đơn (đơn hoàn tất), về danh sách đơn (tài khoản). Nút hủy chỉ
- * hiện khi đơn còn hủy được; ngoài ra (trừ đơn đã hủy) thay bằng nút mở hỗ trợ.
+ * Thanh hành động gọn của đơn: mua tiếp, mua lại cả đơn (khi hoàn tất), in biên lai,
+ * và huỷ đơn (khi còn chờ xác nhận).
  */
 export function OrderActionsBar({
   orderStatus,
-  isAuthenticated,
   canCancel,
   onReorderAll,
   onOpenCancel,
-  onOpenSupport,
   onPrintReceipt,
 }: {
   orderStatus: string;
-  isAuthenticated: boolean;
+  isAuthenticated?: boolean;
   canCancel: boolean;
   onReorderAll: () => void;
   onOpenCancel: () => void;
-  onOpenSupport: () => void;
-  /** D16: in biên lai nội bộ; không hiện với đơn đã huỷ. */
+  /** In biên lai nội bộ; không hiện với đơn đã huỷ. */
   onPrintReceipt?: () => void;
 }) {
   return (
-    <div className="surface-card p-4 shadow-card sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2.5">
+    <div className="surface-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/products"
-            className={buttonVariants({ variant: 'primary', className: `${ACTION_CLASS} shadow-sm` })}
+            className={buttonVariants({ variant: 'primary', className: ACTION_CLASS })}
           >
             <ShoppingBag aria-hidden className="size-3.5" /> Tiếp tục mua sắm
           </Link>
 
           {orderStatus === ORDER_STATUS.COMPLETED && (
-            <Button
-              variant="secondary"
-              onClick={onReorderAll}
-              className={`${ACTION_CLASS}`}
-            >
+            <Button variant="secondary" onClick={onReorderAll} className={ACTION_CLASS}>
               <RotateCcw aria-hidden className="size-3.5 text-neutral-900" /> Mua lại cả đơn
             </Button>
           )}
 
           {onPrintReceipt && orderStatus !== ORDER_STATUS.CANCELLED && (
-            <Button variant="secondary" onClick={onPrintReceipt} className={`${ACTION_CLASS} shadow-sm`}>
+            <Button variant="secondary" onClick={onPrintReceipt} className={ACTION_CLASS}>
               <Printer aria-hidden className="size-3.5" /> In biên lai
             </Button>
           )}
-
-          {isAuthenticated && (
-            <Link
-              href="/orders"
-              className={buttonVariants({ variant: 'secondary', className: `${ACTION_CLASS} shadow-sm` })}
-            >
-              <ArrowLeft aria-hidden className="size-3.5" /> Danh sách đơn
-            </Link>
-          )}
         </div>
 
-        <div className="flex items-center gap-2">
-          {canCancel ? (
-            <Button
-              variant="dangerOutline"
-              onClick={onOpenCancel}
-              className={`${ACTION_CLASS} gap-1.5`}
-            >
-              <X aria-hidden className="size-3.5" /> Hủy đơn hàng
-            </Button>
-          ) : orderStatus !== ORDER_STATUS.CANCELLED ? (
-            <Button variant="secondary" onClick={onOpenSupport} className={`${ACTION_CLASS} gap-1.5`}>
-              <Headphones aria-hidden className="size-3.5 text-neutral-900" /> Cần hỗ trợ về đơn này?
-            </Button>
-          ) : null}
-        </div>
+        {canCancel && (
+          <Button variant="dangerOutline" onClick={onOpenCancel} className={`${ACTION_CLASS} gap-1`}>
+            <X aria-hidden className="size-3.5" /> Hủy đơn hàng
+          </Button>
+        )}
       </div>
 
       {canCancel && (
-        <p className="mt-3 text-2xs text-neutral-500">
-          * Đơn hàng đang ở trạng thái chờ xác nhận. Bạn có thể tự thao tác hủy đơn trực tiếp trên website trước khi đơn được tiếp nhận tại kho.
+        <p className="mt-2.5 text-2xs text-neutral-600">
+          Bạn có thể hủy đơn trực tiếp trước khi kho bắt đầu đóng gói.
         </p>
       )}
     </div>

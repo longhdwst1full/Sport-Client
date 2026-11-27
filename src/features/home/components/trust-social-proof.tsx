@@ -62,7 +62,7 @@ export function TrustSocialProof() {
         durationMs={700}
         offsetY={12}
         rootMargin="-60px"
-        className="relative overflow-hidden rounded-3xl border border-neutral-800/80 bg-gradient-to-br from-neutral-950 via-[#111215] to-neutral-900 p-5 text-white shadow-2xl sm:p-10 lg:p-12"
+        className="relative overflow-hidden rounded-2xl border border-neutral-800/80 bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 p-5 text-white shadow-2xl sm:p-10 lg:p-12"
       >
         {/* Dynamic Athletic Ambient Glows */}
         <div
@@ -230,7 +230,7 @@ export function TrustSocialProof() {
                 rel="noopener noreferrer"
                 className={buttonVariants({
                   variant: 'primary',
-                  className: `${DARK_BLOCK_BUTTON_LAYOUT} bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-500 hover:to-brand-600 text-white shadow-lg shadow-brand-600/30`,
+                  className: DARK_BLOCK_BUTTON_LAYOUT,
                 })}
               >
                 <span>Chat Zalo tư vấn</span>

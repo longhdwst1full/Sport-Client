@@ -36,13 +36,17 @@ export function OrderItemsList({
     <div className="divide-y divide-neutral-100">
       {(view?.items ?? []).map((item) => (
         <div key={item.id} className="flex flex-wrap items-start gap-x-4 gap-y-3 py-5 sm:flex-nowrap sm:items-center">
-          <div className="relative size-16 sm:size-20 shrink-0 overflow-hidden rounded-2xl border border-neutral-200/70 bg-neutral-50">
+          <div className="relative size-16 sm:size-20 shrink-0 overflow-hidden rounded-xl border border-neutral-200/80 bg-neutral-50">
             <Image
               src={item.imageUrl || PRODUCT_PLACEHOLDER_IMAGE}
               alt={item.productName}
               fill
               sizes="80px"
               className="object-contain p-1.5"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (!img.src.endsWith(PRODUCT_PLACEHOLDER_IMAGE)) img.src = PRODUCT_PLACEHOLDER_IMAGE;
+              }}
             />
           </div>
           <div className="min-w-0 flex-1">
@@ -50,12 +54,12 @@ export function OrderItemsList({
               {item.productName}
             </h3>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              {item.variantName && (
+              {item.variantName && item.variantName !== item.productName && (
                 <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-700">
                   {item.variantName}
                 </span>
               )}
-              <span className="font-mono text-xs text-neutral-400">SKU: {item.sku}</span>
+              <span className="font-mono text-xs text-neutral-600">SKU: {item.sku}</span>
               {item.flashSale && (
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-brand-600 px-2 py-0.5 text-2xs font-bold text-white">
                   <Zap aria-hidden className="size-3 fill-amber-300 text-amber-300" />

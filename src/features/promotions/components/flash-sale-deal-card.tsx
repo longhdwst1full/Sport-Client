@@ -47,9 +47,13 @@ export function FlashSaleDealCard({
             priority={priority}
             sizes="(max-width: 1024px) 50vw, 25vw"
             className={`object-contain p-2 transition-transform duration-500 group-hover:scale-105 ${soldOut ? 'opacity-50 grayscale' : ''}`}
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.src.endsWith('/images/product-placeholder.svg')) img.src = '/images/product-placeholder.svg';
+            }}
           />
         ) : (
-          <div className="absolute inset-0 grid place-items-center text-xs font-semibold text-neutral-400">
+          <div className="absolute inset-0 grid place-items-center text-xs font-semibold text-neutral-600">
             Chưa có ảnh
           </div>
         )}

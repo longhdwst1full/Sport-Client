@@ -180,7 +180,7 @@ export function CheckoutOrderSummary({
 
       {/* Mobile: thanh tổng + nút đặt hàng dính đáy để khách không phải cuộn xuống cuối form. */}
       {showSubmit && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgba(23, 23, 23,0.25)] backdrop-blur lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgba(23,23,23,0.25)] backdrop-blur lg:hidden">
           <div className="mx-auto flex max-w-3xl items-center gap-3">
             <div className="min-w-0 flex-1">
               <span className="block text-2xs font-semibold text-neutral-500">

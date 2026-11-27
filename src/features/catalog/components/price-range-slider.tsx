@@ -156,7 +156,7 @@ export function PriceRangeSlider({ min, max, onChange }: PriceRangeSliderProps) 
             type="text"
             inputMode="numeric"
             autoComplete="off"
-            placeholder="Không giới hạn"
+            placeholder="Tối đa"
             aria-label="Giá đến (VND)"
             value={maxText ?? (maxUnlimited ? '' : formatPriceInput(draftMax))}
             onChange={(event) => setMaxText(event.target.value)}

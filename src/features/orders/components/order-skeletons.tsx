@@ -17,14 +17,13 @@ export function OrderListSkeleton({ count = 5, label = 'Đang tải danh sách �
   );
 }
 
-/** Khung chờ chi tiết đơn: hero, tiến trình, rồi 2 cột sản phẩm / thanh toán. */
+/** Khung chờ chi tiết đơn: khối tổng quan đơn/tiến trình/nhận hàng, rồi 2 cột sản phẩm / thanh toán. */
 export function OrderDetailSkeleton() {
   return (
     <div role="status" aria-label="Đang tải thông tin đơn hàng">
       <Skeleton className="h-4 w-56" />
-      <Skeleton className="mt-5 h-64 w-full rounded-3xl" />
-      <Skeleton className="mt-6 h-44 w-full rounded-3xl" />
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <Skeleton className="mt-4 h-72 w-full rounded-2xl" />
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="surface-card p-6">
           <Skeleton className="h-5 w-40" />
           <div className="mt-5 space-y-4">
@@ -37,10 +36,7 @@ export function OrderDetailSkeleton() {
           </div>
           <SkeletonText lines={4} className="mt-6" />
         </div>
-        <div className="space-y-6">
-          <Skeleton className="h-56 w-full rounded-3xl" />
-          <Skeleton className="h-40 w-full rounded-3xl" />
-        </div>
+        <Skeleton className="h-72 w-full rounded-2xl" />
       </div>
     </div>
   );

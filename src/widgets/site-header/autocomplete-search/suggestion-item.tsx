@@ -43,11 +43,7 @@ export function SuggestionItem({ id, product, isSelected, onSelect, onHover }: S
 
       {/* Product Info */}
       <div className="min-w-0 flex-1">
-        <h4
-          className={`text-xs font-bold leading-snug line-clamp-1 sm:text-[13px] transition ${
-            isSelected ? 'text-neutral-900' : 'text-neutral-900'
-          }`}
-        >
+        <h4 className="text-xs font-bold leading-snug text-neutral-900 line-clamp-1 sm:text-sm transition">
           {product.name}
         </h4>
         <div className="mt-1 flex items-center gap-2 text-xs font-medium text-neutral-500">

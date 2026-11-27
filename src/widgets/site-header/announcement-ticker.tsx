@@ -37,7 +37,7 @@ export function AnnouncementTicker() {
             <span
               key={text}
               aria-hidden={i !== announcementIndex}
-              className={`absolute inset-0 block truncate leading-5 transition-all duration-500 ${
+              className={`absolute inset-y-0 inset-x-4 block truncate leading-5 transition-all duration-500 ${
                 i === announcementIndex
                   ? 'translate-y-0 opacity-100'
                   : 'translate-y-4 opacity-0 pointer-events-none'

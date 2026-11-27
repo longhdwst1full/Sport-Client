@@ -1,19 +1,17 @@
 import Link from 'next/link';
-import { ArrowLeft, ChevronRight, Headphones } from 'lucide-react';
-import { Button, buttonVariants } from '@/foundation/components/buttons';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { buttonVariants } from '@/foundation/components/buttons';
 
-/** Breadcrumb (khách vãng lai không có mục "Đơn hàng của tôi") và lối tắt danh sách đơn / hỗ trợ. */
+/** Breadcrumb (khách vãng lai không có mục "Đơn hàng của tôi") và lối tắt quay về danh sách đơn. */
 export function OrderDetailHeader({
   orderNo,
   isAuthenticated,
-  onOpenSupport,
 }: {
   orderNo: string;
   isAuthenticated: boolean;
-  onOpenSupport: () => void;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <nav aria-label="Breadcrumb" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-neutral-500">
         <Link href="/" className="inline-flex min-h-8 items-center hover:text-neutral-900 transition">Trang chủ</Link>
         <ChevronRight aria-hidden className="size-3 text-neutral-400" />
@@ -28,23 +26,14 @@ export function OrderDetailHeader({
         <span aria-current="page" className="font-mono font-bold text-neutral-900 break-all">{orderNo}</span>
       </nav>
 
-      <div className="flex items-center gap-2">
-        {isAuthenticated && (
-          <Link
-            href="/orders"
-            className={buttonVariants({ variant: 'secondary', className: 'gap-1.5 px-3.5 text-xs font-bold' })}
-          >
-            <ArrowLeft className="size-3.5" /> Danh sách đơn
-          </Link>
-        )}
-        <Button
-          variant="secondary"
-          onClick={onOpenSupport}
-          className="gap-1.5 px-3.5 text-xs font-bold"
+      {isAuthenticated && (
+        <Link
+          href="/orders"
+          className={buttonVariants({ variant: 'secondary', className: 'gap-1.5 px-3.5 text-xs font-bold' })}
         >
-          <Headphones aria-hidden className="size-3.5 text-neutral-900" /> Cần hỗ trợ?
-        </Button>
-      </div>
+          <ArrowLeft className="size-3.5" /> Danh sách đơn
+        </Link>
+      )}
     </div>
   );
 }

@@ -129,7 +129,7 @@ export function ReviewFormDialog({
           </div>
 
           <div>
-            <p className={FIELD_LABEL}>Ảnh thực tế <span className="font-normal text-neutral-400">(tùy chọn, tối đa 5)</span></p>
+            <p className={FIELD_LABEL}>Ảnh thực tế <span className="font-normal text-neutral-600">(tùy chọn, tối đa 5)</span></p>
             <div className="mt-2 flex flex-wrap gap-3">
               {media.map((item) => (
                 <div key={item.mediaAssetId} className="relative size-20 overflow-hidden rounded-xl border border-neutral-200">

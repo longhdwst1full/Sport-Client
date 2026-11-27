@@ -61,7 +61,7 @@ export function VariantSelector({ variants, selectedVariantId, onSelectVariant, 
                       Flash
                     </span>
                     <strong className="mt-0.5 block text-sm font-bold text-brand-600">{flash.priceLabel}</strong>
-                    <span className="block text-2xs text-neutral-400 line-through">{variant.priceLabel}</span>
+                    <span className="block text-2xs text-neutral-600 line-through">{variant.priceLabel}</span>
                   </>
                 ) : (
                   <strong className="block text-sm font-bold text-ink">

@@ -94,9 +94,8 @@ const TRUST_BADGES = [
   { icon: CreditCard, label: 'Thanh toán an toàn 100%' },
 ];
 
-// CONTRACT: chỉ liệt kê phương thức checkout Storefront thật sự nhận: COD và VNPAY (QR/ATM/thẻ); BANK_TRANSFER chỉ dùng ở POS.
-// Bản trước ghi VISA/MASTER/MOMO/"Trả góp 0%" dù không có luồng nào xử lý.
-const PAYMENT_METHODS = ['COD', 'VNPay (QR · ATM · Thẻ)'];
+// CONTRACT: liệt kê đúng các phương thức checkout Storefront nhận (COD, VietQR SePay, VNPay).
+const PAYMENT_METHODS = ['COD', 'Chuyển khoản QR', 'VNPay (QR · ATM · Thẻ)'];
 
 /** Mục tối thiểu footer cần từ danh mục (khớp cấu trúc `MegaMenuEntry`, không phụ thuộc feature). */
 export interface FooterCategoryLink {

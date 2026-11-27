@@ -105,8 +105,8 @@ export async function ProductsPage({
               </p>
             </div>
 
-            {/* Quick Trust Badges in Header */}
-            <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+            {/* Quick Trust Badges in Header (2x2 lưới cân đối trên desktop, tránh rớt 3+1 lẻ hàng) */}
+            <div className="flex flex-wrap items-center gap-2 lg:grid lg:grid-cols-2 lg:shrink-0">
               {CATALOG_PROMISES.map(({ href, icon: Icon, label, iconClassName }) => (
                 <Link
                   key={href}

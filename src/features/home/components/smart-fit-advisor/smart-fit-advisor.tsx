@@ -46,7 +46,7 @@ function OptionCardContent({
       <div className="mb-3 flex items-center justify-between sm:mb-4">
         {lead}
         {isSelected && (
-          <div className="grid size-6 place-items-center rounded-full bg-action text-on-action animate-scale-up">
+          <div className="grid size-6 place-items-center rounded-full bg-action text-on-action transition-transform duration-200">
             <Check className="size-3.5 stroke-[3]" aria-hidden="true" />
           </div>
         )}

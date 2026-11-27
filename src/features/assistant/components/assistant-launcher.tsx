@@ -39,7 +39,7 @@ export function AssistantLauncher() {
   return (
     <>
       <div className="group">
-        <span className="pointer-events-none fixed bottom-[calc(1.35rem+env(safe-area-inset-bottom))] right-16 z-50 hidden whitespace-nowrap rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 sm:bottom-[1.85rem] sm:right-18 sm:block">
+        <span className="pointer-events-none fixed bottom-[calc(1.35rem+env(safe-area-inset-bottom))] right-16 z-50 hidden whitespace-nowrap rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 sm:bottom-[1.85rem] sm:right-20 sm:block">
           {open ? 'Đóng trợ lý mua sắm' : ASSISTANT_TITLE}
         </span>
         <Button

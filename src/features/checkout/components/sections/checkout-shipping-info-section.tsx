@@ -28,7 +28,7 @@ export function CheckoutShippingInfoSection({
     <CheckoutStepSection step={1} icon={MapPin} title="Thông tin giao hàng" description="Người nhận và địa chỉ nhận hàng tận nơi">
       {savedAddresses && savedAddresses.length > 0 && (
         <div className="mt-5 space-y-2.5" role="radiogroup" aria-label="Địa chỉ đã lưu">
-          <span className="block text-xs font-bold uppercase tracking-wider text-neutral-400">
+          <span className="block text-xs font-bold uppercase tracking-wider text-neutral-600">
             Sổ địa chỉ của bạn:
           </span>
           {savedAddresses.map((saved) => (

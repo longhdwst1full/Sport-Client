@@ -63,6 +63,10 @@ export function CartItemRow({
           fill
           sizes="(max-width: 640px) 80px, 112px"
           className="object-cover transition-transform duration-300 group-hover/img:scale-105"
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (!img.src.endsWith(PRODUCT_PLACEHOLDER_IMAGE)) img.src = PRODUCT_PLACEHOLDER_IMAGE;
+          }}
         />
       </Link>
 

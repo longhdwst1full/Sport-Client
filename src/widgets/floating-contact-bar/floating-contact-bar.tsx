@@ -75,7 +75,7 @@ export function FloatingContactBar() {
         href={STORE_CONTACT.zaloUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className={`pointer-events-auto hidden sm:grid ${FLOAT_BUTTON_CLASS} text-[#0068FF] hover:border-[#0068FF]/30 hover:bg-blue-50/50`}
+        className={`pointer-events-auto hidden sm:grid ${FLOAT_BUTTON_CLASS} text-[#0068FF] hover:border-[#0068FF]/30 hover:bg-[#0068FF]/5`}
         aria-label="Chat Zalo với tư vấn viên (mở tab mới)"
       >
         <FloatTooltip>Chat Zalo: {STORE_CONTACT.primaryHotline}</FloatTooltip>
@@ -85,13 +85,13 @@ export function FloatingContactBar() {
       {/* Hotline Call Button (có chấm trạng thái trực tổng đài) */}
       <a
         href={`tel:${STORE_CONTACT.primaryHotlineRaw}`}
-        className={`pointer-events-auto ${FLOAT_BUTTON_CLASS} text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700`}
+        className={`pointer-events-auto ${FLOAT_BUTTON_CLASS} text-success-700 hover:border-success-300 hover:bg-success-50/50 hover:text-success-800`}
         aria-label={`Gọi hotline ${STORE_CONTACT.primaryHotline}`}
       >
         <FloatTooltip>Hotline: {STORE_CONTACT.primaryHotline}</FloatTooltip>
         <span className="absolute -right-0.5 -top-0.5 flex size-2.5">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-          <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-success-400 opacity-75" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-success-500" />
         </span>
         <Phone aria-hidden className="size-5 animate-phone-ring" />
       </a>

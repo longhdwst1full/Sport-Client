@@ -26,7 +26,7 @@ export function CheckoutPaymentMethodSection({
   }, [data, paymentMethod, setPaymentMethod]);
   return (
     <CheckoutStepSection step={3} icon={CreditCard} title="Phương thức thanh toán" description="Lựa chọn hình thức thanh toán thuận tiện nhất">
-      <div className="mt-5 grid gap-3.5 sm:grid-cols-2" role="radiogroup" aria-label="Phương thức thanh toán">
+      <div className={`mt-5 grid gap-3.5 ${available.size >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`} role="radiogroup" aria-label="Phương thức thanh toán">
         {([
           [
             CheckoutPaymentMethod.COD,
@@ -37,14 +37,14 @@ export function CheckoutPaymentMethodSection({
           [
             CheckoutPaymentMethod.VNPAY,
             'Chuyển khoản VietQR / VNPay',
-            'Quét mã QR bằng ứng dụng ngân hàng hoặc ví điện tử VNPay, hoàn tất tức thì.',
-            'QR',
+            'Quét mã QR hoặc thanh toán bằng thẻ ATM / Visa qua cổng VNPay.',
+            'VNPay',
           ],
           [
             CheckoutPaymentMethod.BANK_TRANSFER,
             'Chuyển khoản QR ngân hàng',
-            'Quét mã VietQR bằng ứng dụng ngân hàng. Đơn được xác nhận tự động khi tiền về, không cần gửi ảnh.',
-            'QR',
+            'Quét mã QR chuyển khoản đúng nội dung, hệ thống xác nhận tự động.',
+            'VietQR',
           ],
         ] as const).filter(([value]) => available.has(value)).map(([value, label, description, badge]) => (
           <button
@@ -57,7 +57,7 @@ export function CheckoutPaymentMethodSection({
           >
             <div className="flex items-center justify-between gap-2">
               <strong className="text-sm font-bold text-neutral-900">{label}</strong>
-              <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-neutral-100 font-semibold text-2xs text-neutral-950">
+              <span aria-hidden className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg bg-neutral-100 px-2 font-semibold text-2xs text-neutral-950">
                 {badge}
               </span>
             </div>

@@ -9,7 +9,7 @@ import { useAutoplayAllowed, usePauseOnInteraction } from '@/shared/hooks';
 const AUTOPLAY_INTERVAL_MS = 4000;
 
 const ARROW_CLASS =
-  'absolute top-1/2 z-10 size-10 -translate-y-1/2 rounded-full border border-neutral-200 bg-white/95 text-neutral-900 shadow-md backdrop-blur-sm transition-colors hover:border-brand-600 hover:bg-brand-600 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-600';
+  'absolute top-20 z-10 size-8 -translate-y-1/2 rounded-full border border-neutral-200 bg-white/95 text-neutral-900 shadow-md backdrop-blur-sm transition-colors hover:border-brand-600 hover:bg-brand-600 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-600 sm:top-24 sm:size-9';
 
 /** Bước trượt = bề rộng một thẻ + khoảng cách, đọc từ DOM để khớp mọi breakpoint. */
 function slideStep(track: HTMLDivElement): number {

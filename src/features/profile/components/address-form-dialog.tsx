@@ -37,14 +37,14 @@ export function AddressFormDialog({
   const phoneMessage = phoneTouched ? phoneError(form.phone) : undefined;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="address-form-dialog-title"
         tabIndex={-1}
-        className="w-full max-w-2xl rounded-4xl border border-neutral-200/80 bg-white p-6 shadow-2xl sm:p-8 outline-none"
+        className="w-full max-w-2xl rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-2xl sm:p-8 outline-none"
       >
         <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
           <h3 id="address-form-dialog-title" className="text-lg font-bold text-neutral-900">

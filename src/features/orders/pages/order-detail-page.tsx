@@ -17,12 +17,9 @@ import { ReviewFormDialogLazy } from '@/features/reviews';
 import { OrderPaymentPanel } from '../components/order-payment-panel';
 import { OrderDetailSkeleton } from '../components/order-skeletons';
 import { OrderActionsBar } from '../components/order-detail/order-actions-bar';
-import { OrderDeliveryAddressCard } from '../components/order-detail/order-delivery-address-card';
 import { OrderDetailHeader } from '../components/order-detail/order-detail-header';
 import { OrderProductsCard } from '../components/order-detail/order-products-card';
-import { OrderShipmentSection } from '../components/order-detail/order-shipment-section';
 import { OrderStatusHero } from '../components/order-detail/order-status-hero';
-import { OrderSupportCard } from '../components/order-detail/order-support-card';
 import { OrderReceiptPrint } from '../components/order-detail/order-receipt-print';
 import { printOrderReceipt } from '../model/print-receipt';
 import { useCancelOrder } from '../hooks/use-cancel-order';
@@ -36,18 +33,13 @@ import { GUEST_LOOKUP_COPY, GUEST_LOOKUP_ROUTE } from '../model/guest-order-look
 import { guestLookupErrorMessage } from '../model/guest-order-lookup-error';
 import { formatDateTime } from '@/shared/format/date-time';
 
-// Dialog chỉ mở sau thao tác của khách (hủy đơn, liên hệ hỗ trợ): tách chunk khỏi First Load JS của trang đơn.
+// Dialog chỉ mở sau thao tác của khách (hủy đơn): tách chunk khỏi First Load JS của trang đơn.
 const OrderCancelDialog = dynamic(
   () => import('../components/order-detail/order-cancel-dialog').then((module) => module.OrderCancelDialog),
   { loading: () => null },
 );
-const OrderSupportDialog = dynamic(
-  () => import('../components/order-detail/order-support-dialog').then((module) => module.OrderSupportDialog),
-  { loading: () => null },
-);
 
 const PRIMARY_ACTION = buttonVariants({ variant: 'primary', className: 'px-5 font-bold shadow-sm' });
-const DANGER_ACTION = buttonVariants({ variant: 'danger', className: 'px-5 font-bold shadow-sm' });
 const HOME_ACTION = buttonVariants({ variant: 'secondary', className: 'px-5 font-bold' });
 
 export function OrderDetailPage({ orderNo }: { orderNo: string }) {
@@ -58,7 +50,6 @@ export function OrderDetailPage({ orderNo }: { orderNo: string }) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const triggerToast = (message: string) => toast.success(message);
-  const [showSupportModal, setShowSupportModal] = useState(false);
   const [showTimeline, setShowTimeline] = useState(false);
   const [reviewingItem, setReviewingItem] = useState<{ id: string; productName: string }>();
   const [submittedReviewItems, setSubmittedReviewItems] = useState<Set<string>>(() => new Set());
@@ -96,7 +87,7 @@ export function OrderDetailPage({ orderNo }: { orderNo: string }) {
                 <Link href={lookupHref} className={PRIMARY_ACTION}>
                   Tra cứu bằng email
                 </Link>
-                <Link href="/login" className={PRIMARY_ACTION}>
+                <Link href="/login" className={HOME_ACTION}>
                   Đăng nhập
                 </Link>
                 <Link href="/" className={HOME_ACTION}>
@@ -137,11 +128,7 @@ export function OrderDetailPage({ orderNo }: { orderNo: string }) {
           />
         ) : order ? (
           <>
-            <OrderDetailHeader
-              orderNo={order.orderNo}
-              isAuthenticated={isAuthenticated}
-              onOpenSupport={() => setShowSupportModal(true)}
-            />
+            <OrderDetailHeader orderNo={order.orderNo} isAuthenticated={isAuthenticated} />
 
             {accessMode === 'lookup' && lookupGrant && (
               <div role="status" className="mt-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 text-xs text-neutral-900">
@@ -155,20 +142,24 @@ export function OrderDetailPage({ orderNo }: { orderNo: string }) {
               view={view}
               copiedOrderNo={copiedOrderNo}
               onCopyOrderNo={handleCopyOrderNo}
-            />
-
-            <OrderShipmentSection
-              view={view}
               copiedTrackingNo={copiedTrackingNo}
               onCopyTrackingNo={handleCopyTrackingNo}
               showTimeline={showTimeline}
               setShowTimeline={setShowTimeline}
+              copiedAddress={copiedAddress}
+              onCopyAddress={handleCopyAddress}
             />
 
-            {/* Main Content Two Columns */}
-            <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] items-start">
-              {/* Left Column: Products & Bill Summary */}
-              <div className="space-y-6">
+            {/* Main Content Two Columns: cột phải 420px ưu tiên hiển thị thanh toán/QR gọn khi không ở chế độ OTP lookup */}
+            <div
+              className={
+                accessMode !== 'lookup'
+                  ? 'mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_420px]'
+                  : 'mt-5 space-y-4'
+              }
+            >
+              {/* Left Column: Products & Actions */}
+              <div className="space-y-4">
                 <OrderProductsCard
                   view={view}
                   order={order}
@@ -185,38 +176,30 @@ export function OrderDetailPage({ orderNo }: { orderNo: string }) {
                   onReorderAll={handleReorderAll}
                   onOpenCancel={() => setShowCancel(true)}
                   onPrintReceipt={printOrderReceipt}
-                  onOpenSupport={() => setShowSupportModal(true)}
                 />
+                {accessMode === 'lookup' && <OrderReturnCta orderNo={orderNo} authenticated={isAuthenticated} />}
                 <OrderReceiptPrint order={order} />
               </div>
 
-              {/* Right Aside Column: Payment Panel, Address & Contextual Support */}
-              <aside className="space-y-6">
-                {/* Grant OTP chỉ cho xem; thanh toán khách vãng lai cần `x-cart-token` của trình duyệt đã đặt. */}
-                {accessMode !== 'lookup' && (
-                <OrderPaymentPanel
-                  orderNo={orderNo}
-                  authenticated={isAuthenticated}
-                  guestToken={guestToken}
-                  onPaymentChanged={async () => {
-                    await queryClient.invalidateQueries({ queryKey: isAuthenticated ? getGetAccountOrderQueryKey(orderNo) : getGetGuestOrderQueryKey(orderNo) });
-                    if (isAuthenticated) {
-                      await queryClient.invalidateQueries({ queryKey: getListAccountOrdersQueryKey() });
-                    }
-                  }}
-                />
-                )}
+              {/* Right Aside Column: Payment Panel (QR) & Return CTA (trên mobile lên đầu nếu có thanh toán) */}
+              {accessMode !== 'lookup' && (
+                <aside className="order-first space-y-4 lg:order-last lg:sticky lg:top-24">
+                  {/* Grant OTP chỉ cho xem; thanh toán khách vãng lai cần `x-cart-token` của trình duyệt đã đặt. */}
+                  <OrderPaymentPanel
+                    orderNo={orderNo}
+                    authenticated={isAuthenticated}
+                    guestToken={guestToken}
+                    onPaymentChanged={async () => {
+                      await queryClient.invalidateQueries({ queryKey: isAuthenticated ? getGetAccountOrderQueryKey(orderNo) : getGetGuestOrderQueryKey(orderNo) });
+                      if (isAuthenticated) {
+                        await queryClient.invalidateQueries({ queryKey: getListAccountOrdersQueryKey() });
+                      }
+                    }}
+                  />
 
-                <OrderReturnCta orderNo={orderNo} authenticated={isAuthenticated} />
-
-                <OrderDeliveryAddressCard
-                  view={view}
-                  copiedAddress={copiedAddress}
-                  onCopyAddress={handleCopyAddress}
-                />
-
-                <OrderSupportCard orderNo={order.orderNo} onOpenSupport={() => setShowSupportModal(true)} />
-              </aside>
+                  <OrderReturnCta orderNo={orderNo} authenticated={isAuthenticated} />
+                </aside>
+              )}
             </div>
 
             {showCancel && (
@@ -226,15 +209,6 @@ export function OrderDetailPage({ orderNo }: { orderNo: string }) {
                 setReason={setReason}
                 cancel={cancel}
                 closeCancel={closeCancel}
-              />
-            )}
-
-            {showSupportModal && (
-              <OrderSupportDialog
-                orderNo={order.orderNo}
-                copiedOrderNo={copiedOrderNo}
-                onCopyOrderNo={handleCopyOrderNo}
-                onClose={() => setShowSupportModal(false)}
               />
             )}
           </>

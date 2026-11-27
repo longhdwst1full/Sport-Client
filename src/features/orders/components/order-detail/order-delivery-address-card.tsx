@@ -15,57 +15,49 @@ export function OrderDeliveryAddressCard({
   return (
     <OrderDetailCard
       icon={MapPin}
-      title="Địa chỉ giao hàng"
-      description="Thông tin nhận kiện hàng"
+      title="Nhận hàng"
       action={
         <Button
           variant="secondary"
           size="sm"
           onClick={onCopyAddress}
           className="gap-1 rounded-lg px-2.5 text-xs font-medium"
-          title="Sao chép toàn bộ thông tin người nhận"
-          aria-label={copiedAddress ? 'Đã sao chép thông tin người nhận' : 'Sao chép toàn bộ thông tin người nhận'}
+          title="Sao chép thông tin nhận hàng"
+          aria-label={copiedAddress ? 'Đã sao chép thông tin nhận hàng' : 'Sao chép thông tin nhận hàng'}
         >
           {copiedAddress ? (
             <>
               <Check className="size-3 text-success-600" />
-              <span className="text-success-700 font-bold">Đã chép</span>
+              <span className="text-success-700 font-semibold">Đã chép</span>
             </>
           ) : (
             <>
               <Copy className="size-3" />
-              <span>Chép địa chỉ</span>
+              <span>Chép</span>
             </>
           )}
         </Button>
       }
     >
-      <div className="mt-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 font-bold text-neutral-900 text-sm sm:text-base">
-            <User className="size-4 text-neutral-900" />
-            <span>{view?.recipientName}</span>
-          </div>
-          <span className="text-neutral-300">|</span>
-          <a
-            href={`tel:${view?.recipientPhone}`}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-neutral-900 hover:underline"
-            title="Bấm để gọi"
-          >
-            <Phone className="size-3.5" />
+      <div className="mt-3 space-y-2 text-xs">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-semibold text-neutral-950">
+          <span className="inline-flex items-center gap-1.5">
+            <User aria-hidden className="size-3.5 text-neutral-600" />
+            {view?.recipientName}
+          </span>
+          <span aria-hidden className="text-neutral-300">·</span>
+          <a href={`tel:${view?.recipientPhone}`} className="inline-flex items-center gap-1 hover:underline">
+            <Phone aria-hidden className="size-3.5 text-neutral-600" />
             {view?.recipientPhone}
           </a>
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-neutral-700 font-normal">
-          {view?.recipientAddress}
-        </p>
-
-        <div className="mt-4 flex items-center gap-2 rounded-xl bg-neutral-50 p-3 text-xs text-neutral-600 border border-neutral-100">
-          <Store className="size-4 text-neutral-900 shrink-0" />
-          <span>
-            Chuẩn bị và xuất phát từ: <strong className="text-neutral-900">{view?.branchName}</strong>
-          </span>
-        </div>
+        <p className="leading-relaxed text-neutral-700">{view?.recipientAddress}</p>
+        {view?.branchName && (
+          <p className="flex items-center gap-1.5 pt-1 text-2xs text-neutral-600">
+            <Store aria-hidden className="size-3.5 shrink-0 text-neutral-600" />
+            <span>Xử lý tại: <strong className="font-semibold text-neutral-900">{view.branchName}</strong></span>
+          </p>
+        )}
       </div>
     </OrderDetailCard>
   );

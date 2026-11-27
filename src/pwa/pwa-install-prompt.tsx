@@ -52,8 +52,10 @@ export function PwaInstallPrompt() {
     };
   }, []);
 
-  // Keep install promotion out of payment/customer workflows and diagnostics. No change to SW caching.
-  const sensitiveRoute = /^\/(checkout|payment|profile|orders|returns|login|register|forgot-password|reset-password|pwa)(\/|$)/.test(pathname);
+  // Keep install promotion out of payment/customer workflows, diagnostics, and PDP StickyBuyBar. No change to SW caching.
+  const sensitiveRoute =
+    /^\/(checkout|payment|profile|orders|returns|login|register|forgot-password|reset-password|pwa)(\/|$)/.test(pathname) ||
+    /^\/products\/[^/]+\/?$/.test(pathname);
   if (installed || dismissed || sensitiveRoute || (!mode && !prompt)) return null;
 
   const dismiss = () => { dismissal.write(true); setDismissed(true); };

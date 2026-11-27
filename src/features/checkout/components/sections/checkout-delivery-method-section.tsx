@@ -93,11 +93,11 @@ export function CheckoutDeliveryMethodSection({
                     Dự kiến nhận hàng: <strong className="font-bold text-neutral-700">{quoteView.etaLabel}</strong>
                   </p>
                   {quoteView.branchName && (
-                    <p className="text-2xs text-neutral-400">Phục vụ từ: {quoteView.branchName}</p>
+                    <p className="text-2xs text-neutral-600">Phục vụ từ: {quoteView.branchName}</p>
                   )}
                 </div>
               ) : !readyToQuote ? (
-                <span className="font-semibold text-neutral-400">
+                <span className="font-semibold text-neutral-600">
                   Điền thông tin địa chỉ ở bước 1 để hệ thống báo giá giao hàng.
                 </span>
               ) : (
