@@ -29,24 +29,24 @@ export function ProductSpecifications({
   const ToggleIcon = isExpanded ? ChevronUp : ChevronDown;
 
   return (
-    <div className="rounded-4xl border border-[var(--dc-border)] bg-white p-6 shadow-sm sm:p-8">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-ink sm:text-2xl">Thông số kỹ thuật chi tiết</h2>
-        <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-bold text-neutral-600">
+    <section id="specs" className="scroll-mt-32 rounded-2xl border border-neutral-200/80 bg-white p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-3 border-b border-neutral-100 pb-3.5">
+        <h2 className="text-lg font-bold text-ink sm:text-xl">Thông số kỹ thuật chi tiết</h2>
+        <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-2xs font-bold text-neutral-700">
           {specs.length} thông số
         </span>
       </div>
 
       <DescriptionList
         items={displayedSpecs.map(({ label, value }) => ({ key: label, label, value }))}
-        className="mt-6 gap-0 divide-y divide-neutral-100 rounded-2xl border border-neutral-100 bg-neutral-50/50"
-        itemClassName="grid grid-cols-1 gap-1 px-4 py-3.5 text-xs sm:grid-cols-[1fr_1.3fr] sm:gap-4 sm:px-6 sm:text-sm"
-        labelClassName="font-bold text-neutral-500"
-        valueClassName="font-semibold text-ink"
+        className="mt-2 gap-0 divide-y divide-neutral-100"
+        itemClassName="grid grid-cols-1 gap-1 py-3 text-xs sm:grid-cols-[0.9fr_1.4fr] sm:gap-4 sm:text-sm"
+        labelClassName="font-semibold text-neutral-600"
+        valueClassName="font-semibold text-neutral-950"
       />
 
       {hasMore && (
-        <div className="mt-5 flex justify-center">
+        <div className="mt-4 flex justify-center border-t border-neutral-100 pt-4">
           <Button
             variant="secondary"
             size="sm"
@@ -59,6 +59,6 @@ export function ProductSpecifications({
           </Button>
         </div>
       )}
-    </div>
+    </section>
   );
 }

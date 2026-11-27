@@ -88,7 +88,7 @@ export function CheckoutOrderSummary({
       : null;
   return (
     <aside>
-      <div className="surface-card p-4 shadow-sm sm:p-6 lg:sticky lg:top-28">
+      <div className="surface-card p-4 shadow-sm sm:p-6 lg:sticky lg:top-32">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-neutral-900">Đơn hàng ({items.length})</h2>
           <Link href="/cart" className="-my-2 inline-flex min-h-11 items-center px-2 text-xs font-bold text-neutral-900 hover:underline">Chỉnh sửa</Link>

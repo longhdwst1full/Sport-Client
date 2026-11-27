@@ -1,24 +1,23 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Phone, MessageCircle, MapPin, ArrowUp } from 'lucide-react';
+import { Phone, MessageCircle, ArrowUp } from 'lucide-react';
 import { STORE_CONTACT } from '@/shared/constants';
 
 /**
- * Cụm nút nổi ở mép phải: Zalo, gọi hotline, showroom và "Lên đầu trang".
- * Trang có thanh hành động dính đáy trên mobile (chi tiết sản phẩm `[data-sticky-buy-bar]`, checkout)
- * bị cụm z-50 đè lên nên ẩn dưới `lg`; desktop giữ nguyên.
+ * Cụm nút nổi sát góc phải dưới: Zalo, gọi hotline và "Lên đầu trang".
+ * Gọn ở mép dưới-phải để không đè lên nút mua của cột sản phẩm bên phải ở 1280px.
+ * Trang có thanh hành động dính đáy trên mobile (`[data-sticky-buy-bar]`, checkout) ẩn dưới `lg`.
  */
 const MOBILE_HIDDEN_ROUTES: readonly RegExp[] = [/^\/products\/[^/]+\/?$/, /^\/checkout(\/|$)/];
 
 /** Ngưỡng cuộn (px) để hiện nút lên đầu trang. */
 const BACK_TO_TOP_OFFSET = 320;
 
-/** Nút nổi đồng bộ: tròn 44px (vùng chạm tối thiểu), nền trắng sang trọng, viền mảnh, bóng đổ mềm. */
+/** Nút nổi gọn đồng bộ sát mép phải dưới. */
 const FLOAT_BUTTON_CLASS =
-  'group relative grid size-11 place-items-center rounded-full border border-neutral-200/90 bg-white/95 text-neutral-700 shadow-md shadow-neutral-950/10 backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-xl focus-ring';
+  'group relative grid size-9 place-items-center rounded-full border border-neutral-200/90 bg-white/95 text-neutral-700 shadow-md shadow-neutral-950/10 backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-lg focus-ring';
 
 function FloatTooltip({ children }: { children: ReactNode }) {
   return (
@@ -41,11 +40,11 @@ export function FloatingContactBar() {
   }, []);
 
   return (
-    // Một cột nút tròn đồng nhất ở mép phải, xếp ngay trên nút trợ lý AI (AssistantLauncher 44px + khoảng cách 10px), có safe-area iOS.
+    // Xếp gọn sát góc phải dưới ngay trên AssistantLauncher (size-10 bottom-3.5), tránh tràn lên giữa màn hình.
     <div
-      className={`pointer-events-none fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] right-3.5 z-50 ${
+      className={`pointer-events-none fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] right-2.5 z-50 ${
         hideOnMobile ? 'hidden lg:flex' : 'flex'
-      } flex-col items-end gap-2.5 sm:bottom-[4.75rem] sm:right-5`}
+      } flex-col items-end gap-2 sm:bottom-14 sm:right-3`}
     >
       {/* Nút lên đầu trang */}
       {showBackToTop && (
@@ -56,19 +55,9 @@ export function FloatingContactBar() {
           aria-label="Cuộn lên đầu trang"
         >
           <FloatTooltip>Cuộn lên đầu trang</FloatTooltip>
-          <ArrowUp aria-hidden className="size-5 transition-transform duration-200 group-hover:-translate-y-0.5" />
+          <ArrowUp aria-hidden className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
         </button>
       )}
-
-      {/* Showroom Locator (ẩn mobile để tránh che nội dung) */}
-      <Link
-        href="/contact"
-        className={`pointer-events-auto hidden sm:grid ${FLOAT_BUTTON_CLASS} text-neutral-700 hover:border-brand-200 hover:bg-brand-50/50 hover:text-brand-600`}
-        aria-label="Tìm Showroom gần nhất"
-      >
-        <FloatTooltip>Showroom Bảo An Sport</FloatTooltip>
-        <MapPin aria-hidden className="size-5 transition-transform duration-200 group-hover:scale-110" />
-      </Link>
 
       {/* Zalo Chat Button (nhận diện xanh Zalo, ẩn mobile) */}
       <a
@@ -79,7 +68,7 @@ export function FloatingContactBar() {
         aria-label="Chat Zalo với tư vấn viên (mở tab mới)"
       >
         <FloatTooltip>Chat Zalo: {STORE_CONTACT.primaryHotline}</FloatTooltip>
-        <MessageCircle aria-hidden className="size-5 animate-phone-vibrate" />
+        <MessageCircle aria-hidden className="size-4 animate-phone-vibrate" />
       </a>
 
       {/* Hotline Call Button (có chấm trạng thái trực tổng đài) */}
@@ -89,11 +78,11 @@ export function FloatingContactBar() {
         aria-label={`Gọi hotline ${STORE_CONTACT.primaryHotline}`}
       >
         <FloatTooltip>Hotline: {STORE_CONTACT.primaryHotline}</FloatTooltip>
-        <span className="absolute -right-0.5 -top-0.5 flex size-2.5">
+        <span className="absolute -right-0.5 -top-0.5 flex size-2">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-success-400 opacity-75" />
-          <span className="relative inline-flex size-2.5 rounded-full bg-success-500" />
+          <span className="relative inline-flex size-2 rounded-full bg-success-500" />
         </span>
-        <Phone aria-hidden className="size-5 animate-phone-ring" />
+        <Phone aria-hidden className="size-4 animate-phone-ring" />
       </a>
     </div>
   );

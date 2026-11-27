@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Flame, Tag, Zap } from 'lucide-react';
+import { Flame, Zap } from 'lucide-react';
 import { STORE_POLICY_FACTS, STORE_POLICY_PAGES } from '@/shared/constants';
 import { formatFlashEnd, type VariantFlashPrice } from '../model/variant-flash-price';
 import { useFlashCountdown } from '../hooks/use-flash-countdown';
@@ -48,25 +48,34 @@ export function ProductPriceHeader({
   }
 
   return (
-    <div>
+    <div className="border-y border-neutral-100 py-3.5">
       {/* Ngoài flash sale không hiển thị giá gạch hay "Tiết kiệm x%": contract chưa có giá gốc theo biến
           thể, bản trước tự nhân giá bán ×1,25 để dựng ra mức giảm không có thật. */}
-      <div className="rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3.5">
-        <span className="eyebrow inline-flex items-center gap-1.5 text-neutral-600">
-          <Tag className="size-3.5" aria-hidden="true" />
-          Giá bán
-        </span>
-        <strong className="mt-1 block break-words text-2xl font-bold tracking-tight text-neutral-950 min-[400px]:text-3xl sm:text-4xl">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <strong className="break-words text-2xl font-bold tabular-nums tracking-tight text-neutral-950 sm:text-3xl">
           {(canAdd || outOfStock) && priceLabel ? priceLabel : 'Liên hệ báo giá'}
         </strong>
-        {outOfStock && (
-          <span className="mt-2 inline-block rounded-full border border-amber-200/80 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
+        {stock && !outOfStock ? (
+          <span
+            data-testid="stock-label"
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+              stock.tone === 'low' ? 'bg-amber-50 text-amber-800' : 'bg-success-50 text-success-800'
+            }`}
+          >
+            <span aria-hidden className={`size-1.5 rounded-full ${stock.tone === 'low' ? 'bg-amber-500' : 'bg-success-600'}`} />
+            {stock.text}
+          </span>
+        ) : outOfStock ? (
+          <span className="inline-block rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
             Tạm hết hàng
           </span>
-        )}
+        ) : null}
       </div>
 
-      <ProductAvailability stock={stock} outOfStock={outOfStock} />
+      <p className="mt-1.5 text-xs text-neutral-600">
+        {STORE_POLICY_FACTS.shippingSummary} ·{' '}
+        <Link href={STORE_POLICY_PAGES.SHIPPING.href} className="text-link">Xem chính sách giao hàng</Link>
+      </p>
     </div>
   );
 }

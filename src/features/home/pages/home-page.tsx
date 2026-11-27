@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { BenefitsStrip } from '@/widgets/benefits-strip/benefits-strip';
 import { SectionHeading } from '@/foundation/components/structure/section-heading';
 import { ProductShowcaseLazy, toCategoryCardView, toCategoryRailView } from '@/features/catalog';
@@ -10,7 +10,6 @@ import { listPublishedPosts } from '@/generated/api/content/content';
 import { ContentStoriesLazy } from '@/features/content';
 import { POLICY_POST_TYPE, toContentPostView, type BannerView } from '@/features/content';
 import { HeroBannerSlider } from '../components/hero-banner-slider';
-import { QuickGoalNavigation } from '../components/quick-goal-navigation';
 import { BudgetNavigation } from '../components/budget-navigation';
 import { TrustSocialProof } from '../components/trust-social-proof';
 import { SmartFitAdvisorLazy } from '../components/smart-fit-advisor/smart-fit-advisor-lazy';
@@ -18,18 +17,12 @@ import { CategoryVisualShowcase } from '../components/category-visual-showcase';
 import type { FlashSaleInitialData } from '@/features/promotions';
 import { HomeTopSection } from '../components/home-top-section';
 import { STORE_CONFIG } from '@/shared/constants';
-import { Reveal } from '@/foundation/components/motion';
 
 /** Số thẻ "theo bộ môn" và số lối tắt nhóm sản phẩm; chọn theo `productCount` thật. */
 const SPORT_CARD_COUNT = 4;
 /** Số danh mục lớn trên rail trang chủ. */
 const CATEGORY_RAIL_COUNT = 8;
 const QUICK_LINK_COUNT = 8;
-
-/** Hiện dần khối dưới màn hình đầu khi cuộn tới (một lần); hero không reveal để giữ LCP. */
-const SECTION_REVEAL = { durationMs: 650, rootMargin: '-60px' } as const;
-/** Tiêu đề khối: trượt lên + vạch nhấn trước nhãn eyebrow được vẽ ra. */
-const HEADING_REVEAL = { ...SECTION_REVEAL, accent: true } as const;
 
 /** Bài viết đã đăng (trừ trang chính sách) cho slider; API lỗi thì slider dùng slide thương hiệu. */
 async function loadHeroPosts() {
@@ -120,12 +113,10 @@ export async function HomePage({
         {/* Một lối "xem tất cả" cho khối này: banner cuối lưới (sang /products); bỏ link danh mục ở đầu khối
             vì rail danh mục ngay phía trên đã có. */}
         <section id="products" className="page-section">
-          <Reveal {...HEADING_REVEAL}>
-            <SectionHeading
-              eyebrow="Thiết bị bán chạy"
-              title="Sản Phẩm Nổi Bật & Bán Chạy"
-            />
-          </Reveal>
+          <SectionHeading
+            eyebrow="Thiết bị bán chạy"
+            title="Sản Phẩm Nổi Bật & Bán Chạy"
+          />
 
           <ProductShowcaseLazy
             initialPage={showcase?.page}
@@ -133,118 +124,43 @@ export async function HomePage({
           />
         </section>
 
-        {/* 4. Smart Fit Advisor — Chuyên gia ảo tư vấn chọn thiết bị theo diện tích, mục tiêu & ngân sách ngay sau khi xem sản phẩm hot. */}
+        {/* 4. Smart Fit Advisor — Giữ SmartFit là bộ chọn theo nhu cầu duy nhất (bỏ QuickGoalNavigation bị trùng ngay dưới). */}
         <SmartFitAdvisorLazy />
 
-        {/* 5. Khối danh mục: theo mục tiêu tập, theo bộ môn (danh mục gốc), theo ngân sách/nhóm con.
-            QuickGoal và Budget giữ riêng: dữ liệu và mục đích khác nhau, gộp không đơn giản. */}
-        <QuickGoalNavigation />
-
+        {/* 5. Bộ sưu tập theo bộ môn (bỏ hiệu ứng lift/bóng nặng, giữ nét sắc gọn) */}
         {sportCards.length > 0 && (
           <section id="shop-by-sport" className="page-section">
-            <Reveal {...HEADING_REVEAL}>
-              <SectionHeading
-                eyebrow="Bộ sưu tập chuyên sâu"
-                title="Trang Bị Chuẩn Thi Đấu & Rèn Luyện"
-              />
-            </Reveal>
-            {/* Bento Grid: Khối 1 nổi bật mang phong cách thể thao tương phản cao, các khối kế tiếp bổ trợ nhịp nhàng */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {sportCards.map(({ slug, title, itemCountLabel, icon: Icon }, index) => {
-                const isFeatured = index === 0;
-                const isWide = index === 3;
-                const colSpanClass = isFeatured
-                  ? 'sm:col-span-2 lg:col-span-2'
-                  : isWide
-                    ? 'sm:col-span-2 lg:col-span-2'
-                    : 'col-span-1';
+            <SectionHeading
+              eyebrow="Bộ môn phổ biến"
+              title="Trang Bị Chuẩn Thi Đấu & Rèn Luyện"
+            />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {sportCards.map(({ slug, title, itemCountLabel, icon: Icon }) => (
+                <Link
+                  key={slug}
+                  href={`/category/${slug}`}
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200/80 bg-white p-5 transition-all duration-200 hover:border-brand-300 hover:shadow-[0_12px_24px_-8px_rgba(0,0,0,0.08)] focus-ring"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-neutral-200/80 bg-neutral-50 text-neutral-800 transition-colors group-hover:border-brand-200 group-hover:bg-brand-50 group-hover:text-brand-600">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </div>
+                    <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-3xs font-semibold text-neutral-700">
+                      {itemCountLabel}
+                    </span>
+                  </div>
 
-                return (
-                  <Reveal key={slug} {...SECTION_REVEAL} variant="zoom-in" stagger className={`flex ${colSpanClass}`}>
-                    <Link
-                      href={`/category/${slug}`}
-                      className={`group relative flex flex-1 flex-col justify-between overflow-hidden rounded-3xl border transition-all duration-300 hover:-translate-y-1.5 focus-ring ${
-                        isFeatured
-                          ? 'border-neutral-800 bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-800 p-6 text-white shadow-xl hover:border-brand-500 hover:shadow-brand-950/20 sm:p-7 min-h-[220px]'
-                          : 'border-neutral-200/90 bg-white p-5 text-neutral-900 shadow-sm hover:border-brand-300 hover:shadow-card sm:p-6 min-h-[190px]'
-                      }`}
-                    >
-                      {/* Ambient background decoration */}
-                      {isFeatured ? (
-                        <>
-                          <div
-                            className="pointer-events-none absolute -right-12 -top-12 size-52 rounded-full bg-brand-600/15 blur-3xl transition-opacity duration-500 group-hover:bg-brand-600/25"
-                            aria-hidden="true"
-                          />
-                          <Icon
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -bottom-6 -right-6 size-36 text-white/5 transition-all duration-500 group-hover:-rotate-12 group-hover:scale-110 group-hover:text-brand-500/10 sm:size-44"
-                          />
-                          <span
-                            className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-brand-500 transition-transform duration-300 group-hover:scale-x-100"
-                            aria-hidden="true"
-                          />
-                        </>
-                      ) : (
-                        <>
-                          <Icon
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -bottom-5 -right-5 size-28 text-neutral-100 transition-all duration-500 group-hover:-rotate-12 group-hover:scale-110 group-hover:text-brand-50 sm:size-32"
-                          />
-                          <span
-                            className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-brand-600 transition-transform duration-300 group-hover:scale-x-100"
-                            aria-hidden="true"
-                          />
-                        </>
-                      )}
-
-                      <div className="relative">
-                        {isFeatured ? (
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-2xs font-bold uppercase tracking-wider text-brand-300">
-                              <Sparkles className="size-3 text-brand-400" />
-                              Bộ môn thịnh hành
-                            </span>
-                            <div className="grid size-11 place-items-center rounded-2xl bg-brand-600 text-white shadow-md shadow-brand-600/30 transition-transform duration-300 group-hover:scale-110 sm:size-12">
-                              <Icon className="size-5 sm:size-6" aria-hidden="true" />
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="grid size-11 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-colors duration-300 group-hover:bg-brand-600 group-hover:text-white sm:size-12">
-                            <Icon className="size-5 sm:size-6" aria-hidden="true" />
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="relative mt-6">
-                        <h3
-                          className={`font-bold leading-snug tracking-tight ${
-                            isFeatured ? 'text-lg text-white sm:text-xl' : 'text-base text-neutral-950 sm:text-lg'
-                          }`}
-                        >
-                          {title}
-                        </h3>
-                        <p className={`mt-1 text-xs font-medium ${isFeatured ? 'text-neutral-400' : 'text-neutral-500'}`}>
-                          {itemCountLabel}
-                        </p>
-                        <span
-                          className={`mt-4 inline-flex items-center gap-1.5 text-xs font-bold transition-all sm:text-sm ${
-                            isFeatured
-                              ? 'text-brand-400 group-hover:text-brand-300'
-                              : 'text-brand-700 group-hover:text-brand-600'
-                          }`}
-                        >
-                          {isFeatured ? 'Khám phá bộ sưu tập' : 'Xem ngay'}
-                          <ArrowRight
-                            className="size-3.5 transition-transform duration-300 group-hover:translate-x-1 sm:size-4"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </div>
-                    </Link>
-                  </Reveal>
-                );
-              })}
+                  <div className="mt-5">
+                    <h3 className="text-base font-bold leading-snug text-neutral-950 transition-colors group-hover:text-brand-600">
+                      {title}
+                    </h3>
+                    <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-neutral-600 transition-colors group-hover:text-brand-600">
+                      Xem thiết bị
+                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
           </section>
         )}
@@ -260,9 +176,7 @@ export async function HomePage({
         {/* 7. Tin tức — chỉ hiển thị khi có bài viết thật. */}
         {heroPosts.length > 0 && (
           <section id="stories" className="page-section">
-            <Reveal {...HEADING_REVEAL}>
-              <SectionHeading eyebrow="Kiến thức luyện tập" title="Bài viết mới" />
-            </Reveal>
+            <SectionHeading eyebrow="Kiến thức luyện tập" title="Bài viết mới" />
             <ContentStoriesLazy initialPosts={heroPosts} />
           </section>
         )}

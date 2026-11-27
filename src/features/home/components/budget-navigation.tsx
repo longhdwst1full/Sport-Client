@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { ChevronRight, Tag, Sparkles, ArrowRight } from 'lucide-react';
 import { priceRangeHref } from '@/features/catalog';
-import { Reveal } from '@/foundation/components/motion';
 import { SectionHeading } from '@/foundation/components/structure/section-heading';
 import { buttonVariants } from '@/foundation/components/buttons';
 
@@ -65,7 +64,7 @@ export function BudgetNavigation({ quickLinks = [] }: BudgetNavigationProps) {
       <div className="relative rounded-2xl border border-neutral-200 bg-white p-4 sm:p-8 md:p-10">
 
         {/* Header */}
-        <Reveal rootMargin="-60px" className="relative z-10">
+        <div className="relative z-10">
           <SectionHeading
             eyebrow="Theo ngân sách"
             title="Tìm thiết bị theo mức ngân sách của bạn"
@@ -77,12 +76,12 @@ export function BudgetNavigation({ quickLinks = [] }: BudgetNavigationProps) {
               </Link>
             }
           />
-        </Reveal>
+        </div>
 
         {/* 4 Budget Cards Grid */}
         <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {BUDGET_TIERS.map((tier) => (
-            <Reveal key={tier.id} rootMargin="-60px" stagger className="flex">
+            <div key={tier.id} className="flex">
               <Link
                 href={priceRangeHref(tier.id)}
                 className={`group relative flex flex-1 flex-col justify-between rounded-xl border p-4 sm:p-6 transition duration-300 hover:-translate-y-1 focus-ring ${tier.highlight ? TIER_CARD_STYLE.highlight : TIER_CARD_STYLE.default}`}
@@ -107,13 +106,13 @@ export function BudgetNavigation({ quickLinks = [] }: BudgetNavigationProps) {
                   <ArrowRight className="size-4 text-brand-600 transition-transform group-hover:translate-x-1.5" aria-hidden="true" />
                 </div>
               </Link>
-            </Reveal>
+            </div>
           ))}
         </div>
 
         {/* Popular Product Category Tag Pills */}
         {quickLinks.length > 0 && (
-          <Reveal variant="fade" rootMargin="-60px" delayMs={150} className="relative z-10 mt-6 pt-6 sm:mt-8 sm:pt-6 border-t border-neutral-100">
+          <div className="relative z-10 mt-6 pt-6 sm:mt-8 sm:pt-6 border-t border-neutral-100">
             <div className="flex items-center justify-between gap-3 mb-3.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-800">
                 <Sparkles className="size-3.5 text-brand-600" aria-hidden="true" />
@@ -139,7 +138,7 @@ export function BudgetNavigation({ quickLinks = [] }: BudgetNavigationProps) {
                 </Link>
               ))}
             </div>
-          </Reveal>
+          </div>
         )}
       </div>
     </section>

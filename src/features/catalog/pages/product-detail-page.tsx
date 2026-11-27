@@ -17,6 +17,7 @@ import { Breadcrumb } from '@/foundation/components/navigation';
 import { toBreadcrumbJsonLd, toProductBreadcrumbItems, toProductJsonLd } from '../model/product-json-ld';
 import { serializeJsonLd } from '@/lib/seo/json-ld';
 import { ProductDescriptionCollapsible } from '../components/product-description-collapsible';
+import { StorePolicyLinks } from '../components/store-policy-links';
 import type { VariantFlashPrices } from '../model/variant-flash-price';
 
 interface ProductDetailPageProps {
@@ -73,6 +74,11 @@ export function ProductDetailPage({ product, slug, relatedCategorySlug, flashPri
   const breadcrumbItems = toProductBreadcrumbItems(product, relatedCategorySlug);
   const breadcrumbJsonLd = toBreadcrumbJsonLd(breadcrumbItems);
 
+  const keyHighlights = product.specifications.slice(0, 4).map((spec) => ({
+    label: spec.name,
+    value: spec.values.map(({ label }) => label).join(' / '),
+  }));
+
   return (
     <>
       <script
@@ -84,65 +90,73 @@ export function ProductDetailPage({ product, slug, relatedCategorySlug, flashPri
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
       {/* `<main>` duy nhất của trang (layout chỉ render `div`); pb-28 trên mobile chừa chỗ cho thanh mua dính đáy. */}
-      <main className="bg-[var(--dc-canvas)] pb-28 lg:pb-24">
+      <main className="bg-neutral-50/40 pb-28 lg:pb-20">
         <Breadcrumb
-          className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8"
+          className="mx-auto max-w-7xl px-4 pb-2 pt-4 sm:px-6 lg:px-8"
           items={breadcrumbItems}
         />
-        {/* Main Product Title Header */}
-        <div className="mx-auto max-w-7xl px-4 pt-2 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl lg:text-4xl">
-            {product.name}
-          </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold text-neutral-500">
-            {brand && (
-              <span className="rounded-full bg-neutral-50 px-3 py-1 font-bold text-neutral-900">
-                {brand}
-              </span>
-            )}
-            {product.primaryCategory && (
-              <span>
-                Danh mục: <strong className="text-neutral-700">{product.primaryCategory}</strong>
-              </span>
-            )}
-            <span>
-              Mã SP: <strong className="text-neutral-700">{product.productNo}</strong>
-            </span>
-          </div>
-        </div>
 
-        {/* Main Product Stage
-         * Thứ tự DOM = thứ tự trên mobile: ảnh → giá/nút mua → thông số/mô tả/đánh giá, để khách thấy
-         * giá và nút mua ngay dưới ảnh thay vì phải cuộn qua mô tả dài. Trên desktop grid
-         * đặt lại: cột trái rộng rãi gồm ảnh + bảng thông số + mô tả + đánh giá; cột phải khung mua dính (sticky)
-         * gọn gàng, không bị tràn màn hình.
-         */}
-        <div className="page-container mt-4 grid gap-8 py-3 lg:grid-cols-[1.12fr_0.88fr]">
-          {/* Product media is image-first. */}
-          <div className="order-1 overflow-hidden rounded-4xl border border-[var(--dc-border)] bg-white shadow-card lg:col-start-1">
-            <ProductImageGallery images={gallery} productName={product.name} />
+        {/* Top Hero Stage: Gallery + Chính sách bên trái cân bằng chiều cao với Buy Box bên phải */}
+        <div className="page-container mt-2 grid gap-6 py-2 lg:grid-cols-[1.08fr_0.92fr] lg:items-start lg:gap-8">
+          <div className="space-y-4">
+            <div className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white">
+              <ProductImageGallery images={gallery} productName={product.name} />
+            </div>
+            <div className="hidden lg:block">
+              <StorePolicyLinks standalone />
+            </div>
           </div>
 
-          {/* Sticky Purchase Panel (Cột phải gọn gàng, vừa vặn khung nhìn) */}
-          <div className="order-2 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
-            <ProductPurchasePanel product={purchaseView} flashPrices={flashPrices} />
-          </div>
-
-          {/* Main Column: Technical Specs + Story / Description + Reviews */}
-          <div className="order-3 space-y-8 lg:col-start-1">
-            {/* Technical Specifications Table trong cột chính rộng rãi */}
-            <ProductSpecifications specs={TECH_SPECS} initialLimit={6} />
-
-            <ProductDescriptionCollapsible
-              shortDescription={shortDescription}
-              longDescriptionHtml={showLongDescription ? longDescriptionHtml : null}
+          <div className="lg:sticky lg:top-28">
+            <ProductPurchasePanel
+              product={purchaseView}
+              flashPrices={flashPrices}
+              productNo={product.productNo}
+              brand={brand}
+              categoryName={product.primaryCategory}
+              categorySlug={relatedCategorySlug}
+              highlights={keyHighlights}
             />
-
-            <ProductReviewSection productName={product.name} productSlug={slug} />
           </div>
         </div>
 
-        {/* Related Products ("Cùng loại"), Flash Sale & Category List */}
+        {/* Detail Content Stage: Thanh neo nhanh + Bố cục 2 cột cân đối (Thông số & Mô tả | Đánh giá), bỏ khoảng trắng trống cột phải */}
+        <div className="page-container mt-6 space-y-6">
+          <nav
+            aria-label="Mục lục chi tiết sản phẩm"
+            className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200/80 bg-white px-3 py-2 text-xs font-semibold text-neutral-700"
+          >
+            {TECH_SPECS.length > 0 && (
+              <a href="#specs" className="rounded-lg px-2.5 py-1.5 transition hover:bg-neutral-100 hover:text-neutral-950 focus-ring-tight">
+                Thông số ({TECH_SPECS.length})
+              </a>
+            )}
+            {(shortDescription || showLongDescription) && (
+              <a href="#description" className="rounded-lg px-2.5 py-1.5 transition hover:bg-neutral-100 hover:text-neutral-950 focus-ring-tight">
+                Mô tả chi tiết
+              </a>
+            )}
+            <a href="#reviews" className="rounded-lg px-2.5 py-1.5 transition hover:bg-neutral-100 hover:text-neutral-950 focus-ring-tight">
+              Đánh giá khách hàng
+            </a>
+          </nav>
+
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-6 lg:col-span-7">
+              <ProductSpecifications specs={TECH_SPECS} initialLimit={6} />
+              <ProductDescriptionCollapsible
+                shortDescription={shortDescription}
+                longDescriptionHtml={showLongDescription ? longDescriptionHtml : null}
+              />
+            </div>
+
+            <div className="lg:col-span-5">
+              <ProductReviewSection productName={product.name} productSlug={slug} />
+            </div>
+          </div>
+        </div>
+
+        {/* Related Products ("Cùng loại") */}
         <ProductRelatedSection currentSlug={product.slug} categorySlug={relatedCategorySlug} />
       </main>
     </>

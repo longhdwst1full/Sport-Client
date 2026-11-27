@@ -50,16 +50,17 @@ export function SiteHeader({ initialCategories, initialFlashSales }: SiteHeaderP
   const customerName = customer?.name || (customer?.email ? customer.email.split('@')[0] : '');
 
   return (
-    <header className="sticky top-0 z-50">
-      {/* Top Utility Announcement Bar */}
+    <>
+      {/* Top Utility Announcement Bar (không sticky để giữ chiều cao thanh dính gọn ~108px trên laptop) */}
       <AnnouncementTicker />
 
-      {/* Main Header Row */}
-      <div
-        style={{ zIndex: 60 }}
-        className="relative border-b border-neutral-200 bg-white"
-      >
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-50">
+        {/* Main Header Row */}
+        <div
+          style={{ zIndex: 60 }}
+          className="relative border-b border-neutral-200 bg-white"
+        >
+          <div className="mx-auto flex h-[68px] max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
           {/* Logo */}
           <Link
             href="/"
@@ -120,14 +121,15 @@ export function SiteHeader({ initialCategories, initialFlashSales }: SiteHeaderP
         </div>
       </div>
 
-      {/* Streamlined Desktop Navigation Bar with Integrated Mega Menus */}
-      <DesktopMegaMenu
-        megaMenuCategories={megaMenuCategories}
-        hasFlashSaleCampaign={flashSale.hasCampaign}
-        flashSaleMaxDiscountPercent={flashSale.maxDiscountPercent}
-      />
+        {/* Streamlined Desktop Navigation Bar with Integrated Mega Menus */}
+        <DesktopMegaMenu
+          megaMenuCategories={megaMenuCategories}
+          hasFlashSaleCampaign={flashSale.hasCampaign}
+          flashSaleMaxDiscountPercent={flashSale.maxDiscountPercent}
+        />
+      </header>
 
-      {/* Mobile Menu Drawer & Overlay */}
+      {/* Mobile Menu Drawer & Overlay (nằm ngoài header sticky để không bị kẹt stacking context) */}
       {mobileMenuOpen && (
         <MobileMenuDrawer
           megaMenuCategories={megaMenuCategories}
@@ -139,6 +141,6 @@ export function SiteHeader({ initialCategories, initialFlashSales }: SiteHeaderP
           onClose={() => setMobileMenuOpen(false)}
         />
       )}
-    </header>
+    </>
   );
 }

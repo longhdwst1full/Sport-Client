@@ -8,6 +8,11 @@ import { Button } from '@/foundation/components/buttons';
 import { PRODUCT_PLACEHOLDER_IMAGE } from '@/shared/constants';
 import type { ProductShowcaseItem } from '../model/product.mapper';
 import { activeFlashPrice, useLiveVariantFlashPrices } from '../hooks/use-variant-flash-prices';
+import {
+  PRODUCT_OUT_OF_STOCK_IMAGE,
+  PRODUCT_OUT_OF_STOCK_SCRIM,
+  PRODUCT_OUT_OF_STOCK_TAG,
+} from './product-card.styles';
 
 export interface ProductListItemProps {
   product: ProductShowcaseItem;
@@ -34,99 +39,103 @@ export const ProductListItem = memo(function ProductListItem({
   const [imgSrc, setImgSrc] = useState(product.imageUrl);
 
   return (
-    <article className="flex gap-3 rounded-2xl border border-neutral-200/90 bg-white p-3 shadow-xs transition-shadow hover:shadow-md sm:gap-4 sm:p-4">
-      <Link
-        href={href}
-        tabIndex={-1}
-        aria-hidden="true"
-        className="relative block aspect-square w-28 shrink-0 overflow-hidden rounded-xl bg-gradient-to-b from-neutral-50/80 via-white to-neutral-50/50 sm:w-40"
-      >
-        <Image
-          src={imgSrc}
-          alt={product.name}
-          fill
-          sizes="(max-width: 639px) 112px, 160px"
-          priority={priority}
-          onError={() => setImgSrc(PRODUCT_PLACEHOLDER_IMAGE)}
-          className="object-contain p-2"
-        />
-        {flash && (
-          <span className="pointer-events-none absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-brand-600 px-2 py-0.5 text-2xs font-bold text-white shadow-sm">
-            <Zap aria-hidden className="size-3 fill-amber-300 text-amber-300" />
-            {flash.discountPercent !== null ? `-${flash.discountPercent}%` : 'Flash sale'}
-          </span>
-        )}
-      </Link>
+    <article className="flex flex-col gap-3 rounded-2xl border border-neutral-200/80 bg-white p-3.5 transition-all duration-200 hover:border-neutral-300 hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.08)] sm:flex-row sm:items-center sm:gap-5 sm:p-4">
+      <div className="flex min-w-0 flex-1 gap-3.5 sm:items-center sm:gap-5">
+        <Link
+          href={href}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="relative block aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-xl border border-neutral-100 bg-neutral-50/50 sm:w-44"
+        >
+          <Image
+            src={imgSrc}
+            alt={product.name}
+            fill
+            sizes="(max-width: 639px) 112px, 176px"
+            priority={priority}
+            onError={() => setImgSrc(PRODUCT_PLACEHOLDER_IMAGE)}
+            className={`object-contain p-2 transition-transform duration-300 ${
+              product.inStock === false ? PRODUCT_OUT_OF_STOCK_IMAGE : 'hover:scale-105'
+            }`}
+          />
+          {flash && (
+            <span className="pointer-events-none absolute left-1.5 top-1.5 z-10 inline-flex items-center gap-0.5 rounded-full bg-brand-600 px-2 py-0.5 text-3xs font-bold text-white shadow-sm">
+              <Zap aria-hidden className="size-2.5 fill-amber-300 text-amber-300" />
+              {flash.discountPercent !== null ? `-${flash.discountPercent}%` : 'Flash'}
+            </span>
+          )}
+          {product.inStock === false && (
+            <div className={PRODUCT_OUT_OF_STOCK_SCRIM}>
+              <span className={PRODUCT_OUT_OF_STOCK_TAG}>Tạm hết</span>
+            </div>
+          )}
+        </Link>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <p className="truncate text-xs font-bold uppercase tracking-wider text-neutral-600">
-          {[product.brand ?? 'Chính hãng', product.category].filter(Boolean).join(' · ')}
-        </p>
-        <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-neutral-900 sm:text-base">
-          <Link href={href} className="focus-ring">
-            {product.name}
-          </Link>
-        </h3>
-        {product.shortDescription && (
-          <p className="mt-1 line-clamp-2 hidden text-xs text-neutral-600 sm:block">{product.shortDescription}</p>
-        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-3xs font-bold uppercase tracking-wider text-neutral-500">
+            {[product.brand ?? 'Chính hãng', product.category].filter(Boolean).join(' · ')}
+          </p>
+          <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-neutral-950 sm:text-base">
+            <Link href={href} className="focus-ring hover:text-brand-600">
+              {product.name}
+            </Link>
+          </h3>
+          {product.shortDescription && (
+            <p className="mt-1.5 line-clamp-2 hidden text-xs leading-relaxed text-neutral-600 sm:block">
+              {product.shortDescription}
+            </p>
+          )}
+        </div>
+      </div>
 
-        <div className="mt-auto pt-3">
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+      {/* Cột phải riêng cho Giá, Tồn kho và Hành động — lấp kín 50% khoảng trống trước đây */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-3 sm:w-52 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 sm:text-right">
+        <div>
+          <div className="flex flex-wrap items-baseline gap-x-2 sm:justify-end">
             {flash ? (
               <>
-                <strong className="text-lg font-bold tracking-tight text-brand-600">{flash.priceLabel}</strong>
-                <span className="text-xs text-neutral-600 line-through">
+                <strong className="text-lg font-bold tabular-nums tracking-tight text-brand-600">{flash.priceLabel}</strong>
+                <span className="text-xs text-neutral-500 line-through">
                   {flash.originalPriceLabel ?? product.displayPrice}
                 </span>
               </>
             ) : (
               <strong
-                className={`text-lg font-bold tracking-tight ${product.hasPrice ? 'text-neutral-950' : 'text-neutral-600'}`}
+                className={`text-lg font-bold tabular-nums tracking-tight ${product.hasPrice ? 'text-neutral-950' : 'text-neutral-600'}`}
               >
                 {product.displayPrice}
               </strong>
             )}
-            {product.inStock === false ? (
-              <span className="rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-3xs font-semibold text-amber-800">
-                Tạm hết hàng
-              </span>
-            ) : product.inStock === true ? (
-              <span className="inline-flex items-center gap-1.5 text-2xs font-semibold text-success-700">
-                <span aria-hidden className="size-1.5 rounded-full bg-success-500" />
-                Còn hàng
-              </span>
-            ) : null}
           </div>
-
-          {onBuyNow && (
-            <div className="mt-2.5 flex max-w-xs items-center gap-2">
-              {onAddToCart && (
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  onClick={(e) => onAddToCart(product, e)}
-                  disabled={unavailable}
-                  className="shrink-0"
-                  title={product.isSellable ? 'Thêm vào giỏ' : 'Mở chi tiết để chọn phiên bản'}
-                  aria-label={`Thêm ${product.name} vào giỏ`}
-                >
-                  <ShoppingCart aria-hidden className="size-4" />
-                </Button>
-              )}
-              <Button
-                variant="primary"
-                onClick={(e) => onBuyNow(product, e)}
-                disabled={unavailable}
-                className="h-11 min-w-0 flex-1 gap-1 px-2 text-xs font-bold sm:text-sm"
-                aria-label={`Mua ngay ${product.name}`}
-              >
-                <Zap aria-hidden className="hidden size-4 shrink-0 sm:block" />
-                <span className="truncate">{product.inStock === false ? 'Tạm hết hàng' : 'Mua ngay'}</span>
-              </Button>
-            </div>
-          )}
         </div>
+
+        {onBuyNow && (
+          <div className="flex items-center gap-1.5 sm:justify-end">
+            {onAddToCart && (
+              <Button
+                variant="secondary"
+                size="icon"
+                onClick={(e) => onAddToCart(product, e)}
+                disabled={unavailable}
+                className="size-9 shrink-0 rounded-lg"
+                title={product.isSellable ? 'Thêm vào giỏ' : 'Mở chi tiết để chọn phiên bản'}
+                aria-label={`Thêm ${product.name} vào giỏ`}
+              >
+                <ShoppingCart aria-hidden className="size-4" />
+              </Button>
+            )}
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={(e) => onBuyNow(product, e)}
+              disabled={unavailable}
+              className="h-9 whitespace-nowrap rounded-lg px-3.5 text-xs font-semibold"
+              aria-label={`Mua ngay ${product.name}`}
+            >
+              {product.inStock === false ? 'Tạm hết hàng' : 'Mua ngay'}
+            </Button>
+          </div>
+        )}
       </div>
     </article>
   );

@@ -9,7 +9,7 @@ describe('Catalog route fallbacks', () => {
     const { container } = render(<CatalogRouteSkeleton category={category} />);
     expect(screen.getByRole('status').textContent).toBe(category ? 'Đang tải danh mục' : 'Đang tải sản phẩm');
     expect(screen.getByRole('main').getAttribute('aria-busy')).toBe('true');
-    expect(container.querySelectorAll('.aspect-square')).toHaveLength(12);
+    expect(container.querySelectorAll('.aspect-\\[4\\/3\\]')).toHaveLength(12);
     expect(container.querySelector('header')).toBeNull();
   });
   it('uses a detail fallback instead of inheriting the product list', () => {

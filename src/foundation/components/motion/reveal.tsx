@@ -32,8 +32,16 @@ function byDocumentOrder(left: Element, right: Element) {
  * một lần callback và cùng cha được trễ lần lượt theo thứ tự DOM — đúng số cột thực tế ở mọi breakpoint,
  * hàng sau cuộn tới lại bắt đầu từ 0.
  */
+function showElement(element: HTMLElement) {
+  if (element.hasAttribute('data-shown')) return;
+  element.setAttribute('data-shown', '');
+}
+
 function reveal(entries: IntersectionObserverEntry[], observer: IntersectionObserver) {
-  const visible = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target as HTMLElement);
+  const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 900;
+  const visible = entries
+    .filter((entry) => entry.isIntersecting || entry.boundingClientRect.top < viewportHeight + 60)
+    .map((entry) => entry.target as HTMLElement);
   const groupIndex = new Map<Element | null, number>();
   for (const element of visible.sort(byDocumentOrder)) {
     const step = element.dataset.revealStagger;
@@ -42,15 +50,20 @@ function reveal(entries: IntersectionObserverEntry[], observer: IntersectionObse
       groupIndex.set(element.parentElement, index + 1);
       element.style.setProperty('--reveal-stagger', `${staggerDelay(index, Number(step) || REVEAL_STAGGER_STEP_MS)}ms`);
     }
-    element.setAttribute('data-shown', '');
+    showElement(element);
     observer.unobserve(element);
   }
 }
 
-function observeOnce(element: Element, rootMargin: string) {
+function observeOnce(element: HTMLElement, rootMargin: string) {
+  const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 900;
+  if (element.getBoundingClientRect().top < viewportHeight + 60) {
+    showElement(element);
+    return undefined;
+  }
   let observer = observers.get(rootMargin);
   if (!observer) {
-    observer = new IntersectionObserver(reveal, { rootMargin });
+    observer = new IntersectionObserver(reveal, { rootMargin: rootMargin === '-60px' || rootMargin === '-50px' ? '0px' : rootMargin });
     observers.set(rootMargin, observer);
   }
   observer.observe(element);

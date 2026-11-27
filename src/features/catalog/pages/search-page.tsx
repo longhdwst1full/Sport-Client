@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '@/foundation/components/navigation';
 import { Search } from 'lucide-react';
 import { Skeleton } from '@/foundation/components/feedback';
-import { ProductShowcase } from '../components/product-showcase';
+import { ProductsCatalogView } from '../components/products-catalog-view';
 import { ProductCardSkeleton } from '../components/product-card';
 
 function SearchContent() {
@@ -13,41 +13,35 @@ function SearchContent() {
   const query = searchParams.get('q') || '';
 
   return (
-    <div className="page-shell">
+    <div className="bg-neutral-50/40 pb-20 pt-5 sm:pt-6">
       <main className="page-container">
         <Breadcrumb
-          className="mb-6"
-          items={[{ label: 'Trang chủ', href: '/' }, { label: 'Kết quả tìm kiếm' }]}
+          className="mb-4"
+          items={[{ label: 'Trang chủ', href: '/' }, { label: 'Tìm kiếm sản phẩm' }]}
         />
 
-        {/* Tìm lại bằng ô tìm kiếm trên header (desktop + nút tìm trên mobile); không lặp thêm ô thứ hai ở đây. */}
-        <div className="surface-card p-6 shadow-sm sm:p-8">
-          <div className="flex items-center">
-            <div className="flex items-center gap-3.5">
-              <span className="grid size-12 place-items-center rounded-2xl bg-neutral-100 text-neutral-700">
-                <Search aria-hidden className="size-6 text-red-600" />
-              </span>
-              <div>
-                <span className="eyebrow text-neutral-500">
-                  Tìm kiếm sản phẩm Bảo An Sport
-                </span>
-                <h1 className="text-xl font-bold text-neutral-900 sm:text-2xl">
-                  {query ? (
-                    <>
-                      Kết quả cho: <span className="text-neutral-950">"{query}"</span>
-                    </>
-                  ) : (
-                    'Tất cả sản phẩm thể thao'
-                  )}
-                </h1>
-              </div>
-            </div>
+        {/* Header tìm kiếm gọn nhẹ: nối thẳng sang ProductsCatalogView đầy đủ lọc giá, hãng, tồn kho & sắp xếp */}
+        <div className="mb-6 flex flex-wrap items-center gap-3 border-b border-neutral-200/80 pb-5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-neutral-200 bg-white text-brand-600">
+            <Search aria-hidden className="size-5" />
+          </span>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-neutral-950 sm:text-2xl">
+              {query ? (
+                <>
+                  Kết quả tìm kiếm: <span className="text-brand-600">&ldquo;{query}&rdquo;</span>
+                </>
+              ) : (
+                'Tìm kiếm sản phẩm thể thao'
+              )}
+            </h1>
+            <p className="mt-0.5 text-xs text-neutral-600">
+              Lọc thêm theo danh mục, khoảng giá, thương hiệu hoặc tình trạng còn hàng bên dưới.
+            </p>
           </div>
         </div>
 
-        <div className="mt-10">
-          <ProductShowcase searchQuery={query} />
-        </div>
+        <ProductsCatalogView />
       </main>
     </div>
   );

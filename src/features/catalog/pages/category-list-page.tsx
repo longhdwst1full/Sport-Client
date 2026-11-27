@@ -13,23 +13,23 @@ export function CategoryListPage({ categories }: { categories: CatalogCategoryDt
   const items = toCategoryTreeCardViews(categories);
 
   return (
-      <main className="page-shell">
+      <main className="bg-neutral-50/40 pb-20 pt-5 sm:pt-6">
         <div className="page-container">
           <Breadcrumb
-            className="mb-6"
+            className="mb-4"
             items={[{ label: 'Trang chủ', href: '/' }, { label: 'Danh mục thể thao' }]}
           />
 
-          <div className="max-w-2xl">
-            <span className="rounded-full bg-neutral-100 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-neutral-950">
-              Phân loại chuyên sâu
-            </span>
-            <h1 className="mt-3 text-3xl font-bold text-ink sm:text-5xl">
-              Danh mục thể thao &amp; Thiết bị chuyên nghiệp
+          <div className="border-b border-neutral-200/80 pb-5">
+            <h1 className="text-xl font-bold tracking-tight text-neutral-950 sm:text-2xl lg:text-3xl">
+              Danh mục thiết bị thể thao
             </h1>
+            <p className="mt-1 text-xs text-neutral-600 sm:text-sm">
+              Chọn nhóm bộ môn hoặc thiết bị chuyên dụng để lọc nhanh sản phẩm chính hãng phù hợp nhu cầu.
+            </p>
           </div>
 
-          <div className="mt-12">
+          <div className="mt-6">
             {items.length > 0 ? (
               <CategoryGrid items={items} />
             ) : (

@@ -15,8 +15,8 @@ import { ASSISTANT_DIALOG_ID, ASSISTANT_TITLE } from '../model/assistant.constan
 const AssistantPanelHost = dynamic(() => import('./assistant-panel-host').then((mod) => mod.AssistantPanelHost), {
   ssr: false,
   loading: () => (
-    <div role="status" className="fixed bottom-20 right-5 z-[60] grid size-12 place-items-center rounded-2xl bg-white shadow-xl">
-      <Spinner className="size-5 animate-spin text-neutral-900" />
+    <div role="status" className="fixed bottom-16 right-3 z-[60] grid size-10 place-items-center rounded-2xl bg-white shadow-xl">
+      <Spinner className="size-4 animate-spin text-neutral-900" />
       <span className="sr-only">Đang mở trợ lý mua sắm</span>
     </div>
   ),
@@ -39,7 +39,7 @@ export function AssistantLauncher() {
   return (
     <>
       <div className="group">
-        <span className="pointer-events-none fixed bottom-[calc(1.35rem+env(safe-area-inset-bottom))] right-16 z-50 hidden whitespace-nowrap rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 sm:bottom-[1.85rem] sm:right-20 sm:block">
+        <span className="pointer-events-none fixed bottom-[calc(0.95rem+env(safe-area-inset-bottom))] right-14 z-50 hidden whitespace-nowrap rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 sm:bottom-3.5 sm:right-14 sm:block">
           {open ? 'Đóng trợ lý mua sắm' : ASSISTANT_TITLE}
         </span>
         <Button
@@ -51,14 +51,14 @@ export function AssistantLauncher() {
           aria-expanded={open}
           aria-controls={open ? ASSISTANT_DIALOG_ID : undefined}
           aria-label={open ? 'Đóng trợ lý mua sắm' : 'Mở trợ lý mua sắm'}
-          // Nút dưới cùng của cột nút nổi (FloatingContactBar xếp ngay phía trên), có safe-area iOS.
+          // Nút dưới cùng sát mép phải dưới (FloatingContactBar xếp ngay phía trên), có safe-area iOS.
           title={ASSISTANT_TITLE}
           variant="primary"
-          className={`fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-3.5 z-50 size-11 rounded-full p-0 shadow-lg shadow-brand-600/30 ring-2 ring-white hover:scale-105 transition-transform duration-200 sm:bottom-6 sm:right-5 ${
+          className={`fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] right-2.5 z-50 size-10 rounded-full p-0 shadow-lg shadow-brand-600/30 ring-2 ring-white transition-transform duration-200 hover:scale-105 sm:bottom-3.5 sm:right-3 ${
             hideOnMobile ? 'hidden lg:inline-flex' : ''
           }`}
         >
-          {open ? <X className="size-5" aria-hidden /> : <Bot className="size-5" aria-hidden />}
+          {open ? <X className="size-4" aria-hidden /> : <Bot className="size-4" aria-hidden />}
         </Button>
       </div>
       {requested && <AssistantPanelHost open={open} onClose={close} />}

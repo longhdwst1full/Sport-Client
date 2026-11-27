@@ -42,17 +42,18 @@ describe('ProductListItem', () => {
     expect(screen.getByText('5.000.000 ₫')).toBeTruthy();
     expect(screen.getByText('Kingsport · Cardio')).toBeTruthy();
     expect(screen.getByText('Máy chạy êm, gập gọn.')).toBeTruthy();
-    expect(screen.getByText('Còn hàng')).toBeTruthy();
+    expect(screen.queryByText('Còn hàng')).toBeNull();
     expect(container.textContent).not.toMatch(/đã bán|đánh giá|★/i);
   });
 
-  it('nút mua gọi handler; hết hàng thì khoá', () => {
+  it('nút mua gọi handler; hết hàng thì khoá và hiện tag Tạm hết trên ảnh', () => {
     const onBuyNow = vi.fn();
     const { rerender } = render(<ProductListItem product={product} onBuyNow={onBuyNow} />);
     fireEvent.click(screen.getByRole('button', { name: 'Mua ngay Máy chạy bộ X1' }));
     expect(onBuyNow).toHaveBeenCalledTimes(1);
     rerender(<ProductListItem product={{ ...product, inStock: false, isSellable: false }} onBuyNow={onBuyNow} />);
     expect((screen.getByRole('button', { name: 'Mua ngay Máy chạy bộ X1' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('Tạm hết')).toBeTruthy();
   });
 });
 

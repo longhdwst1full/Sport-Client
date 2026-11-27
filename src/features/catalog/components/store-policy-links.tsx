@@ -15,9 +15,16 @@ const STORE_POLICY_LINKS = [
   { icon: CreditCard, ...STORE_POLICY_PAGES.PAYMENT },
 ];
 
-export function StorePolicyLinks() {
+export function StorePolicyLinks({ standalone = false }: { standalone?: boolean } = {}) {
   return (
-    <nav aria-label="Chính sách mua hàng" className="grid grid-cols-1 gap-2 border-t border-neutral-100 pt-5 text-xs min-[400px]:grid-cols-2">
+    <nav
+      aria-label="Chính sách mua hàng"
+      className={
+        standalone
+          ? 'grid grid-cols-1 gap-1.5 rounded-2xl border border-neutral-200/80 bg-white p-3.5 text-xs min-[400px]:grid-cols-2'
+          : 'grid grid-cols-1 gap-2 border-t border-neutral-100 pt-5 text-xs min-[400px]:grid-cols-2'
+      }
+    >
       {STORE_POLICY_LINKS.map(({ icon: Icon, title, href }) => (
         <Link
           key={href}

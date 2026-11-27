@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CalendarDays, Mail, Phone, RefreshCw } from 'lucide-react';
 import { useCustomerAuth } from '@/features/auth';
@@ -18,6 +17,7 @@ import {
 } from '../components/profile-sidebar';
 import { Button } from '@/foundation/components/buttons';
 import { Skeleton } from '@/foundation/components/feedback';
+import { Breadcrumb } from '@/foundation/components/navigation';
 import { IconList } from '@/foundation/components/structure';
 import { useAddressBook } from '../hooks/use-address-book';
 
@@ -92,27 +92,20 @@ export function ProfilePage() {
   const copy = TAB_COPY[activeTab];
 
   return (
-      <div className="pb-20 pt-6">
+      <div className="bg-neutral-50/40 pb-20 pt-5 sm:pt-6">
         <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <nav className="mb-5 flex items-center gap-2 text-xs font-semibold text-[var(--dc-text-secondary)]">
-            <Link href="/" className="rounded hover:text-[var(--dc-primary-700)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dc-primary-600)] focus-visible:ring-offset-2">
-              Trang chủ
-            </Link>
-            <span aria-hidden>/</span>
-            <span className="font-bold text-[var(--dc-text-primary)]">Tài khoản</span>
-          </nav>
+          <Breadcrumb className="mb-4" items={[{ label: 'Trang chủ', href: '/' }, { label: 'Tài khoản' }]} />
 
-          {/* Thẻ chào: ai đang đăng nhập — tên, liên hệ, mã khách để báo khi gọi hỗ trợ. */}
-          <section className="relative overflow-hidden rounded-4xl bg-gradient-to-br from-[var(--dc-primary-700)] to-[var(--dc-primary-900)] p-6 text-white shadow-lg shadow-[var(--dc-primary-900)]/15 sm:p-8">
-            <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-white/5" />
+          {/* Thẻ chào thống nhất bộ sáng Storefront + viền trái đỏ thương hiệu (loại bỏ gradient đen --dc-*) */}
+          <section className="rounded-2xl border border-neutral-200/80 border-l-4 border-l-brand-600 bg-white p-5 sm:p-6">
             {profile ? (
-              <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-                <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-white/15 text-2xl font-bold ring-1 ring-white/25 sm:size-20 sm:text-3xl">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-neutral-950 text-xl font-bold text-white sm:size-16 sm:text-2xl">
                   {initialsOf(profile.name)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-white/70">Xin chào,</p>
-                  <h1 className="truncate text-xl font-bold sm:text-2xl">{profile.name}</h1>
+                  <p className="text-xs font-semibold text-neutral-500">Xin chào,</p>
+                  <h1 className="truncate text-lg font-bold text-neutral-950 sm:text-2xl">{profile.name}</h1>
                   <IconList
                     items={[
                       ...(profile.email
@@ -121,43 +114,43 @@ export function ProfilePage() {
                       ...(profile.phone ? [{ key: 'phone', icon: Phone, label: profile.phone }] : []),
                       { key: 'since', icon: CalendarDays, label: `Thành viên từ ${memberSince(profile.createdAt)}` },
                     ]}
-                    className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-white/80 sm:text-sm"
+                    className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-neutral-600"
                     itemClassName="min-w-0 gap-1.5 [&>span]:min-w-0"
                   />
                 </div>
-                <div className="rounded-2xl bg-white/10 px-4 py-3 text-xs ring-1 ring-white/15">
-                  <p className="text-white/70">Mã khách hàng</p>
-                  <p className="mt-0.5 font-mono text-sm font-bold tracking-wide">{profile.customerNo}</p>
+                <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs">
+                  <p className="text-neutral-500">Mã khách hàng</p>
+                  <p className="mt-0.5 font-mono text-sm font-bold tracking-wide text-neutral-950">{profile.customerNo}</p>
                 </div>
               </div>
             ) : profileQuery.isError ? (
-              <div className="relative flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="sr-only">Tài khoản</h1>
-                <p className="text-sm font-semibold">Không tải được thông tin tài khoản.</p>
+                <p className="text-sm font-semibold text-neutral-900">Không tải được thông tin tài khoản.</p>
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
                   onClick={() => void profileQuery.refetch()}
-                  className="bg-white/15 px-4 text-xs font-bold text-white ring-1 ring-white/25 hover:bg-white/25 focus-visible:ring-white focus-visible:ring-offset-0"
+                  className="px-4 text-xs font-bold"
                 >
                   <RefreshCw className="size-4" aria-hidden />
                   Thử lại
                 </Button>
               </div>
             ) : (
-              <div className="relative flex items-center gap-5" aria-busy="true" aria-label="Đang tải thông tin tài khoản">
+              <div className="flex items-center gap-4" aria-busy="true" aria-label="Đang tải thông tin tài khoản">
                 <h1 className="sr-only">Tài khoản</h1>
-                <Skeleton className="size-16 rounded-2xl bg-white/15 sm:size-20" />
+                <Skeleton className="size-14 rounded-2xl sm:size-16" />
                 <div className="flex-1 space-y-2">
-                  <Skeleton className="h-3 w-24 rounded bg-white/15" />
-                  <Skeleton className="h-6 w-56 rounded bg-white/20" />
-                  <Skeleton className="h-3 w-72 max-w-full rounded bg-white/15" />
+                  <Skeleton className="h-3 w-24 rounded" />
+                  <Skeleton className="h-6 w-56 rounded" />
+                  <Skeleton className="h-3 w-72 max-w-full rounded" />
                 </div>
               </div>
             )}
           </section>
 
-          <div className="mt-6 space-y-4 lg:hidden">
+          <div className="mt-5 space-y-4 lg:hidden">
             <ProfileShoppingLinks />
             {/* Màn hình nhỏ: tab ngang thay cho sidebar. */}
             <div role="tablist" aria-label="Tài khoản" className="flex gap-2 overflow-x-auto pb-1">
@@ -168,7 +161,7 @@ export function ProfilePage() {
                   role="tab"
                   aria-selected={activeTab === id}
                   onClick={() => selectTab(id)}
-                  className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dc-primary-600)] focus-visible:ring-offset-2 ${
+                  className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition focus-ring-tight ${
                     activeTab === id
                       ? 'border border-selected-border bg-selected text-on-selected'
                       : 'border border-control-border bg-control text-on-control hover:border-control-border-strong hover:bg-control-hover'
@@ -184,7 +177,7 @@ export function ProfilePage() {
           <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
             <ProfileSidebar activeTab={activeTab} onSelectTab={selectTab} onLogout={handleLogout} />
 
-            <section className="rounded-4xl border border-[var(--dc-border)] bg-white p-5 shadow-sm sm:p-8">
+            <section className="rounded-2xl border border-neutral-200/80 bg-white p-5 sm:p-6">
               {activeTab === 'address' ? (
                 <AddressBookPanel
                   addresses={book.addresses}
@@ -198,9 +191,9 @@ export function ProfilePage() {
                 />
               ) : (
                 <>
-                  <header className="border-b border-[var(--dc-border)] pb-5">
-                    <h2 className="text-xl font-bold text-[var(--dc-text-primary)]">{copy.title}</h2>
-                    <p className="mt-1 text-sm text-[var(--dc-text-secondary)]">{copy.description}</p>
+                  <header className="border-b border-neutral-100 pb-4">
+                    <h2 className="text-lg font-bold text-neutral-950">{copy.title}</h2>
+                    <p className="mt-1 text-xs text-neutral-600 sm:text-sm">{copy.description}</p>
                   </header>
                   <div className="mt-6 max-w-xl">
                     {activeTab === 'security' ? (
@@ -210,7 +203,7 @@ export function ProfilePage() {
                     ) : (
                       <div className="space-y-4" aria-busy="true">
                         {[0, 1, 2].map((row) => (
-                          <Skeleton key={row} className="h-11 rounded-xl bg-[var(--dc-canvas)]" />
+                          <Skeleton key={row} className="h-11 rounded-xl" />
                         ))}
                       </div>
                     )}

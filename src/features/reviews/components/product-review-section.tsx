@@ -58,9 +58,9 @@ export function ProductReviewSection({
   }, [reviews, activeFilter]);
 
   return (
-    <section aria-labelledby="product-reviews-title" className="space-y-8">
-      <div className="rounded-4xl border border-neutral-200/80 bg-white p-6 shadow-sm sm:p-8">
-        <h2 id="product-reviews-title" className="text-xl font-bold text-ink sm:text-2xl">
+    <section id="reviews" aria-labelledby="product-reviews-title" className="scroll-mt-32 space-y-6">
+      <div className="rounded-2xl border border-neutral-200/80 bg-white p-5 sm:p-6">
+        <h2 id="product-reviews-title" className="border-b border-neutral-100 pb-3.5 text-lg font-bold text-ink sm:text-xl">
           Đánh giá từ khách hàng
         </h2>
 

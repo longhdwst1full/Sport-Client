@@ -133,25 +133,40 @@ export function StickyBuyBar({ visible, priceLabel, canAdd, outOfStock, onAddToC
     <div
       data-sticky-buy-bar
       hidden={!visible}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 px-4 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-6px_rgba(0,0,0,0.12)] lg:hidden"
     >
-      <div className="mx-auto flex max-w-7xl items-center gap-2">
-        <strong className="min-w-0 flex-1 truncate text-base font-bold text-neutral-950">
-          {canAdd || outOfStock ? priceLabel : 'Liên hệ báo giá'}
-        </strong>
-        <Button
-          variant="secondary"
-          disabled={!canAdd}
-          onClick={onAddToCart}
-          className={`${PRIMARY_OUTLINE_CTA} gap-1.5 border px-3 text-xs`}
-        >
-          <ShoppingBag aria-hidden className="size-4" />
-          <span>{canAdd ? 'Thêm vào giỏ' : outOfStock ? 'Tạm hết hàng' : 'Liên hệ'}</span>
-        </Button>
-        <Button variant="primary" disabled={!canAdd} onClick={onBuyNow} className="gap-1.5 text-xs font-bold">
-          <Zap aria-hidden className="size-4 fill-current" />
-          <span>Mua ngay</span>
-        </Button>
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+        <div className="min-w-0 shrink-0">
+          <span className="block text-3xs font-semibold uppercase tracking-wider text-neutral-500">
+            {outOfStock ? 'Trạng thái' : 'Giá bán'}
+          </span>
+          <strong className="block whitespace-nowrap text-base font-bold tabular-nums text-neutral-950 sm:text-lg">
+            {canAdd || outOfStock ? priceLabel : 'Liên hệ báo giá'}
+          </strong>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <Button
+            variant="secondary"
+            size="icon"
+            disabled={!canAdd}
+            onClick={onAddToCart}
+            className={PRIMARY_OUTLINE_CTA}
+            title={canAdd ? 'Thêm vào giỏ' : outOfStock ? 'Tạm hết hàng' : 'Liên hệ báo giá'}
+            aria-label={canAdd ? 'Thêm vào giỏ' : outOfStock ? 'Tạm hết hàng' : 'Liên hệ báo giá'}
+          >
+            <ShoppingBag aria-hidden className="size-4" />
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
+            disabled={!canAdd}
+            onClick={onBuyNow}
+            className="whitespace-nowrap px-4 text-xs font-bold"
+          >
+            {outOfStock ? 'Tạm hết hàng' : 'Mua ngay'}
+          </Button>
+        </div>
       </div>
     </div>
   );

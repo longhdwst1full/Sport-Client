@@ -11,7 +11,7 @@ import {
   Star,
 } from 'lucide-react';
 import { buttonVariants } from '@/foundation/components/buttons';
-import { CountUp, Reveal } from '@/foundation/components/motion';
+import { CountUp } from '@/foundation/components/motion';
 import {
   STORE_CONTACT,
   STORE_MARKETING_STATS,
@@ -57,30 +57,15 @@ const DARK_BLOCK_BUTTON_LAYOUT =
 export function TrustSocialProof() {
   return (
     <section className="page-section">
-      <Reveal
-        variant="zoom-in"
-        durationMs={700}
-        offsetY={12}
-        rootMargin="-60px"
-        className="relative overflow-hidden rounded-2xl border border-neutral-800/80 bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 p-5 text-white shadow-2xl sm:p-10 lg:p-12"
-      >
-        {/* Dynamic Athletic Ambient Glows */}
+      <div className="relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 p-5 text-white shadow-lg sm:p-10 lg:p-12">
         <div
-          className="pointer-events-none absolute -left-20 -top-20 size-96 rounded-full bg-brand-600/15 blur-[100px]"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-24 -right-24 size-96 rounded-full bg-amber-500/10 blur-[120px]"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-500/50 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-brand-600"
           aria-hidden="true"
         />
 
         <div className="relative z-10 grid gap-10 lg:grid-cols-2 lg:items-center">
           {/* Left Column: Social Proof & Commitments */}
-          <Reveal variant="slide-right" durationMs={700} delayMs={150} rootMargin="-60px">
+          <div>
             {/* Pill Badge */}
             <div className="inline-flex items-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-300 backdrop-blur-md">
               <Sparkles className="size-3.5 text-brand-400" aria-hidden="true" />
@@ -136,16 +121,10 @@ export function TrustSocialProof() {
                 </div>
               ))}
             </div>
-          </Reveal>
+          </div>
 
           {/* Right Column: Showroom Hub (Interactive) */}
-          <Reveal
-            variant="slide-left"
-            durationMs={700}
-            delayMs={250}
-            rootMargin="-60px"
-            className="relative flex flex-col gap-5 rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-2xl shadow-2xl sm:p-7"
-          >
+          <div className="relative flex flex-col gap-5 rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-2xl shadow-2xl sm:p-7">
             {/* Showroom Header */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/10 pb-4">
               <div className="flex items-center gap-3 min-w-0">
@@ -237,9 +216,9 @@ export function TrustSocialProof() {
                 <span className="sr-only"> (mở tab mới)</span>
               </a>
             </div>
-          </Reveal>
+          </div>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

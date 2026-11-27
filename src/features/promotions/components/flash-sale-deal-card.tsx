@@ -110,7 +110,7 @@ export function FlashSaleDealCard({
           </span>
         </div>
 
-        <div className="mt-auto flex items-center gap-2 pt-3">
+        <div className="mt-auto flex items-center gap-1.5 pt-3">
           <Button
             variant="secondary"
             size="icon"
@@ -118,17 +118,18 @@ export function FlashSaleDealCard({
             onClick={() => onAddToCart(deal)}
             aria-label={`Thêm ${deal.name} vào giỏ`}
             title="Thêm vào giỏ"
-            className="shrink-0"
+            className="size-9 shrink-0 rounded-lg"
           >
             <ShoppingCart className="size-4" aria-hidden="true" />
           </Button>
           <Button
             variant="primary"
+            size="sm"
             disabled={soldOut}
             onClick={() => onBuyNow(deal)}
-            className="h-11 min-w-0 flex-1 gap-1 px-2 text-xs font-bold sm:text-sm"
+            className="h-9 min-w-0 flex-1 gap-1 rounded-lg px-2.5 text-xs font-semibold"
           >
-            <Zap className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
+            <Zap className="hidden size-3.5 shrink-0 sm:block" aria-hidden="true" />
             <span className="truncate">{soldOut ? 'Hết suất' : 'Mua ngay'}</span>
             <span className="sr-only">: {deal.name}</span>
           </Button>
@@ -147,9 +148,9 @@ export function FlashSaleDealCardSkeleton() {
         <Skeleton className="h-10 w-full" />
         <Skeleton className="mt-2 h-7 w-2/3" />
         <Skeleton className="mt-3 h-5 w-full rounded-full" />
-        <div className="mt-auto flex gap-2 pt-3">
-          <Skeleton className="size-11 shrink-0" />
-          <Skeleton className="h-11 flex-1" />
+        <div className="mt-auto flex gap-1.5 pt-3">
+          <Skeleton className="size-9 shrink-0 rounded-lg" />
+          <Skeleton className="h-9 flex-1 rounded-lg" />
         </div>
       </div>
     </div>

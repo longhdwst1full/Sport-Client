@@ -1,14 +1,14 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Expand, X, ZoomIn } from 'lucide-react';
 import { PRODUCT_PLACEHOLDER_IMAGE } from '@/shared/constants';
 import type { ProductGalleryImageView } from '../model/product.mapper';
 
 /**
  * Ảnh chính + dải ảnh nhỏ của trang chi tiết.
- * Hỗ trợ hiệu ứng phóng to theo con trỏ chuột (interactive zoom lens như Shopee).
+ * Hỗ trợ phóng to theo con trỏ chuột và mở Lightbox toàn màn hình.
  */
 const GALLERY_ARROWS = [
   { delta: -1, label: 'Ảnh trước', side: 'left-3', Icon: ChevronLeft },
@@ -24,6 +24,7 @@ export function ProductImageGallery({
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isZooming, setIsZooming] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
   const markFailed = (id: string) => {
     setFailedUrls((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
@@ -37,6 +38,18 @@ export function ProductImageGallery({
     setIsZooming(false);
     setActiveIndex((current) => (current + delta + images.length) % images.length);
   };
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightboxOpen(false);
+      else if (event.key === 'ArrowLeft' && hasMany) step(-1);
+      else if (event.key === 'ArrowRight' && hasMany) step(1);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lightboxOpen, hasMany, images.length]);
 
   // Tâm phóng to ghi thẳng vào DOM: đặt qua state thì mỗi lần chuột nhích lại render lại cả bộ ảnh + dải ảnh nhỏ.
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -58,7 +71,7 @@ export function ProductImageGallery({
         onMouseEnter={() => setIsZooming(true)}
         onMouseLeave={() => setIsZooming(false)}
         onMouseMove={handleMouseMove}
-        className="group relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-white to-[var(--dc-primary-50)] cursor-zoom-in sm:aspect-[16/11]"
+        className="group relative aspect-[4/3] overflow-hidden bg-white cursor-zoom-in"
       >
         <div
           ref={zoomLayerRef}
@@ -81,12 +94,23 @@ export function ProductImageGallery({
               aria-hidden={index !== activeIndex}
               sizes="(max-width: 1024px) 100vw, (max-width: 1280px) 58vw, 740px"
               onError={() => markFailed(image.id)}
-              className={`object-contain p-4 sm:p-8 select-none transition-opacity duration-150 ${
+              className={`object-contain p-3 sm:p-5 select-none transition-opacity duration-150 ${
                 index === activeIndex ? 'opacity-100' : 'opacity-0'
               }`}
             />
           ))}
         </div>
+
+        {/* Lightbox Trigger */}
+        <button
+          type="button"
+          onClick={() => setLightboxOpen(true)}
+          aria-label="Phóng to toàn màn hình"
+          title="Xem ảnh toàn màn hình"
+          className="focus-ring-tight absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full border border-neutral-200 bg-white/90 text-neutral-700 shadow-xs transition hover:bg-white hover:text-neutral-950"
+        >
+          <Expand aria-hidden className="size-4" />
+        </button>
 
         {/* Zoom Hint Badge */}
         {!isZooming && (
@@ -102,48 +126,87 @@ export function ProductImageGallery({
                 key={delta}
                 type="button"
                 onClick={() => step(delta)}
-                className={`absolute ${side} top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-neutral-700 shadow transition hover:bg-white focus-ring`}
+                className={`absolute ${side} top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-neutral-200 bg-white/95 text-neutral-800 shadow transition hover:bg-white focus-ring`}
                 aria-label={label}
               >
                 <Icon aria-hidden className="size-5" />
               </button>
             ))}
-            <span className="absolute bottom-3 right-3 z-10 rounded-full bg-neutral-900/70 px-2.5 py-1 text-2xs font-bold text-white">
+            <span className="absolute bottom-3 right-3 z-10 rounded-full bg-neutral-900/75 px-2.5 py-1 text-2xs font-bold tabular-nums text-white">
               {activeIndex + 1}/{images.length}
             </span>
           </>
         )}
       </div>
       {hasMany && (
-        <ul className="grid grid-cols-4 gap-2 border-t border-[var(--dc-border)] p-3 sm:grid-cols-6 sm:gap-3 sm:p-4">
+        <ul className="flex gap-2 overflow-x-auto border-t border-neutral-100 bg-neutral-50/40 p-2.5 sm:gap-2.5 sm:p-3">
           {images.map((image, index) => {
             const selected = index === activeIndex;
             return (
-              <li key={image.id} className="min-w-0">
+              <li key={image.id} className="shrink-0">
                 <button
                   type="button"
                   onClick={() => setActiveIndex(index)}
                   aria-label={`Xem ảnh ${index + 1} của ${productName}`}
                   aria-current={selected ? 'true' : undefined}
-                  className={`relative block aspect-square w-full overflow-hidden rounded-xl border-2 bg-white transition focus-ring ${
+                  className={`relative block size-16 overflow-hidden rounded-xl border-2 bg-white transition focus-ring sm:size-20 ${
                     selected
-                      ? 'border-neutral-900'
-                      : 'border-[var(--dc-border)] hover:border-neutral-300'
+                      ? 'border-neutral-950 shadow-xs'
+                      : 'border-neutral-200 hover:border-neutral-400'
                   }`}
                 >
                   <Image
                     src={failedUrls[image.id] ? PRODUCT_PLACEHOLDER_IMAGE : image.url}
                     alt={image.alt}
                     fill
-                    sizes="(max-width: 640px) 25vw, (max-width: 1024px) 16vw, 110px"
+                    sizes="80px"
                     onError={() => markFailed(image.id)}
-                    className="object-contain p-1.5"
+                    className="object-contain p-1"
                   />
                 </button>
               </li>
             );
           })}
         </ul>
+      )}
+
+      {lightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Ảnh sản phẩm ${productName}`}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-neutral-950/90 p-4 backdrop-blur-xs"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            aria-label="Đóng xem ảnh"
+            className="focus-ring-inverse absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+          >
+            <X aria-hidden className="size-5" />
+          </button>
+          <div className="relative h-[75vh] w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+            <Image
+              src={failedUrls[active.id] ? PRODUCT_PLACEHOLDER_IMAGE : active.url}
+              alt={active.alt}
+              fill
+              sizes="90vw"
+              className="object-contain"
+            />
+            {hasMany && GALLERY_ARROWS.map(({ delta, label, side, Icon }) => (
+              <button
+                key={delta}
+                type="button"
+                onClick={() => step(delta)}
+                className={`focus-ring-inverse absolute ${side} top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white transition hover:bg-white/35`}
+                aria-label={label}
+              >
+                <Icon aria-hidden className="size-6" />
+              </button>
+            ))}
+          </div>
+        </div>
       )}
     </>
   );

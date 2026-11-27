@@ -84,34 +84,30 @@ export async function ProductsPage({
     : 'Rèn luyện sức mạnh, cardio, bóng bàn, cầu lông, võ thuật và phụ kiện thể thao chính hãng uy tín toàn quốc.';
 
   return (
-      <main className="bg-neutral-50/40 pb-20 pt-8">
+      <main className="bg-neutral-50/40 pb-20 pt-5 sm:pt-6">
         <div className="page-container">
           <Breadcrumb
-            className="mb-6"
+            className="mb-4"
             items={breadcrumbItems}
           />
 
-          {/* Catalog Hero Banner with Integrated Trust Badges */}
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between pb-6 border-b border-neutral-200/80">
+          {/* Compact Catalog Header — nhường chỗ để hàng sản phẩm đầu lên cao hơn */}
+          <div className="flex flex-col gap-3 border-b border-neutral-200/80 pb-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-100 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-neutral-700 shadow-2xs">
-                Bảo An Sport — Thể thao chính hãng
-              </div>
-              <h1 className="mt-2 text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl lg:text-4xl">
+              <h1 className="text-xl font-bold tracking-tight text-neutral-950 sm:text-2xl lg:text-3xl">
                 {pageTitle}
               </h1>
-              <p className="mt-1.5 text-xs sm:text-sm text-neutral-600 font-medium leading-relaxed">
+              <p className="mt-1 text-xs leading-relaxed text-neutral-600 sm:text-sm">
                 {pageDescription}
               </p>
             </div>
 
-            {/* Quick Trust Badges in Header (2x2 lưới cân đối trên desktop, tránh rớt 3+1 lẻ hàng) */}
-            <div className="flex flex-wrap items-center gap-2 lg:grid lg:grid-cols-2 lg:shrink-0">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-2xs font-semibold text-neutral-700 lg:shrink-0">
               {CATALOG_PROMISES.map(({ href, icon: Icon, label, iconClassName }) => (
                 <Link
                   key={href}
                   href={href}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200/90 bg-white px-3 py-1.5 text-xs font-bold text-neutral-700 shadow-2xs transition hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900 focus-ring"
+                  className="inline-flex items-center gap-1.5 rounded hover:text-neutral-950 hover:underline focus-ring-tight"
                 >
                   <Icon aria-hidden className={`size-3.5 shrink-0 ${iconClassName}`} />
                   <span>{label}</span>

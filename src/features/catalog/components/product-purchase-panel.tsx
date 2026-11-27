@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { clampToStock, maxOrderableQuantity, useCartActions, useCartItems } from '@/features/cart';
@@ -20,9 +21,19 @@ const ADDED_TOAST_MS = 2500;
 export function ProductPurchasePanel({
   product,
   flashPrices,
+  productNo,
+  brand,
+  categoryName,
+  categorySlug,
+  highlights,
 }: {
   product: ProductPurchaseView;
   flashPrices?: VariantFlashPrices;
+  productNo?: string;
+  brand?: string | null;
+  categoryName?: string | null;
+  categorySlug?: string;
+  highlights?: Array<{ label: string; value: string }>;
 }) {
   const { addItem } = useCartActions();
   const cartItems = useCartItems();
@@ -155,10 +166,56 @@ export function ProductPurchasePanel({
 
   return (
     <section
-      className="flex flex-col gap-6 rounded-4xl border border-neutral-200/80 bg-white p-6 shadow-xl shadow-neutral-200/40 sm:p-8"
+      className="flex flex-col gap-4 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-xs sm:p-6"
       aria-labelledby="purchase-heading"
     >
-      {/* Price & Rating Header */}
+      {/* Khối Tên & Thông tin định danh nằm ngay trên Panel Mua hàng (không tách lên trên Grid) */}
+      {(brand || categoryName || productNo || product.name) && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-2xs font-semibold text-neutral-600">
+            {brand && (
+              <span className="rounded-md bg-neutral-100 px-2 py-0.5 font-bold uppercase tracking-wider text-neutral-900">
+                {brand}
+              </span>
+            )}
+            {categoryName && (
+              categorySlug ? (
+                <Link href={`/category/${categorySlug}`} className="hover:text-neutral-950 hover:underline">
+                  {categoryName}
+                </Link>
+              ) : (
+                <span>{categoryName}</span>
+              )
+            )}
+            {productNo && (
+              <>
+                <span aria-hidden className="text-neutral-300">·</span>
+                <span className="font-mono">Mã: {productNo}</span>
+              </>
+            )}
+          </div>
+
+          <h1 className="text-xl font-bold leading-snug tracking-tight text-neutral-950 sm:text-2xl">
+            {product.name}
+          </h1>
+
+          {highlights && highlights.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {highlights.map((item) => (
+                <span
+                  key={item.label}
+                  className="inline-flex items-center gap-1 rounded-lg border border-neutral-200/80 bg-neutral-50 px-2.5 py-1 text-2xs text-neutral-700"
+                >
+                  <span className="text-neutral-500">{item.label}:</span>
+                  <strong className="font-semibold text-neutral-950">{item.value}</strong>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Price & Stock Header */}
       <ProductPriceHeader
         canAdd={canAdd}
         outOfStock={outOfStock}
@@ -168,8 +225,6 @@ export function ProductPurchasePanel({
         flashSplit={flashSplit}
         regularPriceLabel={selectedVariant?.priceLabel}
       />
-
-      <hr className="border-neutral-100" />
 
       {/* Variant Selector */}
       <VariantSelector
@@ -211,8 +266,10 @@ export function ProductPurchasePanel({
         onBuyNow={handleBuyNow}
       />
 
-      {/* Chính sách chung của cửa hàng: dẫn sang trang chính sách, không khai mức cam kết riêng cho sản phẩm. */}
-      <StorePolicyLinks />
+      {/* Chính sách chung của cửa hàng: desktop đặt cân đối dưới Gallery; mobile giữ ngay dưới CTA. */}
+      <div className="lg:hidden">
+        <StorePolicyLinks />
+      </div>
     </section>
   );
 }
