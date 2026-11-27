@@ -22,7 +22,7 @@ export function CheckoutShippingInfoSection({
   onDeliverToOtherAddress: () => void;
   invalidateQuote: () => void;
 }) {
-  const { name, setName, phone, setPhone, email, setEmail, note, setNote, address, setAddress, addressFormKey, selectedAddressId, phoneError, emailError, markTouched } = form;
+  const { name, setName, phone, setPhone, email, setEmail, note, setNote, address, setAddress, addressFormKey, selectedAddressId, nameError, phoneError, emailError, markTouched } = form;
 
   return (
     <CheckoutStepSection step={1} icon={MapPin} title="Thông tin giao hàng" description="Người nhận và địa chỉ nhận hàng tận nơi">
@@ -72,11 +72,15 @@ export function CheckoutShippingInfoSection({
               size="md"
               value={name}
               placeholder="Họ và tên người nhận"
-              onChange={(e) => { setName(e.target.value); invalidateQuote(); }}
               autoComplete="name"
+              onChange={(e) => { setName(e.target.value); invalidateQuote(); }}
+              onBlur={() => markTouched('name')}
+              invalid={Boolean(nameError)}
+              aria-describedby={nameError ? 'checkout-name-error' : undefined}
               className="mt-1.5"
             />
           </Field>
+          <FieldError id="checkout-name-error" message={nameError} />
         </div>
         <div>
           <Field label={<>Số điện thoại <span className="text-red-600">*</span></>} labelClassName={FIELD_LABEL}>

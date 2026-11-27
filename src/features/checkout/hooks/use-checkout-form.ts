@@ -26,11 +26,13 @@ export function useCheckoutForm() {
   // Đổi `key` để bộ chọn địa chỉ nạp lại dữ liệu khi khách chọn một địa chỉ đã lưu.
   const [addressFormKey, setAddressFormKey] = useState(0);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
-  // Chỉ hiện lỗi SĐT/email sau khi khách rời ô (hoặc bấm đặt hàng), không báo đỏ khi đang gõ dở.
-  const [touched, setTouched] = useState({ phone: false, email: false });
+  // Chỉ hiện lỗi tên/SĐT/email sau khi khách rời ô (hoặc bấm đặt hàng), không báo đỏ khi đang gõ dở.
+  const [touched, setTouched] = useState({ name: false, phone: false, email: false });
   const markTouched = (field: keyof typeof touched) =>
     setTouched((current) => (current[field] ? current : { ...current, [field]: true }));
-  const touchAll = () => setTouched({ phone: true, email: true });
+  const touchAll = () => setTouched({ name: true, phone: true, email: true });
+  // Tên người nhận bắt buộc: báo đỏ như ô SĐT khi để trống. Backend vẫn là nơi chuẩn hoá cuối.
+  const nameInvalid = name.trim() ? undefined : 'Vui lòng nhập tên người nhận.';
   const phoneInvalid = phoneError(phone);
   const emailInvalid = emailError(email);
 
@@ -82,6 +84,7 @@ export function useCheckoutForm() {
     acceptedTerms, setAcceptedTerms,
     addressFormKey, setAddressFormKey,
     selectedAddressId, setSelectedAddressId,
+    nameError: touched.name ? nameInvalid : undefined,
     phoneError: touched.phone ? phoneInvalid : undefined,
     emailError: touched.email ? emailInvalid : undefined,
     contactError: phoneInvalid ?? emailInvalid,

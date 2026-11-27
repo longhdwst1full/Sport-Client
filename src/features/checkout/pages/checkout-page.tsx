@@ -195,7 +195,7 @@ export function CheckoutPage({
             acceptedTerms={form.acceptedTerms}
             setAcceptedTerms={form.setAcceptedTerms}
             onOpenPolicies={policyContent ? () => setPolicyDialog('read') : undefined}
-            submitDisabled={busy || redirectingToVnpay || stockBlocked}
+            submitDisabled={busy || redirectingToVnpay || stockBlocked || !form.acceptedTerms}
             submitLabel={
               stockBlocked
                 ? 'Sửa số lượng để đặt hàng'
