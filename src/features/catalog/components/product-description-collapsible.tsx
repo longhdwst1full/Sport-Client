@@ -52,15 +52,16 @@ export function ProductDescriptionCollapsible({
           variant="secondary"
           size="sm"
           onClick={() => setIsExpanded((prev) => !prev)}
+          aria-expanded={isExpanded}
           className="rounded-full px-5 text-xs font-bold"
         >
           {isExpanded ? (
             <>
-              Thu gọn nội dung <ChevronUp className="ml-1 size-3.5" />
+              Thu gọn nội dung <ChevronUp aria-hidden className="ml-1 size-3.5" />
             </>
           ) : (
             <>
-              Xem thêm chi tiết <ChevronDown className="ml-1 size-3.5" />
+              Xem thêm chi tiết <ChevronDown aria-hidden className="ml-1 size-3.5" />
             </>
           )}
         </Button>

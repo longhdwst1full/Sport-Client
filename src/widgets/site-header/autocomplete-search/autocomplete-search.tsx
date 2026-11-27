@@ -51,13 +51,15 @@ export function AutocompleteSearch({
   const results = isTypingAhead ? [] : suggestions;
   const isPending = isTypingAhead || isSearching;
 
-  // Open popover when user types or on focus
-  useEffect(() => {
-    if (query.trim().length > 0) {
+  // Gõ (hoặc điền sẵn từ khoá) thì mở popover và bỏ chọn dòng cũ — làm ngay trong handler thay vì effect
+  // theo `query` (RULE-HOOK-01: effect setState gây render thừa và mở lại popover sau khi đã chủ động đóng).
+  const changeQuery = (next: string) => {
+    setQuery(next);
+    if (next.trim().length > 0) {
       setIsOpen(true);
       setSelectedIndex(-1);
     }
-  }, [query]);
+  };
 
   // Click outside to dismiss popover
   useEffect(() => {
@@ -132,7 +134,7 @@ export function AutocompleteSearch({
   };
 
   const handlePrefillTerm = (term: string) => {
-    setQuery(term);
+    changeQuery(term);
     inputRef.current?.focus();
   };
 
@@ -148,7 +150,7 @@ export function AutocompleteSearch({
         listboxId={listboxId}
         inputRef={inputRef}
         query={query}
-        onQueryChange={setQuery}
+        onQueryChange={changeQuery}
         onFocus={() => setIsOpen(true)}
         onKeyDown={handleKeyDown}
         onSubmit={handleSearchSubmit}

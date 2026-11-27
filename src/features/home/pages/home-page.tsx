@@ -2,13 +2,11 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { BenefitsStrip } from '@/widgets/benefits-strip/benefits-strip';
 import { SectionHeading } from '@/foundation/components/structure/section-heading';
-import { ProductShowcaseLazy, toCategoryCardView, toCategoryRailView } from '@/features/catalog';
-import { CATALOG_PAGE_SIZE } from '@/features/catalog';
+import { CATALOG_PAGE_SIZE, ProductShowcaseLazy, toCategoryCardView, toCategoryRailView } from '@/features/catalog';
 import { listCatalogProducts } from '@/generated/api/catalog/catalog';
 import type { CatalogCategoryDto } from '@/generated/api/catalog/catalog.schemas';
 import { listPublishedPosts } from '@/generated/api/content/content';
-import { ContentStoriesLazy } from '@/features/content';
-import { POLICY_POST_TYPE, toContentPostView, type BannerView } from '@/features/content';
+import { ContentStoriesLazy, POLICY_POST_TYPE, toContentPostView, type BannerView } from '@/features/content';
 import { HeroBannerSlider } from '../components/hero-banner-slider';
 import { BudgetNavigation } from '../components/budget-navigation';
 import { TrustSocialProof } from '../components/trust-social-proof';
@@ -23,6 +21,9 @@ const SPORT_CARD_COUNT = 4;
 /** Số danh mục lớn trên rail trang chủ. */
 const CATEGORY_RAIL_COUNT = 8;
 const QUICK_LINK_COUNT = 8;
+
+const byProductCount = (left: CatalogCategoryDto, right: CatalogCategoryDto) =>
+  right.productCount - left.productCount;
 
 /** Bài viết đã đăng (trừ trang chính sách) cho slider; API lỗi thì slider dùng slide thương hiệu. */
 async function loadHeroPosts() {
@@ -65,21 +66,14 @@ export async function HomePage({
   flashSales?: FlashSaleInitialData;
 }) {
   const [heroPosts, showcase] = await Promise.all([loadHeroPosts(), loadShowcaseFirstPage()]);
-  // Rail chỉ lấy danh mục gốc có sản phẩm (tối đa 8) thay vì toàn bộ ~60 danh mục kể cả lá.
-  const categoryRail = categories
+  // Danh mục gốc có sản phẩm, nhiều sản phẩm nhất trước: nguồn chung của rail (tối đa 8, thay vì toàn bộ
+  // ~60 danh mục kể cả lá) và thẻ "theo bộ môn". Chưa có ảnh danh mục trong DB nên thẻ bộ môn dùng icon
+  // trung tính thay cho ảnh stock (ảnh stock trông như ảnh sản phẩm thật).
+  const rootCategories = categories
     .filter((category) => !category.parentSlug && category.productCount > 0)
-    .sort((left, right) => right.productCount - left.productCount)
-    .slice(0, CATEGORY_RAIL_COUNT)
-    .map(toCategoryRailView);
-  const byProductCount = (left: CatalogCategoryDto, right: CatalogCategoryDto) =>
-    right.productCount - left.productCount;
-  // Thẻ "theo bộ môn": danh mục gốc có sản phẩm, nhiều sản phẩm nhất. Chưa có ảnh danh mục trong
-  // DB nên dùng icon trung tính thay cho ảnh stock (ảnh stock trông như ảnh sản phẩm thật).
-  const sportCards = categories
-    .filter((category) => !category.parentSlug && category.productCount > 0)
-    .sort(byProductCount)
-    .slice(0, SPORT_CARD_COUNT)
-    .map(toCategoryCardView);
+    .sort(byProductCount);
+  const categoryRail = rootCategories.slice(0, CATEGORY_RAIL_COUNT).map(toCategoryRailView);
+  const sportCards = rootCategories.slice(0, SPORT_CARD_COUNT).map(toCategoryCardView);
   // Lối tắt thay cho "Từ khóa tìm nhiều" viết cứng: API không có thống kê tìm kiếm, nên chỉ
   // liệt kê nhóm sản phẩm con có nhiều sản phẩm nhất và gọi đúng tên như vậy.
   const quickLinks = categories

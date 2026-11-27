@@ -79,8 +79,6 @@ export function ProductPurchasePanel({
   const availableQuantity = selectedVariant?.availableQuantity ?? null;
   const maxQuantity = maxOrderableQuantity(availableQuantity);
   const quantity = Math.max(1, Math.min(requestedQuantity, maxQuantity));
-  // INVARIANT: chỉ đưa vào giỏ biến thể ACTIVE có giá hiệu lực (`sellable` do mapper tính).
-  // Không có giá thì không có "giá 0": giỏ và checkout sẽ báo giá lệch hẳn với màn này.
   // Giá flash của biến thể đang chọn. HTML ISR có thể cũ tới vài phút: sau khi mount mới so mốc kết
   // thúc với đồng hồ máy (trước đó giữ như server render để không lệch hydrate). Checkout vẫn báo giá lại.
   // Query flash sale client (sống) thắng dữ liệu route (ISR, có thể cũ vài phút): chiến dịch vừa mở
@@ -93,7 +91,6 @@ export function ProductPurchasePanel({
     return Object.fromEntries(Object.entries(sourceFlashPrices).filter(([, deal]) => deal.endsAtMs > now));
   }, [sourceFlashPrices, isMounted]);
   const flash = selectedVariant?.sellable ? activeFlashPrices?.[selectedVariant.id] : undefined;
-  // INVARIANT (khớp checkout): số lượng vượt số suất còn lại → cả dòng tính giá thường.
   // INVARIANT (khớp checkout `snapshotItems`): vượt số suất còn lại → phần trong suất giá flash, phần dư
   // giá thường (checkout tách hai dòng). Giỏ lưu giá flash làm ảnh chụp; giỏ/checkout tự tách khi hiển thị.
   const flashSplit =
@@ -104,6 +101,8 @@ export function ProductPurchasePanel({
           total: flash.availableQuantity * flash.price + (quantity - flash.availableQuantity) * selectedVariant.priceAmount,
         }
       : undefined;
+  // INVARIANT: chỉ đưa vào giỏ biến thể ACTIVE có giá hiệu lực (`sellable` do mapper tính).
+  // Không có giá thì không có "giá 0": giỏ và checkout sẽ báo giá lệch hẳn với màn này.
   const price = selectedVariant?.sellable ? (flash?.price ?? selectedVariant.priceAmount) : null;
   const priceLabel = flash?.priceLabel ?? selectedVariant?.priceLabel;
   const canAdd = Boolean(selectedVariant?.sellable && price !== null && maxQuantity >= 1);

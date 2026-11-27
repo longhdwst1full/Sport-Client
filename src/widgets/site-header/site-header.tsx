@@ -61,65 +61,65 @@ export function SiteHeader({ initialCategories, initialFlashSales }: SiteHeaderP
           className="relative border-b border-neutral-200 bg-white"
         >
           <div className="mx-auto flex h-[68px] max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="group flex min-w-0 shrink-0 items-center rounded-lg"
-            aria-label="Bảo An Sport - Trang chủ"
-          >
-            <span className="sr-only">Bảo An Sport</span>
-            <div className="flex h-10 w-36 xs:h-11 xs:w-44 sm:h-12 sm:w-56 items-center">
-              <Image
-                src="/images/logo.png"
-                alt="Bảo An Sport — Dụng Cụ Thể Thao Chính Hãng"
-                width={224}
-                height={48}
-                priority
-                className="h-full w-auto object-contain object-left"
-              />
-            </div>
-          </Link>
+            {/* Logo */}
+            <Link
+              href="/"
+              className="group flex min-w-0 shrink-0 items-center rounded-lg"
+              aria-label="Bảo An Sport - Trang chủ"
+            >
+              <span className="sr-only">Bảo An Sport</span>
+              <div className="flex h-10 w-36 xs:h-11 xs:w-44 sm:h-12 sm:w-56 items-center">
+                <Image
+                  src="/images/logo.png"
+                  alt="Bảo An Sport — Dụng Cụ Thể Thao Chính Hãng"
+                  width={224}
+                  height={48}
+                  priority
+                  className="h-full w-auto object-contain object-left"
+                />
+              </div>
+            </Link>
 
-          {/* Search Bar — Desktop Live Autocomplete */}
-          <div className="mx-auto hidden max-w-2xl flex-1 lg:block">
-            <AutocompleteSearch />
+            {/* Search Bar — Desktop Live Autocomplete */}
+            <div className="mx-auto hidden max-w-2xl flex-1 lg:block">
+              <AutocompleteSearch />
+            </div>
+
+            {/* Hotline — Desktop */}
+            <a
+              href={`tel:${STORE_CONTACT.primaryHotlineRaw}`}
+              className="group hidden items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition hover:bg-neutral-50 lg:flex"
+              aria-label={`Gọi hotline tư vấn ${STORE_CONTACT.primaryHotline}`}
+            >
+              <span className="grid size-10 place-items-center rounded-full border border-neutral-200 bg-neutral-50 text-neutral-700 transition-all duration-200 group-hover:border-neutral-900 group-hover:bg-neutral-900 group-hover:text-white shadow-2xs">
+                <Phone aria-hidden className="size-4" />
+              </span>
+              <span className="flex flex-col leading-tight">
+                <span className="text-2xs font-semibold text-neutral-500 uppercase tracking-wider">Hotline tư vấn</span>
+                <strong className="text-sm font-bold text-neutral-900 transition-colors group-hover:text-black">{STORE_CONTACT.primaryHotline}</strong>
+              </span>
+            </a>
+
+            {/* Action Icons */}
+            <HeaderActions
+              searchOpen={searchOpen}
+              onToggleSearch={() => setSearchOpen((v) => !v)}
+              isLoggedIn={isLoggedIn}
+              customerName={customerName}
+              cartQuantity={cartQuantity}
+              mobileMenuOpen={mobileMenuOpen}
+              onToggleMobileMenu={() => setMobileMenuOpen((open) => !open)}
+            />
           </div>
 
-          {/* Hotline — Desktop */}
-          <a
-            href={`tel:${STORE_CONTACT.primaryHotlineRaw}`}
-            className="group hidden items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition hover:bg-neutral-50 lg:flex"
-            aria-label={`Gọi hotline tư vấn ${STORE_CONTACT.primaryHotline}`}
-          >
-            <span className="grid size-10 place-items-center rounded-full border border-neutral-200 bg-neutral-50 text-neutral-700 transition-all duration-200 group-hover:border-neutral-900 group-hover:bg-neutral-900 group-hover:text-white shadow-2xs">
-              <Phone aria-hidden className="size-4" />
-            </span>
-            <span className="flex flex-col leading-tight">
-              <span className="text-2xs font-semibold text-neutral-500 uppercase tracking-wider">Hotline tư vấn</span>
-              <strong className="text-sm font-bold text-neutral-900 transition-colors group-hover:text-black">{STORE_CONTACT.primaryHotline}</strong>
-            </span>
-          </a>
-
-          {/* Action Icons */}
-          <HeaderActions
-            searchOpen={searchOpen}
-            onToggleSearch={() => setSearchOpen((v) => !v)}
-            isLoggedIn={isLoggedIn}
-            customerName={customerName}
-            cartQuantity={cartQuantity}
-            mobileMenuOpen={mobileMenuOpen}
-            onToggleMobileMenu={() => setMobileMenuOpen((open) => !open)}
-          />
+          {/* Mobile Search Overlay */}
+          <div id="mobile-search-panel" hidden={!searchOpen} className="border-t border-neutral-100 bg-neutral-50 px-4 py-3 lg:hidden">
+            {searchOpen && <AutocompleteSearch isMobile onCloseMobile={() => {
+              setSearchOpen(false);
+              document.getElementById('mobile-search-trigger')?.focus();
+            }} />}
+          </div>
         </div>
-
-        {/* Mobile Search Overlay */}
-        <div id="mobile-search-panel" hidden={!searchOpen} className="border-t border-neutral-100 bg-neutral-50 px-4 py-3 lg:hidden">
-          {searchOpen && <AutocompleteSearch isMobile onCloseMobile={() => {
-            setSearchOpen(false);
-            document.getElementById('mobile-search-trigger')?.focus();
-          }} />}
-        </div>
-      </div>
 
         {/* Streamlined Desktop Navigation Bar with Integrated Mega Menus */}
         <DesktopMegaMenu

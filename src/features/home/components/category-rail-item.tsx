@@ -1,22 +1,29 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Activity, Bike, Dumbbell, Footprints, HeartPulse, Swords, Trophy } from 'lucide-react';
+import { Activity, Bike, Dumbbell, Footprints, HeartPulse, Swords, Trophy, type LucideIcon } from 'lucide-react';
 import type { CategoryRailView } from '@/features/catalog';
 
-function getCategoryIconStyle(name: string) {
+/** Một kiểu nhãn số lượng cho mọi danh mục (trung tính, hover đảo màu); chỉ icon đổi theo tên. */
+const COUNT_PILL_CLASS = 'text-neutral-700 bg-neutral-100 border-neutral-200/80 group-hover:bg-neutral-900 group-hover:text-white';
+
+/** Icon thay ảnh khi danh mục chưa có ảnh: so từ khoá trong tên, theo thứ tự ưu tiên. */
+const CATEGORY_ICON_RULES: ReadonlyArray<{ keywords: readonly string[]; Icon: LucideIcon }> = [
+  { keywords: ['gym', 'tạ'], Icon: Dumbbell },
+  { keywords: ['chạy', 'đi bộ'], Icon: Footprints },
+  { keywords: ['bóng bàn', 'bóng rổ', 'bóng chuyền', 'cầu lông', 'tennis', 'pickleball'], Icon: Trophy },
+  { keywords: ['võ', 'boxing', 'đấm'], Icon: Swords },
+  { keywords: ['xe đạp'], Icon: Bike },
+  { keywords: ['yoga'], Icon: HeartPulse },
+  { keywords: ['thể dục', 'bơi'], Icon: Activity },
+];
+
+function categoryIconOf(name: string): LucideIcon {
   const n = name.toLowerCase();
-  if (n.includes('gym') || n.includes('tạ')) return { Icon: Dumbbell, color: 'text-neutral-700 bg-neutral-100 border-neutral-200/80 group-hover:bg-neutral-900 group-hover:text-white' };
-  if (n.includes('chạy') || n.includes('đi bộ')) return { Icon: Footprints, color: 'text-neutral-700 bg-neutral-100 border-neutral-200/80 group-hover:bg-neutral-900 group-hover:text-white' };
-  if (n.includes('bóng bàn') || n.includes('bóng rổ') || n.includes('bóng chuyền') || n.includes('cầu lông') || n.includes('tennis') || n.includes('pickleball')) return { Icon: Trophy, color: 'text-neutral-700 bg-neutral-100 border-neutral-200/80 group-hover:bg-neutral-900 group-hover:text-white' };
-  if (n.includes('võ') || n.includes('boxing') || n.includes('đấm')) return { Icon: Swords, color: 'text-neutral-700 bg-neutral-100 border-neutral-200/80 group-hover:bg-neutral-900 group-hover:text-white' };
-  if (n.includes('xe đạp')) return { Icon: Bike, color: 'text-neutral-700 bg-neutral-100 border-neutral-200/80 group-hover:bg-neutral-900 group-hover:text-white' };
-  if (n.includes('yoga')) return { Icon: HeartPulse, color: 'text-neutral-700 bg-neutral-100 border-neutral-200/80 group-hover:bg-neutral-900 group-hover:text-white' };
-  if (n.includes('thể dục') || n.includes('bơi')) return { Icon: Activity, color: 'text-neutral-700 bg-neutral-100 border-neutral-200/80 group-hover:bg-neutral-900 group-hover:text-white' };
-  return { Icon: Dumbbell, color: 'text-neutral-700 bg-neutral-100 border-neutral-200/80 group-hover:bg-neutral-900 group-hover:text-white' };
+  return CATEGORY_ICON_RULES.find(({ keywords }) => keywords.some((keyword) => n.includes(keyword)))?.Icon ?? Dumbbell;
 }
 
 export function CategoryRailItem({ category }: { category: CategoryRailView }) {
-  const { Icon, color } = getCategoryIconStyle(category.name);
+  const Icon = categoryIconOf(category.name);
 
   return (
     // Nhấc + phóng nhẹ khi hover, đường cong vượt ngưỡng nhẹ thay spring của framer-motion.
@@ -47,7 +54,7 @@ export function CategoryRailItem({ category }: { category: CategoryRailView }) {
           <h3 className="text-xs sm:text-sm font-bold text-neutral-900 transition-colors group-hover:text-neutral-950 line-clamp-1 leading-snug">
             {category.name}
           </h3>
-          <div className={`mt-2 inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold shadow-2xs transition-all duration-300 ${color}`}>
+          <div className={`mt-2 inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold shadow-2xs transition-all duration-300 ${COUNT_PILL_CLASS}`}>
             {category.count}
           </div>
         </div>

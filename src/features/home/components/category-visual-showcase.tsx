@@ -18,7 +18,7 @@ export function CategoryVisualShowcase({ items }: { items: CategoryRailView[] })
       ))}
       header={
         /* Section Header with Navigation Controls */
-        <Reveal rootMargin="-60px">
+        <Reveal>
           <SectionHeading
             eyebrow="Khám phá thiết bị"
             title="Danh Mục Thể Thao Nổi Bật"

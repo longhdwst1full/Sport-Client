@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Expand, X, ZoomIn } from 'lucide-react';
+import { useDialogA11y } from '@/foundation/components/overlay/use-dialog-a11y';
 import { PRODUCT_PLACEHOLDER_IMAGE } from '@/shared/constants';
 import type { ProductGalleryImageView } from '../model/product.mapper';
 
@@ -26,30 +27,25 @@ export function ProductImageGallery({
   const [isZooming, setIsZooming] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
-  const markFailed = (id: string) => {
+  const markFailed = useCallback((id: string) => {
     setFailedUrls((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
-  };
+  }, []);
   const containerRef = useRef<HTMLDivElement>(null);
   const zoomLayerRef = useRef<HTMLDivElement>(null);
 
   const active = images[activeIndex] ?? images[0];
   const hasMany = images.length > 1;
-  const step = (delta: number) => {
-    setIsZooming(false);
-    setActiveIndex((current) => (current + delta + images.length) % images.length);
-  };
-
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLightboxOpen(false);
-      else if (event.key === 'ArrowLeft' && hasMany) step(-1);
-      else if (event.key === 'ArrowRight' && hasMany) step(1);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lightboxOpen, hasMany, images.length]);
+  const imageCount = images.length;
+  // Ổn định (chỉ đổi khi số ảnh đổi) để Lightbox gắn phím ←/→ một lần, không cần tắt exhaustive-deps.
+  const step = useCallback(
+    (delta: number) => {
+      setIsZooming(false);
+      setActiveIndex((current) => (current + delta + imageCount) % imageCount);
+    },
+    [imageCount],
+  );
+  const closeLightbox = useCallback(() => setLightboxOpen(false), []);
+  const srcOf = (image: ProductGalleryImageView) => (failedUrls[image.id] ? PRODUCT_PLACEHOLDER_IMAGE : image.url);
 
   // Tâm phóng to ghi thẳng vào DOM: đặt qua state thì mỗi lần chuột nhích lại render lại cả bộ ảnh + dải ảnh nhỏ.
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -86,7 +82,7 @@ export function ProductImageGallery({
           {images.map((image, index) => (
             <Image
               key={image.id}
-              src={failedUrls[image.id] ? PRODUCT_PLACEHOLDER_IMAGE : image.url}
+              src={srcOf(image)}
               alt={image.alt}
               fill
               priority={index === 0}
@@ -156,7 +152,7 @@ export function ProductImageGallery({
                   }`}
                 >
                   <Image
-                    src={failedUrls[image.id] ? PRODUCT_PLACEHOLDER_IMAGE : image.url}
+                    src={srcOf(image)}
                     alt={image.alt}
                     fill
                     sizes="80px"
@@ -171,43 +167,102 @@ export function ProductImageGallery({
       )}
 
       {lightboxOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Ảnh sản phẩm ${productName}`}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-neutral-950/90 p-4 backdrop-blur-xs"
-          onClick={() => setLightboxOpen(false)}
-        >
-          <button
-            type="button"
-            onClick={() => setLightboxOpen(false)}
-            aria-label="Đóng xem ảnh"
-            className="focus-ring-inverse absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
-          >
-            <X aria-hidden className="size-5" />
-          </button>
-          <div className="relative h-[75vh] w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
-            <Image
-              src={failedUrls[active.id] ? PRODUCT_PLACEHOLDER_IMAGE : active.url}
-              alt={active.alt}
-              fill
-              sizes="90vw"
-              className="object-contain"
-            />
-            {hasMany && GALLERY_ARROWS.map(({ delta, label, side, Icon }) => (
-              <button
-                key={delta}
-                type="button"
-                onClick={() => step(delta)}
-                className={`focus-ring-inverse absolute ${side} top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white transition hover:bg-white/35`}
-                aria-label={label}
-              >
-                <Icon aria-hidden className="size-6" />
-              </button>
-            ))}
-          </div>
-        </div>
+        <GalleryLightbox
+          image={active}
+          src={srcOf(active)}
+          productName={productName}
+          hasMany={hasMany}
+          onStep={step}
+          onClose={closeLightbox}
+          onImageError={markFailed}
+        />
       )}
     </>
+  );
+}
+
+/**
+ * Lightbox toàn màn hình: chỉ mount khi mở nên "mở" = mount. `useDialogA11y` đưa focus vào nút Đóng
+ * (phần tử bấm được đầu tiên), giữ Tab trong hộp, Esc để đóng và trả focus về nút mở khi đóng.
+ * Khoá cuộn trang nền trong lúc mở và khôi phục giá trị cũ khi đóng/gỡ.
+ */
+function GalleryLightbox({
+  image,
+  src,
+  productName,
+  hasMany,
+  onStep,
+  onClose,
+  onImageError,
+}: {
+  image: ProductGalleryImageView;
+  src: string;
+  productName: string;
+  hasMany: boolean;
+  onStep: (delta: number) => void;
+  onClose: () => void;
+  onImageError: (id: string) => void;
+}) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { onClose, trapFocus: true });
+
+  useEffect(() => {
+    const { body } = document;
+    const previousOverflow = body.style.overflow;
+    body.style.overflow = 'hidden';
+    return () => {
+      body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasMany) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') onStep(-1);
+      else if (event.key === 'ArrowRight') onStep(1);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [hasMany, onStep]);
+
+  return (
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Ảnh sản phẩm ${productName}`}
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-neutral-950/90 p-4 backdrop-blur-xs"
+      onClick={onClose}
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Đóng xem ảnh"
+        className="focus-ring-inverse absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+      >
+        <X aria-hidden className="size-5" />
+      </button>
+      <div className="relative h-[75vh] w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+        <Image
+          src={src}
+          alt={image.alt}
+          fill
+          sizes="90vw"
+          onError={() => onImageError(image.id)}
+          className="object-contain"
+        />
+        {hasMany && GALLERY_ARROWS.map(({ delta, label, side, Icon }) => (
+          <button
+            key={delta}
+            type="button"
+            onClick={() => onStep(delta)}
+            className={`focus-ring-inverse absolute ${side} top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white transition hover:bg-white/35`}
+            aria-label={label}
+          >
+            <Icon aria-hidden className="size-6" />
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

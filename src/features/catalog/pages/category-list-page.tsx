@@ -43,7 +43,7 @@ export function CategoryListPage({ categories }: { categories: CatalogCategoryDt
                   className="mt-6 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-neutral-800"
                 >
                   Xem tất cả sản phẩm
-                  <ArrowRight className="size-4" />
+                  <ArrowRight aria-hidden className="size-4" />
                 </Link>
               </div>
             )}

@@ -44,8 +44,8 @@ function initialsOf(name: string): string {
     .join('');
 }
 
-const memberSince = (iso: string) =>
-  new Intl.DateTimeFormat('vi-VN', { month: '2-digit', year: 'numeric' }).format(new Date(iso));
+const MEMBER_SINCE_FORMAT = new Intl.DateTimeFormat('vi-VN', { month: '2-digit', year: 'numeric' });
+const memberSince = (iso: string) => MEMBER_SINCE_FORMAT.format(new Date(iso));
 
 export function ProfilePage() {
   const router = useRouter();

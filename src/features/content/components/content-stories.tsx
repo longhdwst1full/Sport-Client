@@ -76,7 +76,6 @@ export function ContentStories({ initialPosts = [] }: { initialPosts?: ContentPo
             variant={index % 2 === 0 ? 'slide-right' : 'slide-left'}
             durationMs={700}
             stagger={120}
-            rootMargin="-60px"
             className="group grid overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-card md:grid-cols-[1fr_1.2fr]"
           >
             {/* Image Thumbnail */}

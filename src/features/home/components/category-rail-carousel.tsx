@@ -13,6 +13,12 @@ function cardStepOf(el: HTMLElement): number {
   return first ? first.offsetWidth + gap : 210;
 }
 
+/** Thẻ được lặp ba lần để cuộn vòng vô hạn theo cả hai chiều. */
+const LOOP_ROUNDS = [0, 1, 2] as const;
+
+const NAV_BUTTON_CLASS =
+  'absolute top-1/2 -translate-y-1/2 z-20 size-11 rounded-full border border-neutral-200 bg-white/95 text-neutral-900 shadow-md backdrop-blur-sm transition-all duration-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white active:scale-95 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-neutral-900';
+
 /**
  * Phần tương tác của rail danh mục: section (dừng autoplay khi hover/focus), nút cuộn, vòng cuộn vô hạn
  * và thanh chỉ báo. Tiêu đề (`header`) và thẻ danh mục (`items`) render ở server
@@ -26,13 +32,17 @@ export function CategoryRailCarousel({ header, items }: { header: ReactNode; ite
   const autoplay = useAutoplayAllowed(sectionRef);
   const { paused: isPaused, handlers } = usePauseOnInteraction();
   const [activeIndex, setActiveIndex] = useState(0);
+  // Bước thẻ chỉ đổi theo breakpoint: đo một lần rồi giữ lại, đo lại khi resize. Đo trong mỗi sự kiện
+  // `scroll` (getComputedStyle + offsetWidth) buộc trình duyệt tính lại style/layout ở mỗi khung hình cuộn.
+  const cardStepRef = useRef<number | null>(null);
+  const getCardStep = useCallback((el: HTMLElement) => (cardStepRef.current ??= cardStepOf(el)), []);
 
   const checkScrollability = useCallback(() => {
     const el = scrollContainerRef.current;
     if (!el || itemCount === 0) return;
 
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    const cardStep = cardStepOf(el);
+    const { scrollLeft, scrollWidth } = el;
+    const cardStep = getCardStep(el);
     const rawIndex = Math.round(scrollLeft / cardStep);
     const normalizedIndex = rawIndex % itemCount;
     setActiveIndex(normalizedIndex);
@@ -44,27 +54,33 @@ export function CategoryRailCarousel({ header, items }: { header: ReactNode; ite
     } else if (scrollLeft <= 10) {
       el.scrollTo({ left: scrollLeft + singleSetWidth, behavior: 'instant' as ScrollBehavior });
     }
-  }, [itemCount]);
+  }, [itemCount, getCardStep]);
 
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el) return;
 
     // Start in the middle set for infinite circular scroll in both directions
-    const cardStep = cardStepOf(el);
+    cardStepRef.current = null;
+    const cardStep = getCardStep(el);
     if (el.scrollLeft === 0 && itemCount > 0) {
       el.scrollLeft = itemCount * cardStep;
     }
 
+    const onResize = () => {
+      cardStepRef.current = null;
+      checkScrollability();
+    };
+
     checkScrollability();
     el.addEventListener('scroll', checkScrollability, { passive: true });
-    window.addEventListener('resize', checkScrollability);
+    window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
       el.removeEventListener('scroll', checkScrollability);
-      window.removeEventListener('resize', checkScrollability);
+      window.removeEventListener('resize', onResize);
     };
-  }, [checkScrollability, itemCount]);
+  }, [checkScrollability, getCardStep, itemCount]);
 
   // Infinite circular scroll handler
   const scroll = (direction: 'left' | 'right') => {
@@ -88,12 +104,11 @@ export function CategoryRailCarousel({ header, items }: { header: ReactNode; ite
       const el = scrollContainerRef.current;
       if (!el) return;
 
-      const cardStep = cardStepOf(el);
-      el.scrollBy({ left: cardStep, behavior: 'smooth' });
+      el.scrollBy({ left: getCardStep(el), behavior: 'smooth' });
     }, 3200);
 
     return () => clearInterval(interval);
-  }, [isPaused, autoplay]);
+  }, [isPaused, autoplay, getCardStep]);
 
   return (
     <section
@@ -107,13 +122,13 @@ export function CategoryRailCarousel({ header, items }: { header: ReactNode; ite
         {header}
 
         {/* Circular Motion Slider Track */}
-        <Reveal variant="blur-in" durationMs={700} delayMs={120} rootMargin="-60px" className="relative group/slider">
+        <Reveal variant="blur-in" durationMs={700} delayMs={120} className="relative group/slider">
           {/* Floating Left & Right Slider Navigation Arrows */}
           <Button
             variant="ghost"
             size="icon"
             onClick={() => scroll('left')}
-            className="absolute -left-3 sm:-left-6 top-1/2 -translate-y-1/2 z-20 size-11 rounded-full border border-neutral-200 bg-white/95 text-neutral-900 shadow-md backdrop-blur-sm transition-all duration-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white active:scale-95 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+            className={`${NAV_BUTTON_CLASS} -left-3 sm:-left-6`}
             aria-label="Danh mục trước"
             title="Cuộn xoay tròn sang trái"
           >
@@ -124,7 +139,7 @@ export function CategoryRailCarousel({ header, items }: { header: ReactNode; ite
             variant="ghost"
             size="icon"
             onClick={() => scroll('right')}
-            className="absolute -right-3 sm:-right-6 top-1/2 -translate-y-1/2 z-20 size-11 rounded-full border border-neutral-200 bg-white/95 text-neutral-900 shadow-md backdrop-blur-sm transition-all duration-200 hover:border-neutral-900 hover:bg-neutral-900 hover:text-white active:scale-95 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+            className={`${NAV_BUTTON_CLASS} -right-3 sm:-right-6`}
             aria-label="Danh mục tiếp theo"
             title="Cuộn xoay tròn sang phải"
           >
@@ -143,7 +158,7 @@ export function CategoryRailCarousel({ header, items }: { header: ReactNode; ite
             aria-label="Thanh trượt danh mục ngành hàng xoay tròn"
           >
             {/* Repeat items for seamless circular infinite scrolling */}
-            {[0, 1, 2].flatMap((round) =>
+            {LOOP_ROUNDS.flatMap((round) =>
               items.map((item, index) => <Fragment key={`${round}-${index}`}>{item}</Fragment>),
             )}
           </div>

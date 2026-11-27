@@ -43,7 +43,9 @@ export const ProductCard = memo(function ProductCard({
 }: ProductCardProps) {
   const unavailable = !product.hasPrice || product.inStock === false;
   const href = `/products/${product.slug}`;
-  const [imgSrc, setImgSrc] = useState(product.imageUrl);
+  // Lưu URL đã lỗi thay vì chép `imageUrl` vào state: dữ liệu làm mới đổi ảnh thì thẻ (memo) vẫn theo kịp.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgSrc = failedSrc === product.imageUrl ? PRODUCT_PLACEHOLDER_IMAGE : product.imageUrl;
 
   // Giá flash của biến thể mặc định (biến thể mà nút giỏ/Mua ngay đưa vào giỏ).
   const flashPrices = useLiveVariantFlashPrices();
@@ -61,7 +63,7 @@ export const ProductCard = memo(function ProductCard({
             fill
             sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 320px"
             priority={priority}
-            onError={() => setImgSrc(PRODUCT_PLACEHOLDER_IMAGE)}
+            onError={() => setFailedSrc(product.imageUrl)}
             className={`object-contain p-2.5 transition-transform duration-300 ease-out sm:p-3 ${
               product.inStock === false ? PRODUCT_OUT_OF_STOCK_IMAGE : 'group-hover:scale-105'
             }`}

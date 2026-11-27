@@ -8,13 +8,14 @@ import { useEffect, useRef, useState } from 'react';
  * xô layout.
  */
 const NUMBER_PATTERN = /^(\d{1,3}(?:\.\d{3})+|\d+(?:\.\d+)?)(.*)$/;
+const GROUPED_THOUSANDS_PATTERN = /^\d{1,3}(?:\.\d{3})+$/;
 
 function parseStat(value: string) {
   const match = NUMBER_PATTERN.exec(value);
   if (!match) return null;
   const [, raw, suffix] = match;
   // `30.000` (nhóm nghìn kiểu vi-VN) khác `4.9` (thập phân).
-  const grouped = /^\d{1,3}(?:\.\d{3})+$/.test(raw);
+  const grouped = GROUPED_THOUSANDS_PATTERN.test(raw);
   const target = grouped ? Number(raw.replace(/\./g, '')) : Number(raw);
   const decimals = grouped ? 0 : (raw.split('.')[1]?.length ?? 0);
   return { target, decimals, grouped, suffix };

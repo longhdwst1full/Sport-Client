@@ -4,8 +4,13 @@ import { Button } from '@/foundation/components/buttons';
 import { QuantityStepper } from '@/foundation/components/indicators';
 import { STORE_CONTACT } from '@/shared/constants';
 
-/** Viền đen đậm cho nút "Thêm vào giỏ" (khối mua chính + thanh dính đáy) thay cho viền xám của `outline`. */
-const PRIMARY_OUTLINE_CTA = 'font-bold';
+/** Nhãn nút "Thêm vào giỏ" theo trạng thái — dùng chung cho khối mua chính và thanh mua dính đáy. */
+function addToCartLabel(canAdd: boolean, outOfStock: boolean): string {
+  if (canAdd) return 'Thêm vào giỏ';
+  return outOfStock ? 'Tạm hết hàng' : 'Liên hệ báo giá';
+}
+
+const STEPPER_BUTTON = 'grid size-10 place-items-center rounded-full bg-white text-ink shadow-sm transition hover:bg-neutral-200';
 
 interface PurchaseActionsProps {
   quantity: number;
@@ -49,10 +54,8 @@ export function PurchaseActions({
           onValueCommit={onCommitQuantity}
           incrementDisabled={!canAdd || quantity >= maxQuantity}
           wrapperClassName="flex items-center rounded-full border border-neutral-200 bg-neutral-50 p-1"
-          decrementClassName={`grid size-10 place-items-center rounded-full bg-white text-ink shadow-sm transition hover:bg-neutral-200 ${
-            quantity <= 1 ? 'opacity-40 cursor-not-allowed' : ''
-          }`}
-          incrementClassName="grid size-10 place-items-center rounded-full bg-white text-ink shadow-sm transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40"
+          decrementClassName={`${STEPPER_BUTTON} ${quantity <= 1 ? 'opacity-40 cursor-not-allowed' : ''}`}
+          incrementClassName={`${STEPPER_BUTTON} disabled:cursor-not-allowed disabled:opacity-40`}
           valueClassName="w-12 text-center text-sm font-semibold text-ink"
         />
       </div>
@@ -93,10 +96,10 @@ export function PurchaseActions({
           size="lg"
           disabled={!canAdd}
           onClick={onAddToCart}
-          className={PRIMARY_OUTLINE_CTA}
+          className="font-bold"
         >
           <ShoppingBag aria-hidden className="size-4" />
-          <span>{canAdd ? 'Thêm vào giỏ' : outOfStock ? 'Tạm hết hàng' : 'Liên hệ báo giá'}</span>
+          <span>{addToCartLabel(canAdd, outOfStock)}</span>
         </Button>
 
         <Button
@@ -129,6 +132,7 @@ interface StickyBuyBarProps {
  * Ẩn bằng `hidden` thay vì gỡ khỏi DOM để không đổi chiều cao trang khi cuộn.
  */
 export function StickyBuyBar({ visible, priceLabel, canAdd, outOfStock, onAddToCart, onBuyNow }: StickyBuyBarProps) {
+  const addLabel = addToCartLabel(canAdd, outOfStock);
   return (
     <div
       data-sticky-buy-bar
@@ -138,7 +142,7 @@ export function StickyBuyBar({ visible, priceLabel, canAdd, outOfStock, onAddToC
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
         <div className="min-w-0 shrink-0">
           <span className="block text-3xs font-semibold uppercase tracking-wider text-neutral-500">
-            {outOfStock ? 'Trạng thái' : 'Giá bán'}
+            Giá bán
           </span>
           <strong className="block whitespace-nowrap text-base font-bold tabular-nums text-neutral-950 sm:text-lg">
             {canAdd || outOfStock ? priceLabel : 'Liên hệ báo giá'}
@@ -151,9 +155,9 @@ export function StickyBuyBar({ visible, priceLabel, canAdd, outOfStock, onAddToC
             size="icon"
             disabled={!canAdd}
             onClick={onAddToCart}
-            className={PRIMARY_OUTLINE_CTA}
-            title={canAdd ? 'Thêm vào giỏ' : outOfStock ? 'Tạm hết hàng' : 'Liên hệ báo giá'}
-            aria-label={canAdd ? 'Thêm vào giỏ' : outOfStock ? 'Tạm hết hàng' : 'Liên hệ báo giá'}
+            className="font-bold"
+            title={addLabel}
+            aria-label={addLabel}
           >
             <ShoppingBag aria-hidden className="size-4" />
           </Button>

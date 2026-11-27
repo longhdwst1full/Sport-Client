@@ -36,7 +36,9 @@ export const ProductListItem = memo(function ProductListItem({
   const flashPrices = useLiveVariantFlashPrices();
   const flash = product.isSellable ? activeFlashPrice(flashPrices, product.defaultVariantId) : undefined;
   const href = `/products/${product.slug}`;
-  const [imgSrc, setImgSrc] = useState(product.imageUrl);
+  // Lưu URL đã lỗi thay vì chép `imageUrl` vào state: dữ liệu làm mới đổi ảnh thì thẻ (memo) vẫn theo kịp.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgSrc = failedSrc === product.imageUrl ? PRODUCT_PLACEHOLDER_IMAGE : product.imageUrl;
 
   return (
     <article className="flex flex-col gap-3 rounded-2xl border border-neutral-200/80 bg-white p-3.5 transition-all duration-200 hover:border-neutral-300 hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.08)] sm:flex-row sm:items-center sm:gap-5 sm:p-4">
@@ -53,7 +55,7 @@ export const ProductListItem = memo(function ProductListItem({
             fill
             sizes="(max-width: 639px) 112px, 176px"
             priority={priority}
-            onError={() => setImgSrc(PRODUCT_PLACEHOLDER_IMAGE)}
+            onError={() => setFailedSrc(product.imageUrl)}
             className={`object-contain p-2 transition-transform duration-300 ${
               product.inStock === false ? PRODUCT_OUT_OF_STOCK_IMAGE : 'hover:scale-105'
             }`}

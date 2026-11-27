@@ -56,15 +56,7 @@ export function ProductPriceHeader({
           {(canAdd || outOfStock) && priceLabel ? priceLabel : 'Liên hệ báo giá'}
         </strong>
         {stock && !outOfStock ? (
-          <span
-            data-testid="stock-label"
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-              stock.tone === 'low' ? 'bg-amber-50 text-amber-800' : 'bg-success-50 text-success-800'
-            }`}
-          >
-            <span aria-hidden className={`size-1.5 rounded-full ${stock.tone === 'low' ? 'bg-amber-500' : 'bg-success-600'}`} />
-            {stock.text}
-          </span>
+          <StockBadge stock={stock} className="py-0.5 text-xs" />
         ) : outOfStock ? (
           <span className="inline-block rounded-full border border-amber-200/80 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
             Tạm hết hàng
@@ -80,21 +72,29 @@ export function ProductPriceHeader({
   );
 }
 
+/** Nhãn tồn kho (còn nhiều / sắp hết); `className` chỉ chỉnh đệm dọc và cỡ chữ theo vị trí. */
+function StockBadge({ stock, className }: { stock: StockLabel; className: string }) {
+  const low = stock.tone === 'low';
+  return (
+    <span
+      data-testid="stock-label"
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 font-bold ${className} ${
+        low ? 'bg-amber-50 text-amber-800' : 'bg-success-50 text-success-800'
+      }`}
+    >
+      <span aria-hidden className={`size-1.5 rounded-full ${low ? 'bg-amber-500' : 'bg-success-600'}`} />
+      {stock.text}
+    </span>
+  );
+}
+
 function ProductAvailability({ stock, outOfStock }: { stock: StockLabel | null; outOfStock: boolean }) {
   return (
     <>
       {/* Nhãn tồn từ API `availableQuantity` của biến thể đang chọn (luật hiển thị: `stockLabel`). */}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-neutral-600">
         {stock && !outOfStock && (
-          <span
-            data-testid="stock-label"
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-bold ${
-              stock.tone === 'low' ? 'bg-amber-50 text-amber-800' : 'bg-success-50 text-success-800'
-            }`}
-          >
-            <span aria-hidden className={`size-1.5 rounded-full ${stock.tone === 'low' ? 'bg-amber-500' : 'bg-success-600'}`} />
-            {stock.text}
-          </span>
+          <StockBadge stock={stock} className="py-1" />
         )}
         {/* GAP: chưa có bộ ước tính theo tỉnh trên trang sản phẩm (`estimateCheckoutShipping` đã có, chưa
             nối); phí và thời gian thật được báo theo địa chỉ ở bước đặt hàng. */}

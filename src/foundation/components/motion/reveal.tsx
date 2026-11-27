@@ -15,6 +15,11 @@ export type RevealVariant = 'fade-up' | 'fade' | 'zoom-in' | 'slide-left' | 'sli
 export const REVEAL_STAGGER_STEP_MS = 80;
 /** Trễ stagger tối đa: hàng dài không bắt khách chờ phần tử cuối. */
 export const REVEAL_STAGGER_MAX_MS = 480;
+/**
+ * Phần tử có mép trên cách đáy màn hình dưới chừng này (px) — hoặc đã ở trên màn hình — được coi là
+ * "đã tới": hiện luôn thay vì chờ cuộn thêm, để khối sát màn hình đầu không bị kẹt ẩn.
+ */
+const NEAR_VIEWPORT_PX = 60;
 
 /** Độ trễ của phần tử thứ `index` trong một nhóm stagger, có chặn trần. */
 export function staggerDelay(index: number, stepMs = REVEAL_STAGGER_STEP_MS, maxMs = REVEAL_STAGGER_MAX_MS) {
@@ -22,6 +27,13 @@ export function staggerDelay(index: number, stepMs = REVEAL_STAGGER_STEP_MS, max
 }
 
 const observers = new Map<string, IntersectionObserver>();
+/**
+ * Phần tử chưa nhận lần báo đầu tiên của observer. Lần báo đầu (IntersectionObserver luôn gửi ngay sau
+ * `observe`, kèm `boundingClientRect` đã tính sẵn) thay cho việc tự đo `getBoundingClientRect()` trong
+ * effect của từng `Reveal` — đo xen kẽ với ghi `data-shown` buộc trình duyệt tính lại layout mỗi phần tử.
+ * Phần tử đã ở sẵn trong/gần màn hình lúc này hiện ngay, không stagger (như lúc tải trang).
+ */
+const awaitingFirstReport = new WeakSet<Element>();
 
 function byDocumentOrder(left: Element, right: Element) {
   return left.compareDocumentPosition(right) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
@@ -32,16 +44,17 @@ function byDocumentOrder(left: Element, right: Element) {
  * một lần callback và cùng cha được trễ lần lượt theo thứ tự DOM — đúng số cột thực tế ở mọi breakpoint,
  * hàng sau cuộn tới lại bắt đầu từ 0.
  */
-function showElement(element: HTMLElement) {
-  if (element.hasAttribute('data-shown')) return;
-  element.setAttribute('data-shown', '');
-}
-
 function reveal(entries: IntersectionObserverEntry[], observer: IntersectionObserver) {
-  const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 900;
-  const visible = entries
-    .filter((entry) => entry.isIntersecting || entry.boundingClientRect.top < viewportHeight + 60)
-    .map((entry) => entry.target as HTMLElement);
+  const revealLine = window.innerHeight + NEAR_VIEWPORT_PX;
+  const visible: HTMLElement[] = [];
+  for (const entry of entries) {
+    const element = entry.target as HTMLElement;
+    const isFirstReport = awaitingFirstReport.delete(element);
+    if (!entry.isIntersecting && entry.boundingClientRect.top >= revealLine) continue;
+    observer.unobserve(element);
+    if (isFirstReport) element.setAttribute('data-shown', '');
+    else visible.push(element);
+  }
   const groupIndex = new Map<Element | null, number>();
   for (const element of visible.sort(byDocumentOrder)) {
     const step = element.dataset.revealStagger;
@@ -50,24 +63,22 @@ function reveal(entries: IntersectionObserverEntry[], observer: IntersectionObse
       groupIndex.set(element.parentElement, index + 1);
       element.style.setProperty('--reveal-stagger', `${staggerDelay(index, Number(step) || REVEAL_STAGGER_STEP_MS)}ms`);
     }
-    showElement(element);
-    observer.unobserve(element);
+    element.setAttribute('data-shown', '');
   }
 }
 
 function observeOnce(element: HTMLElement, rootMargin: string) {
-  const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 900;
-  if (element.getBoundingClientRect().top < viewportHeight + 60) {
-    showElement(element);
-    return undefined;
-  }
   let observer = observers.get(rootMargin);
   if (!observer) {
-    observer = new IntersectionObserver(reveal, { rootMargin: rootMargin === '-60px' || rootMargin === '-50px' ? '0px' : rootMargin });
+    observer = new IntersectionObserver(reveal, { rootMargin });
     observers.set(rootMargin, observer);
   }
+  awaitingFirstReport.add(element);
   observer.observe(element);
-  return () => observer.unobserve(element);
+  return () => {
+    awaitingFirstReport.delete(element);
+    observer.unobserve(element);
+  };
 }
 
 type RevealTag = 'div' | 'article' | 'li' | 'section';
@@ -96,7 +107,10 @@ export function Reveal({
   stagger?: boolean | number;
   /** Vạch nhấn trước `.eyebrow` bên trong được "vẽ" ra (scaleX) khi khối hiện. */
   accent?: boolean;
-  /** Như `viewport.margin` của framer-motion, ví dụ `-50px` để hiện muộn hơn một chút. */
+  /**
+   * `rootMargin` của IntersectionObserver (như `viewport.margin` của framer-motion), truyền thẳng không đổi.
+   * Mặc định `0px` là đủ cho hầu hết khối: phần tử trong khoảng 60px dưới đáy màn hình đã được hiện sẵn.
+   */
   rootMargin?: string;
   children: ReactNode;
 }) {

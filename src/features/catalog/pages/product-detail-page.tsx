@@ -18,7 +18,15 @@ import { toBreadcrumbJsonLd, toProductBreadcrumbItems, toProductJsonLd } from '.
 import { serializeJsonLd } from '@/lib/seo/json-ld';
 import { ProductDescriptionCollapsible } from '../components/product-description-collapsible';
 import { StorePolicyLinks } from '../components/store-policy-links';
-import type { VariantFlashPrices } from '../model/variant-flash-price';
+import type { VariantFlashPrice, VariantFlashPrices } from '../model/variant-flash-price';
+
+/** Thông số API → cặp nhãn/giá trị (nhãn/đơn vị đã ghép sẵn), dùng cho bảng thông số và chip nổi bật. */
+function toSpecItem(spec: ProductDetailDto['specifications'][number]) {
+  return { label: spec.name, value: spec.values.map(({ label }) => label).join(' / ') };
+}
+
+const SECTION_NAV_LINK =
+  'rounded-lg px-2.5 py-1.5 transition hover:bg-neutral-100 hover:text-neutral-950 focus-ring-tight';
 
 interface ProductDetailPageProps {
   product: ProductDetailDto;
@@ -34,14 +42,12 @@ export function ProductDetailPage({ product, slug, relatedCategorySlug, flashPri
   // chứng nhận CE/EN957 — tức là công bố thông số và chứng nhận không có thật.
   // Chỉ hiển thị những gì API thực sự trả về.
   const brand = toDisplayBrand(product.brand);
-  const TECH_SPECS: Array<{ label: string; value: string }> = [
+  const specItems = product.specifications.map(toSpecItem);
+  const techSpecs: Array<{ label: string; value: string }> = [
     ...(brand ? [{ label: 'Thương hiệu', value: brand }] : []),
     ...(product.primaryCategory ? [{ label: 'Phân loại', value: product.primaryCategory }] : []),
     // Thông số từ từ điển thuộc tính của API (nhãn/đơn vị đã ghép sẵn), theo thứ tự Admin sắp.
-    ...product.specifications.map((spec) => ({
-      label: spec.name,
-      value: spec.values.map(({ label }) => label).join(' / '),
-    })),
+    ...specItems,
     { label: 'Mã sản phẩm', value: product.productNo },
     ...(product.variants.length > 1
       ? [{ label: 'Số phiên bản', value: `${product.variants.length} phiên bản` }]
@@ -65,19 +71,17 @@ export function ProductDetailPage({ product, slug, relatedCategorySlug, flashPri
     hasOfferPrice(product.minPrice) && purchaseView.variants.some(({ sellable }) => sellable);
   // Giá flash thấp nhất trong các biến thể mở bán (route lấy lúc render, cùng chu kỳ ISR).
   const sellableIds = new Set(purchaseView.variants.filter(({ sellable }) => sellable).map(({ id }) => id));
-  const lowestFlash = Object.entries(flashPrices ?? {})
-    .filter(([variantId]) => sellableIds.has(variantId))
-    .map(([, deal]) => deal)
-    .sort((left, right) => left.price - right.price)[0];
+  const lowestFlash = Object.entries(flashPrices ?? {}).reduce<VariantFlashPrice | undefined>(
+    (lowest, [variantId, deal]) =>
+      sellableIds.has(variantId) && (!lowest || deal.price < lowest.price) ? deal : lowest,
+    undefined,
+  );
   const productJsonLd = toProductJsonLd(product, brand, hasPrice, lowestFlash);
   // Breadcrumb hiển thị và JSON-LD dùng chung một danh sách (qua danh mục chính) để không lệch nhau.
   const breadcrumbItems = toProductBreadcrumbItems(product, relatedCategorySlug);
   const breadcrumbJsonLd = toBreadcrumbJsonLd(breadcrumbItems);
 
-  const keyHighlights = product.specifications.slice(0, 4).map((spec) => ({
-    label: spec.name,
-    value: spec.values.map(({ label }) => label).join(' / '),
-  }));
+  const keyHighlights = specItems.slice(0, 4);
 
   return (
     <>
@@ -126,24 +130,24 @@ export function ProductDetailPage({ product, slug, relatedCategorySlug, flashPri
             aria-label="Mục lục chi tiết sản phẩm"
             className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200/80 bg-white px-3 py-2 text-xs font-semibold text-neutral-700"
           >
-            {TECH_SPECS.length > 0 && (
-              <a href="#specs" className="rounded-lg px-2.5 py-1.5 transition hover:bg-neutral-100 hover:text-neutral-950 focus-ring-tight">
-                Thông số ({TECH_SPECS.length})
+            {techSpecs.length > 0 && (
+              <a href="#specs" className={SECTION_NAV_LINK}>
+                Thông số ({techSpecs.length})
               </a>
             )}
             {(shortDescription || showLongDescription) && (
-              <a href="#description" className="rounded-lg px-2.5 py-1.5 transition hover:bg-neutral-100 hover:text-neutral-950 focus-ring-tight">
+              <a href="#description" className={SECTION_NAV_LINK}>
                 Mô tả chi tiết
               </a>
             )}
-            <a href="#reviews" className="rounded-lg px-2.5 py-1.5 transition hover:bg-neutral-100 hover:text-neutral-950 focus-ring-tight">
+            <a href="#reviews" className={SECTION_NAV_LINK}>
               Đánh giá khách hàng
             </a>
           </nav>
 
           <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
             <div className="space-y-6 lg:col-span-7">
-              <ProductSpecifications specs={TECH_SPECS} initialLimit={6} />
+              <ProductSpecifications specs={techSpecs} initialLimit={6} />
               <ProductDescriptionCollapsible
                 shortDescription={shortDescription}
                 longDescriptionHtml={showLongDescription ? longDescriptionHtml : null}
