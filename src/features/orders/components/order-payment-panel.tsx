@@ -136,58 +136,66 @@ export function OrderPaymentPanel({
         </div>
       )}
 
-      {/* Chuyển khoản QR tự xác nhận (SePay). Cột phải hẹp → xếp dọc: QR + số tiền, rồi từng dòng nhãn/giá trị. */}
+      {/* Chuyển khoản QR tự xác nhận (SePay): thông tin chuyển khoản bên trái, mã QR bên phải (sm+);
+          cột phải hẹp (lg aside) hoặc mobile thì QR lên trên, thông tin xuống dưới. */}
       {awaitingAutoConfirm && view.bankTransfer && (
         <div className="mt-4 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
-          <div className="flex flex-col items-center bg-neutral-50 px-4 pb-4 pt-5 text-center">
-            <p className="text-2xs font-bold uppercase tracking-wider text-neutral-500">Quét mã để thanh toán</p>
-            <p className="mt-1 text-2xl font-extrabold tabular-nums text-neutral-950">{view.bankTransfer.amountLabel}</p>
-            {view.bankTransfer.qrImageUrl && (
-              // eslint-disable-next-line @next/next/no-img-element -- ảnh QR động từ host tin cậy, không cần tối ưu ảnh
-              <img
-                src={view.bankTransfer.qrImageUrl}
-                alt={`Mã QR chuyển khoản ${view.bankTransfer.amountLabel} với nội dung ${view.bankTransfer.transferContent}`}
-                width={192}
-                height={192}
-                className="mt-3 size-48 rounded-xl bg-white p-2 ring-1 ring-neutral-200"
-              />
-            )}
-            <p className="mt-3 inline-flex items-center gap-2 text-2xs font-medium text-neutral-500" role="status">
-              <span aria-hidden className="relative flex size-2">
-                <span className="absolute inline-flex size-full rounded-full bg-amber-400 opacity-75 motion-safe:animate-ping" />
-                <span className="relative inline-flex size-2 rounded-full bg-amber-500" />
-              </span>
-              Đang chờ ngân hàng báo tiền về
-            </p>
-          </div>
-
-          <dl className="divide-y divide-neutral-100 px-4 text-xs">
-            {([
-              ['Ngân hàng', view.bankTransfer.bankCode, null, false],
-              ['Số tài khoản', view.bankTransfer.accountNumber, view.bankTransfer.accountNumber, true],
-              ...(view.bankTransfer.accountHolder ? [['Chủ tài khoản', view.bankTransfer.accountHolder, null, false]] : []),
-              ['Nội dung chuyển khoản', view.bankTransfer.transferContent, view.bankTransfer.transferContent, true],
-            ] as Array<[string, string, string | null, boolean]>).map(([label, value, copy, mono]) => (
-              <div key={label} className="py-2.5">
-                <dt className="text-2xs text-neutral-500">{label}</dt>
-                <dd className="mt-0.5 flex items-center justify-between gap-2">
-                  <span className={`min-w-0 break-words font-semibold text-neutral-900 ${mono ? 'font-mono text-sm tracking-wide' : 'text-sm'}`}>
-                    {value}
-                  </span>
-                  {copy && (
-                    <CopyButton
-                      value={copy}
-                      className="grid size-8 shrink-0 place-items-center rounded-lg text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-700 focus-ring-tight"
-                      title={`Sao chép ${label.toLowerCase()}`}
-                      aria-label={`Sao chép ${label.toLowerCase()}`}
-                      idleIcon={<Copy className="size-3.5" />}
-                      copiedIcon={<CheckCircle2 className="size-3.5 text-success-600" />}
-                    />
-                  )}
-                </dd>
+          <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start lg:flex-col">
+            {/* Thông tin chuyển khoản — bên trái */}
+            <dl className="order-2 flex-1 divide-y divide-neutral-100 sm:order-1 lg:order-2">
+              <div className="flex items-center justify-between gap-2 pb-2.5">
+                <dt className="text-2xs font-bold uppercase tracking-wider text-neutral-500">Số tiền</dt>
+                <dd className="text-lg font-extrabold tabular-nums text-neutral-950">{view.bankTransfer.amountLabel}</dd>
               </div>
-            ))}
-          </dl>
+              {([
+                ['Ngân hàng', view.bankTransfer.bankCode, null, false],
+                ['Số tài khoản', view.bankTransfer.accountNumber, view.bankTransfer.accountNumber, true],
+                ...(view.bankTransfer.accountHolder ? [['Chủ tài khoản', view.bankTransfer.accountHolder, null, false]] : []),
+                ['Nội dung chuyển khoản', view.bankTransfer.transferContent, view.bankTransfer.transferContent, true],
+              ] as Array<[string, string, string | null, boolean]>).map(([label, value, copy, mono]) => (
+                <div key={label} className="py-2.5">
+                  <dt className="text-2xs text-neutral-500">{label}</dt>
+                  <dd className="mt-0.5 flex items-center justify-between gap-2">
+                    <span className={`min-w-0 break-words font-semibold text-neutral-900 ${mono ? 'font-mono text-sm tracking-wide' : 'text-sm'}`}>
+                      {value}
+                    </span>
+                    {copy && (
+                      <CopyButton
+                        value={copy}
+                        className="grid size-8 shrink-0 place-items-center rounded-lg text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-700 focus-ring-tight"
+                        title={`Sao chép ${label.toLowerCase()}`}
+                        aria-label={`Sao chép ${label.toLowerCase()}`}
+                        idleIcon={<Copy className="size-3.5" />}
+                        copiedIcon={<CheckCircle2 className="size-3.5 text-success-600" />}
+                      />
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            {/* Mã QR — bên phải */}
+            <div className="order-1 flex shrink-0 flex-col items-center rounded-2xl bg-neutral-50 p-4 text-center sm:order-2 sm:w-44 lg:order-1 lg:w-full">
+              <p className="text-2xs font-bold uppercase tracking-wider text-neutral-500">Quét mã để trả</p>
+              {view.bankTransfer.qrImageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element -- ảnh QR động từ host tin cậy, không cần tối ưu ảnh
+                <img
+                  src={view.bankTransfer.qrImageUrl}
+                  alt={`Mã QR chuyển khoản ${view.bankTransfer.amountLabel} với nội dung ${view.bankTransfer.transferContent}`}
+                  width={176}
+                  height={176}
+                  className="mt-2.5 size-40 rounded-xl bg-white p-2 ring-1 ring-neutral-200"
+                />
+              )}
+              <p className="mt-2.5 inline-flex items-center gap-1.5 text-2xs font-medium text-neutral-500" role="status">
+                <span aria-hidden className="relative flex size-2">
+                  <span className="absolute inline-flex size-full rounded-full bg-amber-400 opacity-75 motion-safe:animate-ping" />
+                  <span className="relative inline-flex size-2 rounded-full bg-amber-500" />
+                </span>
+                Đang chờ báo tiền về
+              </p>
+            </div>
+          </div>
 
           <p className="border-t border-amber-200/80 bg-amber-50 px-4 py-3 text-2xs leading-5 text-amber-800">
             Chuyển <strong>đúng số tiền</strong> và <strong>đúng nội dung</strong> để đơn được xác nhận tự động trong vài

@@ -109,7 +109,7 @@ export function OrderStatusHero({
 
         <div className={METRIC_CARD_CLASS}>
           <span className={METRIC_LABEL_CLASS}>Tổng thanh toán</span>
-          <strong className="mt-1 block text-2xl font-bold text-neutral-300 tracking-tight">
+          <strong className="mt-1 block text-2xl font-extrabold text-white tracking-tight">
             {view?.grandTotalLabel}
           </strong>
           <div className="mt-0.5 flex items-center justify-between text-2xs text-neutral-300/80">

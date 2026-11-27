@@ -79,18 +79,16 @@ export function OrderShippingInfo({
         )}
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <ShipmentInfoTile label="Đơn vị vận chuyển" hint="Đối tác giao nhận tiêu chuẩn">
-          <strong className="mt-1 block text-sm font-bold text-neutral-900">
-            {view?.shipment?.carrierLabel || 'Chưa phân bổ'}
-          </strong>
-        </ShipmentInfoTile>
+      {view?.shipment?.trackingNo ? (
+        // Đã có vận đơn: hiện đủ 4 ô thông tin thật.
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ShipmentInfoTile label="Đơn vị vận chuyển" hint="Đối tác giao nhận tiêu chuẩn">
+            <strong className="mt-1 block text-sm font-bold text-neutral-900">
+              {view?.shipment?.carrierLabel || 'Chưa phân bổ'}
+            </strong>
+          </ShipmentInfoTile>
 
-        <ShipmentInfoTile
-          label="Mã vận đơn"
-          hint={view?.shipment?.hasTracking ? 'Đã tạo vận đơn điện tử' : 'Đang chuẩn bị bàn giao'}
-        >
-          {view?.shipment?.trackingNo ? (
+          <ShipmentInfoTile label="Mã vận đơn" hint="Đã tạo vận đơn điện tử">
             <div className="mt-1 flex items-center gap-1.5">
               <strong className="font-mono text-sm font-bold text-neutral-900">
                 {view.shipment.trackingNo}
@@ -102,23 +100,32 @@ export function OrderShippingInfo({
                 className="-m-1.5 hover:bg-neutral-100"
               />
             </div>
-          ) : (
-            <strong className="mt-1 block text-sm font-semibold text-neutral-500">Chưa có mã vận đơn</strong>
+          </ShipmentInfoTile>
+
+          <ShipmentInfoTile label="Dự kiến giao hàng" hint="Trong giờ hành chính">
+            <strong className="mt-1 block text-sm font-bold text-neutral-900">
+              {view?.shipment?.estimatedDeliveryLabel}
+            </strong>
+          </ShipmentInfoTile>
+
+          <ShipmentInfoTile label="Tình trạng bưu kiện" hint={`Kho xuất: ${view?.warehouseName ?? ''}`}>
+            <strong className="mt-1 block text-sm font-bold text-neutral-900 truncate">
+              {view?.shipment?.statusText}
+            </strong>
+          </ShipmentInfoTile>
+        </div>
+      ) : (
+        // Chưa có vận đơn: thay 4 ô rỗng bằng một dòng gọn để bớt rối.
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-white px-4 py-3 border border-neutral-200/80 text-xs">
+          <span className="font-semibold text-neutral-900">{view?.shipment?.statusText || 'Đang xử lý tại kho'}</span>
+          {view?.shipment?.estimatedDeliveryLabel && (
+            <span className="text-neutral-500">Dự kiến giao: <strong className="font-semibold text-neutral-700">{view.shipment.estimatedDeliveryLabel}</strong></span>
           )}
-        </ShipmentInfoTile>
-
-        <ShipmentInfoTile label="Dự kiến giao hàng" hint="Trong giờ hành chính">
-          <strong className="mt-1 block text-sm font-bold text-neutral-900">
-            {view?.shipment?.estimatedDeliveryLabel}
-          </strong>
-        </ShipmentInfoTile>
-
-        <ShipmentInfoTile label="Tình trạng bưu kiện" hint={`Kho xuất: ${view?.warehouseName ?? ''}`}>
-          <strong className="mt-1 block text-sm font-bold text-neutral-900 truncate">
-            {view?.shipment?.statusText}
-          </strong>
-        </ShipmentInfoTile>
-      </div>
+          {view?.warehouseName && (
+            <span className="text-neutral-500">Kho xuất: <strong className="font-semibold text-neutral-700">{view.warehouseName}</strong></span>
+          )}
+        </div>
+      )}
 
       {/* Tracking & Timeline Toggle */}
       <div className="mt-4 pt-3 border-t border-neutral-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
