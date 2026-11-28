@@ -8,7 +8,15 @@ import { TextInput, HoneypotField } from '@/foundation/components/field-system';
 import { createNewsletterSubscription } from '@/generated/api/content/content';
 import { apiErrorMessage } from '@/lib/api/error-message';
 
-export function NewsletterSignup({ source, tone = 'light' }: { source: string; tone?: 'light' | 'dark' }) {
+export function NewsletterSignup({
+  source,
+  tone = 'light',
+  compact = false,
+}: {
+  source: string;
+  tone?: 'light' | 'dark';
+  compact?: boolean;
+}) {
   const inputId = useId();
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
@@ -41,7 +49,7 @@ export function NewsletterSignup({ source, tone = 'light' }: { source: string; t
 
   return (
     <form
-      className="flex w-full max-w-md flex-col gap-2 sm:flex-row"
+      className={`flex w-full ${compact ? 'max-w-sm' : 'max-w-md'} flex-col gap-2 sm:flex-row`}
       onSubmit={(event) => {
         event.preventDefault();
         if (!mutation.isPending) mutation.mutate();
@@ -62,7 +70,9 @@ export function NewsletterSignup({ source, tone = 'light' }: { source: string; t
         className={
           dark
             ? 'rounded-xl border-neutral-700 bg-neutral-900/90 text-white placeholder:text-neutral-400 focus:border-white focus:ring-2 focus:ring-white/20 font-medium'
-            : 'h-11 rounded-2xl border-control-border bg-white font-medium text-neutral-900 placeholder:text-neutral-500 focus:border-action focus:ring-2 focus:ring-brand-100'
+            : compact
+              ? 'h-10 sm:h-9 rounded-xl border-control-border bg-white text-sm font-medium text-neutral-900 placeholder:text-neutral-500 focus:border-action focus:ring-2 focus:ring-brand-100'
+              : 'h-11 rounded-2xl border-control-border bg-white font-medium text-neutral-900 placeholder:text-neutral-500 focus:border-action focus:ring-2 focus:ring-brand-100'
         }
       />
       <HoneypotField value={website} onChange={setWebsite} />
@@ -70,7 +80,11 @@ export function NewsletterSignup({ source, tone = 'light' }: { source: string; t
         type="submit"
         variant={dark ? 'static' : 'primary'}
         disabled={mutation.isPending}
-        className="shrink-0 whitespace-nowrap px-5"
+        className={
+          compact
+            ? 'h-10 sm:h-9 shrink-0 whitespace-nowrap rounded-xl px-4 text-xs font-semibold'
+            : 'shrink-0 whitespace-nowrap px-5'
+        }
       >
         <span>{mutation.isPending ? 'Đang gửi…' : 'Nhận tin'}</span>
       </Button>

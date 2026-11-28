@@ -145,24 +145,17 @@ export function SiteFooter({ categories }: { categories?: readonly FooterCategor
               href="http://online.gov.vn/Home/WebDetails/79482?AspxAutoDetectCookieSupport=1"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-white"
+              aria-label="Đã thông báo Bộ Công Thương (mở tab mới)"
               title="Website đã thông báo Bộ Công Thương"
+              className="focus-ring-inverse inline-flex h-12 w-36 items-center justify-center overflow-hidden rounded-lg border border-neutral-800 bg-white/5 p-1 transition hover:opacity-90"
             >
-              <div className="flex h-12 w-36 items-center justify-center overflow-hidden rounded-lg border border-neutral-800 bg-white/5 p-1">
-                <Image
-                  src="/images/bo-cong-thuong.png"
-                  alt="Đã thông báo Bộ Công Thương"
-                  width={144}
-                  height={48}
-                  className="max-h-10 w-auto object-contain"
-                />
-              </div>
-              <div className="text-xs text-neutral-300 leading-tight">
-                <span className="block font-bold text-white group-hover:text-neutral-200">
-                  Bộ Công Thương
-                </span>
-                <span className="text-neutral-400">Đã thông báo website TMĐT</span>
-              </div>
+              <Image
+                src="/images/bo-cong-thuong.png"
+                alt=""
+                width={144}
+                height={48}
+                className="max-h-10 w-auto object-contain"
+              />
             </a>
           </div>
 
@@ -231,7 +224,7 @@ export function SiteFooter({ categories }: { categories?: readonly FooterCategor
         </div>
       </div>
 
-      <div className="mx-auto mt-8 flex max-w-7xl flex-col justify-between gap-3 border-t border-neutral-800 pt-6 text-xs text-neutral-400 sm:flex-row sm:items-center lg:pr-14">
+      <div className="mx-auto mt-8 flex max-w-7xl flex-col justify-between gap-3 border-t border-neutral-800 pt-6 pr-14 text-xs text-neutral-400 sm:flex-row sm:items-center">
         <div>
           © {new Date().getFullYear()} {STORE_CONFIG.legalName} ({STORE_CONFIG.name}). Chuyên cung cấp dụng cụ thể thao, thiết bị thể dục và thể hình chính hãng uy tín toàn quốc.
         </div>

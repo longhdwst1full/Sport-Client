@@ -11,26 +11,32 @@ import { STORE_CONTACT } from '@/shared/constants';
  */
 export function ContactActions({
   tone = 'light',
+  compact = false,
   contactLabel = 'Đăng ký tư vấn',
   className = '',
 }: {
   tone?: 'light' | 'dark';
+  compact?: boolean;
   contactLabel?: string;
   className?: string;
 }) {
   const dark = tone === 'dark';
+  const btnLayout = compact
+    ? 'h-10 sm:h-9 rounded-xl px-3.5 gap-1.5 text-xs font-semibold'
+    : 'px-5 gap-2 text-xs sm:text-sm font-bold';
+  const iconClass = compact ? 'size-3.5 shrink-0' : 'size-4 shrink-0';
 
   return (
-    <div className={`flex flex-wrap gap-3 ${className}`.trim()}>
+    <div className={`flex flex-wrap items-center ${compact ? 'gap-2' : 'gap-3'} ${className}`.trim()}>
       {/* Hotline Button: Primary solid action */}
       <a
         href={`tel:${STORE_CONTACT.primaryHotlineRaw}`}
         className={buttonVariants({
           variant: dark ? 'static' : 'primary',
-          className: 'px-5 gap-2 text-xs sm:text-sm font-bold',
+          className: btnLayout,
         })}
       >
-        <Phone aria-hidden className="size-4 shrink-0 animate-phone-ring" />
+        <Phone aria-hidden className={`${iconClass} animate-phone-ring`} />
         <span>{STORE_CONTACT.primaryHotline}</span>
       </a>
 
@@ -40,10 +46,10 @@ export function ContactActions({
         target="_blank"
         rel="noopener noreferrer"
         className={buttonVariants({
-          className: 'gap-2 bg-[#0068FF] px-5 text-xs font-bold text-white hover:bg-[#0052cc] active:bg-[#0047b3] sm:text-sm',
+          className: `${btnLayout} bg-[#0068FF] text-white hover:bg-[#0052cc] active:bg-[#0047b3]`,
         })}
       >
-        <MessageCircle aria-hidden className="size-4 shrink-0" />
+        <MessageCircle aria-hidden className={iconClass} />
         <span>Nhắn Zalo</span>
         <span className="sr-only"> (mở tab mới)</span>
       </a>
@@ -52,10 +58,10 @@ export function ContactActions({
         href="/contact"
         className={buttonVariants({
           variant: dark ? 'static' : 'secondary',
-          className: 'gap-2 px-5 text-xs font-bold sm:text-sm',
+          className: btnLayout,
         })}
       >
-        <MapPin aria-hidden className="size-4 shrink-0" />
+        <MapPin aria-hidden className={iconClass} />
         <span>{contactLabel}</span>
       </Link>
     </div>

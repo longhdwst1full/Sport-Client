@@ -52,12 +52,12 @@ const STAT_ITEMS = [
 ];
 
 const DARK_BLOCK_BUTTON_LAYOUT =
-  'flex-1 justify-center whitespace-nowrap px-5 py-3 text-sm font-bold focus-ring-inverse focus-visible:ring-offset-neutral-950 transition-all duration-300';
+  'flex-1 justify-center whitespace-nowrap px-3 sm:px-5 py-3 text-sm font-bold focus-ring-inverse focus-visible:ring-offset-neutral-950 transition-all duration-300';
 
 export function TrustSocialProof() {
   return (
     <section className="page-section">
-      <div className="relative overflow-hidden rounded-2xl border border-neutral-800/80 bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 p-5 text-white shadow-2xl sm:p-10 lg:p-12">
+      <div className="relative overflow-hidden rounded-3xl border border-neutral-800/80 bg-gradient-to-br from-neutral-950 via-[#111215] to-neutral-900 p-5 text-white shadow-2xl sm:p-10 lg:p-12">
         {/* Dynamic Athletic Ambient Glows (tái tạo chiều sâu từ bản trước 3354870) */}
         <div
           className="pointer-events-none absolute -left-20 -top-20 size-96 rounded-full bg-brand-600/15 blur-[100px]"
@@ -93,22 +93,22 @@ export function TrustSocialProof() {
             {/* Description */}
 
             {/* Stats Cards (Glassmorphic) */}
-            <div className="mt-7 grid grid-cols-3 gap-3 sm:gap-4">
+            <div className="mt-7 grid grid-cols-3 gap-2 sm:gap-4">
               {STAT_ITEMS.map((stat) => {
                 const Icon = stat.icon;
                 return (
                   <div
                     key={stat.caption}
-                    className="group relative overflow-hidden rounded-2xl border border-white/5 bg-white/[0.03] p-3.5 text-center backdrop-blur-md transition-all duration-300 hover:border-white/15 hover:bg-white/[0.06] sm:p-4"
+                    className="group relative flex flex-col justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] px-2 py-3.5 text-center backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-white/[0.07] sm:px-4 sm:py-5"
                   >
-                    <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
-                      <Icon className={`size-4 sm:size-4.5 ${stat.iconColor} drop-shadow-xs shrink-0`} aria-hidden="true" />
-                      <CountUp value={stat.primary} className="text-xl sm:text-2xl font-bold text-white" />
+                    <div className="flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
+                      <Icon className={`size-3.5 sm:size-5 ${stat.iconColor} drop-shadow-xs shrink-0`} aria-hidden="true" />
+                      <CountUp value={stat.primary} className="text-lg sm:text-2xl xl:text-[28px] font-bold tracking-tight text-white" />
                       {stat.secondary && (
-                        <span className="text-2xs sm:text-xs font-bold text-neutral-400">{stat.secondary}</span>
+                        <span className="text-2xs sm:text-sm font-bold text-neutral-400">{stat.secondary}</span>
                       )}
                     </div>
-                    <span className="mt-1 block text-2xs sm:text-xs font-medium text-neutral-400 leading-tight">
+                    <span className="mt-1.5 block text-2xs sm:text-sm font-medium text-neutral-300 leading-snug">
                       {stat.caption}
                     </span>
                   </div>
@@ -218,7 +218,7 @@ export function TrustSocialProof() {
                 rel="noopener noreferrer"
                 className={buttonVariants({
                   variant: 'primary',
-                  className: DARK_BLOCK_BUTTON_LAYOUT,
+                  className: `${DARK_BLOCK_BUTTON_LAYOUT} bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-500 hover:to-brand-600 text-white shadow-lg shadow-brand-600/30`,
                 })}
               >
                 <span>Chat Zalo tư vấn</span>

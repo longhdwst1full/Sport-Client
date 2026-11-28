@@ -29,7 +29,6 @@ function FloatTooltip({ children }: { children: ReactNode }) {
 
 export function FloatingContactBar() {
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const [nearFooter, setNearFooter] = useState(false);
   const pathname = usePathname();
   const hideOnMobile = MOBILE_HIDDEN_ROUTES.some((pattern) => pattern.test(pathname ?? ''));
 
@@ -39,19 +38,6 @@ export function FloatingContactBar() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  // Khi cuộn chạm Footer (đã hiển thị đầy đủ Hotline, Zalo, Showroom): tự thu gọn nút Zalo/Hotline
-  // để cụm icon nổi không đè lên phần chân trang hoặc các badge thanh toán.
-  useEffect(() => {
-    const footer = document.querySelector('footer');
-    if (!footer || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setNearFooter(entry.isIntersecting),
-      { threshold: 0.05 },
-    );
-    observer.observe(footer);
-    return () => observer.disconnect();
-  }, [pathname]);
 
   return (
     // Xếp thẳng hàng (đồng bộ `size-10`, cách `gap-3` thoáng) ngay phía trên AssistantLauncher (`bottom-5 right-5 sm:bottom-6 sm:right-6`).
@@ -73,34 +59,31 @@ export function FloatingContactBar() {
         </button>
       )}
 
-      {/* Zalo & Hotline tự ẩn khi cuộn tới Footer để tránh cấn chân trang */}
-      {!nearFooter && (
-        <>
-          <a
-            href={STORE_CONTACT.zaloUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`pointer-events-auto hidden sm:grid ${FLOAT_BUTTON_CLASS} text-[#0068FF] hover:border-[#0068FF]/30 hover:bg-[#0068FF]/5`}
-            aria-label="Chat Zalo với tư vấn viên (mở tab mới)"
-          >
-            <FloatTooltip>Chat Zalo: {STORE_CONTACT.primaryHotline}</FloatTooltip>
-            <MessageCircle aria-hidden className="size-4 animate-phone-vibrate" />
-          </a>
+      {/* Zalo: giữ nguyên hiển thị cả khi cuộn tới cuối trang */}
+      <a
+        href={STORE_CONTACT.zaloUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`pointer-events-auto hidden sm:grid ${FLOAT_BUTTON_CLASS} text-[#0068FF] hover:border-[#0068FF]/30 hover:bg-[#0068FF]/5`}
+        aria-label="Chat Zalo với tư vấn viên (mở tab mới)"
+      >
+        <FloatTooltip>Chat Zalo: {STORE_CONTACT.primaryHotline}</FloatTooltip>
+        <MessageCircle aria-hidden className="size-4 animate-phone-vibrate" />
+      </a>
 
-          <a
-            href={`tel:${STORE_CONTACT.primaryHotlineRaw}`}
-            className={`pointer-events-auto ${FLOAT_BUTTON_CLASS} text-success-700 hover:border-success-300 hover:bg-success-50/50 hover:text-success-800`}
-            aria-label={`Gọi hotline ${STORE_CONTACT.primaryHotline}`}
-          >
-            <FloatTooltip>Hotline: {STORE_CONTACT.primaryHotline}</FloatTooltip>
-            <span className="absolute -right-0.5 -top-0.5 flex size-2.5">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-success-400 opacity-75" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-success-500" />
-            </span>
-            <Phone aria-hidden className="size-4 animate-phone-ring" />
-          </a>
-        </>
-      )}
+      {/* Hotline: giữ nguyên hiển thị cả khi cuộn tới cuối trang */}
+      <a
+        href={`tel:${STORE_CONTACT.primaryHotlineRaw}`}
+        className={`pointer-events-auto ${FLOAT_BUTTON_CLASS} text-success-700 hover:border-success-300 hover:bg-success-50/50 hover:text-success-800`}
+        aria-label={`Gọi hotline ${STORE_CONTACT.primaryHotline}`}
+      >
+        <FloatTooltip>Hotline: {STORE_CONTACT.primaryHotline}</FloatTooltip>
+        <span className="absolute -right-0.5 -top-0.5 flex size-2.5">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-success-400 opacity-75" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-success-500" />
+        </span>
+        <Phone aria-hidden className="size-4 animate-phone-ring" />
+      </a>
     </div>
   );
 }

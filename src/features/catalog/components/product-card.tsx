@@ -14,6 +14,7 @@ import {
   PRODUCT_OUT_OF_STOCK_IMAGE,
   PRODUCT_OUT_OF_STOCK_SCRIM,
   PRODUCT_OUT_OF_STOCK_TAG,
+  productPriceTone,
 } from './product-card.styles';
 
 export interface ProductCardProps {
@@ -118,9 +119,7 @@ export const ProductCard = memo(function ProductCard({
               </>
             ) : (
               <strong
-                className={`block whitespace-nowrap text-base font-bold tabular-nums tracking-tight sm:text-lg ${
-                  product.hasPrice ? 'text-neutral-950' : 'text-neutral-600'
-                }`}
+                className={`block whitespace-nowrap text-base font-bold tabular-nums tracking-tight sm:text-lg ${productPriceTone(product.inStock, product.hasPrice)}`}
               >
                 {product.displayPrice}
               </strong>

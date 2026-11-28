@@ -41,30 +41,34 @@ export function FooterNewsletterBanner({ banner: footerBanner }: { banner?: Bann
   return (
     <>
       {footerBanner && <FooterBannerStrip banner={footerBanner} />}
-      {/* Nền sáng, hai thẻ: tách hẳn khỏi footer tối bên dưới (trước đây cùng gradient đen nên dính thành một khối). */}
-      <section aria-label="Tư vấn và nhận tin" className="border-t border-neutral-200 bg-gradient-to-br from-brand-50/70 via-white to-neutral-50 py-10 sm:py-12">
-        <div className="page-container grid gap-4 md:grid-cols-2">
-          <div className="flex gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-            <span className="hidden size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 sm:grid" aria-hidden="true">
-              <Headphones className="size-6" />
-            </span>
-            <div className="min-w-0">
-              <h2 className="text-lg font-bold tracking-tight text-neutral-950 sm:text-xl">Cần tư vấn chọn thiết bị?</h2>
-              <p className="mt-1 text-sm text-neutral-600">
-                Nhân viên {STORE_CONFIG.name} tư vấn trực tiếp, hỗ trợ {STORE_CONTACT.openingHoursShort}.
-              </p>
-              {/* Mobile: nút giãn đều chiều ngang; từ sm trở lên co theo nội dung. */}
-              <ContactActions className="mt-4 [&>*]:grow sm:[&>*]:grow-0" />
+      {/* Dải kết nối gọn một khối thống nhất: tư vấn trực tiếp bên trái, đăng ký email bên phải. */}
+      <section aria-label="Tư vấn và nhận tin" className="border-t border-neutral-200 bg-neutral-50/80 py-6 sm:py-8">
+        <div className="page-container">
+          <div className="grid overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_2px_12px_-4px_rgba(0,0,0,0.05)] md:grid-cols-2 md:divide-x md:divide-neutral-200/80">
+            <div className="flex items-start gap-3.5 p-4 sm:p-5 lg:px-6 lg:py-5">
+              <span className="hidden size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 sm:grid" aria-hidden="true">
+                <Headphones className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-base font-bold tracking-tight text-neutral-950 sm:text-lg">Cần tư vấn chọn thiết bị?</h2>
+                <p className="mt-0.5 text-xs text-neutral-600 sm:text-sm">
+                  Nhân viên {STORE_CONFIG.name} tư vấn trực tiếp, hỗ trợ {STORE_CONTACT.openingHoursShort}.
+                </p>
+                <ContactActions compact className="mt-3 [&>*]:grow sm:[&>*]:grow-0" />
+              </div>
             </div>
-          </div>
-          <div className="flex gap-4 rounded-2xl border border-brand-100 bg-brand-50/60 p-5 sm:p-6">
-            <span className="hidden size-12 shrink-0 place-items-center rounded-2xl bg-white text-brand-600 shadow-2xs sm:grid" aria-hidden="true">
-              <MailOpen className="size-6" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-lg font-bold tracking-tight text-neutral-950 sm:text-xl">Nhận ưu đãi & bài hướng dẫn tập</h2>
-              <p className="mb-4 mt-1 text-sm text-neutral-600">Email về sản phẩm mới và khuyến mãi. Huỷ đăng ký bất cứ lúc nào.</p>
-              <NewsletterSignup source="footer" />
+
+            <div className="flex items-start gap-3.5 border-t border-neutral-200/80 bg-brand-50/40 p-4 sm:p-5 md:border-t-0 lg:px-6 lg:py-5">
+              <span className="hidden size-10 shrink-0 place-items-center rounded-xl bg-white text-brand-600 shadow-2xs ring-1 ring-brand-100 sm:grid" aria-hidden="true">
+                <MailOpen className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-base font-bold tracking-tight text-neutral-950 sm:text-lg">Nhận ưu đãi & bài hướng dẫn tập</h2>
+                <p className="mt-0.5 text-xs text-neutral-600 sm:text-sm">Email về sản phẩm mới và khuyến mãi. Huỷ bất cứ lúc nào.</p>
+                <div className="mt-3">
+                  <NewsletterSignup source="footer" compact />
+                </div>
+              </div>
             </div>
           </div>
         </div>
