@@ -208,7 +208,7 @@ export function SiteFooter({ categories }: { categories?: readonly FooterCategor
         </section>
       </div>
 
-      <div className="mx-auto mt-12 max-w-7xl border-t border-neutral-800 pt-8">
+      <div className="mx-auto mt-12 max-w-7xl border-t border-neutral-800 pt-8 lg:pr-14">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-semibold text-neutral-200 sm:text-sm">
             {TRUST_BADGES.map(({ icon: Icon, label }) => (
@@ -231,7 +231,7 @@ export function SiteFooter({ categories }: { categories?: readonly FooterCategor
         </div>
       </div>
 
-      <div className="mx-auto mt-8 flex max-w-7xl flex-col justify-between gap-3 border-t border-neutral-800 pt-6 text-xs text-neutral-400 sm:flex-row sm:items-center">
+      <div className="mx-auto mt-8 flex max-w-7xl flex-col justify-between gap-3 border-t border-neutral-800 pt-6 text-xs text-neutral-400 sm:flex-row sm:items-center lg:pr-14">
         <div>
           © {new Date().getFullYear()} {STORE_CONFIG.legalName} ({STORE_CONFIG.name}). Chuyên cung cấp dụng cụ thể thao, thiết bị thể dục và thể hình chính hãng uy tín toàn quốc.
         </div>

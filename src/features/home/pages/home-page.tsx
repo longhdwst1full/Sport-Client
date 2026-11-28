@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { BenefitsStrip } from '@/widgets/benefits-strip/benefits-strip';
 import { SectionHeading } from '@/foundation/components/structure/section-heading';
 import { CATALOG_PAGE_SIZE, ProductShowcaseLazy, toCategoryCardView, toCategoryRailView } from '@/features/catalog';
@@ -121,7 +121,7 @@ export async function HomePage({
         {/* 4. Smart Fit Advisor — Giữ SmartFit là bộ chọn theo nhu cầu duy nhất (bỏ QuickGoalNavigation bị trùng ngay dưới). */}
         <SmartFitAdvisorLazy />
 
-        {/* 5. Bộ sưu tập theo bộ môn (bỏ hiệu ứng lift/bóng nặng, giữ nét sắc gọn) */}
+        {/* 5. Bộ sưu tập theo bộ môn — khôi phục thẻ nổi bật nền tối + icon thương hiệu bản 3354870~1 */}
         {sportCards.length > 0 && (
           <section id="shop-by-sport" className="page-section">
             <SectionHeading
@@ -129,32 +129,92 @@ export async function HomePage({
               title="Trang Bị Chuẩn Thi Đấu & Rèn Luyện"
             />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {sportCards.map(({ slug, title, itemCountLabel, icon: Icon }) => (
-                <Link
-                  key={slug}
-                  href={`/category/${slug}`}
-                  className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200/80 bg-white p-5 transition-all duration-200 hover:border-brand-300 hover:shadow-[0_12px_24px_-8px_rgba(0,0,0,0.08)] focus-ring"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-neutral-200/80 bg-neutral-50 text-neutral-800 transition-colors group-hover:border-brand-200 group-hover:bg-brand-50 group-hover:text-brand-600">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </div>
-                    <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-3xs font-semibold text-neutral-700">
-                      {itemCountLabel}
-                    </span>
-                  </div>
+              {sportCards.map(({ slug, title, itemCountLabel, icon: Icon }, index) => {
+                const isFeatured = index === 0;
+                return (
+                  <Link
+                    key={slug}
+                    href={`/category/${slug}`}
+                    className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1 focus-ring ${
+                      isFeatured
+                        ? 'border-neutral-800 bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-800 p-5 text-white shadow-xl hover:border-brand-500 sm:p-6 min-h-[190px]'
+                        : 'border-neutral-200/90 bg-white p-5 text-neutral-900 shadow-sm hover:border-brand-300 hover:shadow-card sm:p-6 min-h-[190px]'
+                    }`}
+                  >
+                    {isFeatured ? (
+                      <>
+                        <div
+                          className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-brand-600/15 blur-3xl transition-opacity duration-500 group-hover:bg-brand-600/25"
+                          aria-hidden="true"
+                        />
+                        <Icon
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -bottom-6 -right-6 size-32 text-white/5 transition-all duration-500 group-hover:-rotate-12 group-hover:scale-110 group-hover:text-brand-500/10"
+                        />
+                        <span
+                          className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-brand-500 transition-transform duration-300 group-hover:scale-x-100"
+                          aria-hidden="true"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <Icon
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -bottom-5 -right-5 size-28 text-neutral-100 transition-all duration-500 group-hover:-rotate-12 group-hover:scale-110 group-hover:text-brand-50"
+                        />
+                        <span
+                          className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-brand-600 transition-transform duration-300 group-hover:scale-x-100"
+                          aria-hidden="true"
+                        />
+                      </>
+                    )}
 
-                  <div className="mt-5">
-                    <h3 className="text-base font-bold leading-snug text-neutral-950 transition-colors group-hover:text-brand-600">
-                      {title}
-                    </h3>
-                    <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-neutral-600 transition-colors group-hover:text-brand-600">
-                      Xem thiết bị
-                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                    </span>
-                  </div>
-                </Link>
-              ))}
+                    <div className="relative">
+                      {isFeatured ? (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-2xs font-bold uppercase tracking-wider text-brand-300">
+                            <Sparkles className="size-3 text-brand-400" aria-hidden="true" />
+                            Bộ môn thịnh hành
+                          </span>
+                          <div className="grid size-11 place-items-center rounded-xl bg-brand-600 text-white shadow-md shadow-brand-600/30 transition-transform duration-300 group-hover:scale-110">
+                            <Icon className="size-5" aria-hidden="true" />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors duration-300 group-hover:bg-brand-600 group-hover:text-white">
+                          <Icon className="size-5" aria-hidden="true" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="relative mt-5">
+                      <h3
+                        className={`font-bold leading-snug tracking-tight ${
+                          isFeatured ? 'text-lg text-white' : 'text-base text-neutral-950'
+                        }`}
+                      >
+                        {title}
+                      </h3>
+                      <p className={`mt-1 text-xs font-medium ${isFeatured ? 'text-neutral-400' : 'text-neutral-500'}`}>
+                        {itemCountLabel}
+                      </p>
+                      <span
+                        className={`mt-3.5 inline-flex items-center gap-1.5 text-xs font-bold transition-all ${
+                          isFeatured
+                            ? 'text-brand-400 group-hover:text-brand-300'
+                            : 'text-brand-700 group-hover:text-brand-600'
+                        }`}
+                      >
+                        {isFeatured ? 'Khám phá bộ sưu tập' : 'Xem ngay'}
+                        <ArrowRight
+                          className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </section>
         )}

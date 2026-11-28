@@ -9,48 +9,55 @@ interface BudgetTier {
   label: string;
   sublabel: string;
   tag: string;
-  /** Mức phổ biến nhất: nhấn đỏ thương hiệu (token `selected`), các mức còn lại trung tính. */
-  highlight?: boolean;
+  badgeStyle: string;
+  cardStyle: string;
+  arrowColor: string;
 }
 
 /**
- * Thẻ ngân sách theo bảng màu logo (`20-design-tokens.md`): trắng + viền xám, hover nổi bóng; chỉ mức
- * `highlight` được nhấn bằng token `selected`. Trước đây mỗi mức một màu (xanh/amber/indigo) + gradient.
+ * Thẻ ngân sách theo phân tầng màu & gradient nhẹ hợp bảng token (`20-design-tokens.md`):
+ * xanh (tiết kiệm) · trung tính (tại nhà) · hổ phách-đỏ (phổ biến) · đỏ-kem (cao cấp).
  */
-const TIER_CARD_STYLE = {
-  default: 'border-neutral-200 bg-white hover:border-neutral-300 hover:shadow-card',
-  highlight: 'border-selected-border bg-selected hover:shadow-card',
-} as const;
-const TIER_BADGE_STYLE = {
-  default: 'border-neutral-200 bg-neutral-50 text-neutral-700',
-  highlight: 'border-selected-border bg-white text-on-selected',
-} as const;
-
 const BUDGET_TIERS: BudgetTier[] = [
   {
     id: 'under-500k',
     label: 'Dưới 500K',
     sublabel: 'Dây kháng lực, con lăn, găng tay & phụ kiện tập',
     tag: 'Tiết kiệm',
+    badgeStyle: 'bg-success-100/80 text-success-800 border-success-300',
+    cardStyle:
+      'border-success-200/90 bg-gradient-to-br from-success-50/70 via-white to-neutral-50/40 hover:border-success-400 hover:shadow-lg hover:shadow-success-500/10',
+    arrowColor: 'text-success-600',
   },
   {
     id: '500k-2m',
     label: '500K – 2 Triệu',
     sublabel: 'Tạ tay, đòn tạ, xà đơn, thảm tập yoga cao cấp',
     tag: 'Tập tại nhà',
+    badgeStyle: 'bg-neutral-100 text-neutral-800 border-neutral-300',
+    cardStyle:
+      'border-neutral-200/90 bg-gradient-to-br from-neutral-100/80 via-white to-neutral-50/40 hover:border-neutral-400 hover:shadow-card',
+    arrowColor: 'text-neutral-700',
   },
   {
     id: '2m-5m',
     label: '2 – 5 Triệu',
     sublabel: 'Ghế tập tạ đa năng, bao cát đấm bốc, bàn mini',
     tag: 'Home gym cơ bản',
-    highlight: true,
+    badgeStyle: 'bg-amber-100 text-amber-900 border-amber-300 font-semibold',
+    cardStyle:
+      'border-amber-400 bg-gradient-to-br from-amber-50/85 via-white to-brand-50/50 hover:border-amber-500 hover:shadow-xl hover:shadow-amber-500/15 shadow-sm ring-1 ring-amber-400/30',
+    arrowColor: 'text-amber-600',
   },
   {
     id: 'over-5m',
     label: 'Trên 5 Triệu',
     sublabel: 'Máy chạy bộ điện, giàn tạ khối, xe đạp thể lực',
     tag: 'Chuyên nghiệp',
+    badgeStyle: 'bg-brand-100/80 text-brand-800 border-brand-200',
+    cardStyle:
+      'border-brand-200/80 bg-gradient-to-br from-brand-50/60 via-white to-cream hover:border-brand-400 hover:shadow-lg hover:shadow-brand-500/10',
+    arrowColor: 'text-brand-600',
   },
 ];
 
@@ -61,7 +68,11 @@ export interface BudgetNavigationProps {
 export function BudgetNavigation({ quickLinks = [] }: BudgetNavigationProps) {
   return (
     <section className="page-section" aria-label="Tìm kiếm theo ngân sách">
-      <div className="relative rounded-2xl border border-neutral-200 bg-white p-4 sm:p-8 md:p-10">
+      <div className="relative overflow-hidden rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-sm sm:p-8 md:p-10">
+        <div
+          className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-gradient-to-br from-amber-400/10 to-brand-500/10 blur-3xl"
+          aria-hidden="true"
+        />
 
         {/* Header */}
         <div className="relative z-10">
@@ -84,11 +95,11 @@ export function BudgetNavigation({ quickLinks = [] }: BudgetNavigationProps) {
             <div key={tier.id} className="flex">
               <Link
                 href={priceRangeHref(tier.id)}
-                className={`group relative flex flex-1 flex-col justify-between rounded-xl border p-4 sm:p-6 transition duration-300 hover:-translate-y-1 focus-ring ${tier.highlight ? TIER_CARD_STYLE.highlight : TIER_CARD_STYLE.default}`}
+                className={`group relative flex flex-1 flex-col justify-between rounded-xl border p-4 sm:p-6 transition duration-300 hover:-translate-y-1 focus-ring ${tier.cardStyle}`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-2xs font-semibold tracking-wide ${tier.highlight ? TIER_BADGE_STYLE.highlight : TIER_BADGE_STYLE.default}`}>
+                    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-2xs font-semibold tracking-wide ${tier.badgeStyle}`}>
                       <Tag className="size-3" aria-hidden="true" />
                       {tier.tag}
                     </span>
@@ -101,9 +112,9 @@ export function BudgetNavigation({ quickLinks = [] }: BudgetNavigationProps) {
                   </p>
                 </div>
 
-                <div className="mt-4 sm:mt-6 flex items-center justify-between border-t border-neutral-200/80 pt-3 text-xs font-bold text-neutral-700 group-hover:text-neutral-950 transition-colors">
+                <div className="mt-4 sm:mt-6 flex items-center justify-between border-t border-neutral-200/70 pt-3 text-xs font-bold text-neutral-700 group-hover:text-neutral-950 transition-colors">
                   <span>Xem danh sách</span>
-                  <ArrowRight className="size-4 text-brand-600 transition-transform group-hover:translate-x-1.5" aria-hidden="true" />
+                  <ArrowRight className={`size-4 transition-transform group-hover:translate-x-1.5 ${tier.arrowColor}`} aria-hidden="true" />
                 </div>
               </Link>
             </div>
