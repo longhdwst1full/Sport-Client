@@ -57,9 +57,18 @@ const DARK_BLOCK_BUTTON_LAYOUT =
 export function TrustSocialProof() {
   return (
     <section className="page-section">
-      <div className="relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 p-5 text-white shadow-lg sm:p-10 lg:p-12">
+      <div className="relative overflow-hidden rounded-2xl border border-neutral-800/80 bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 p-5 text-white shadow-2xl sm:p-10 lg:p-12">
+        {/* Dynamic Athletic Ambient Glows (tái tạo chiều sâu từ bản trước 3354870) */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-brand-600"
+          className="pointer-events-none absolute -left-20 -top-20 size-96 rounded-full bg-brand-600/15 blur-[100px]"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 -right-24 size-96 rounded-full bg-amber-500/10 blur-[120px]"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-500/50 to-transparent"
           aria-hidden="true"
         />
 

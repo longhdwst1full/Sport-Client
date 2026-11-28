@@ -9,17 +9,29 @@ import { AdvisorOptionStep } from './advisor-option-step';
 import { AdvisorResults } from './advisor-results';
 import { SMART_FIT_CARD_MIN_HEIGHT } from './smart-fit-advisor.layout';
 
-/**
- * Ô icon đầu thẻ lựa chọn (bước mục tiêu/không gian): một kiểu cho mọi lựa chọn — xám trung tính, đang
- * chọn thì đỏ thương hiệu (bảng màu logo, `20-design-tokens.md`), không tô mỗi mục tiêu một màu.
- */
-function OptionIconTile({ isSelected, children }: { isSelected: boolean; children: ReactNode }) {
+const GOAL_ICON_STYLES: Record<string, string> = {
+  muscle: 'border-red-200 bg-red-50 text-red-600',
+  fatloss: 'border-amber-200 bg-amber-50 text-amber-600',
+  health: 'border-success-200 bg-success-50 text-success-600',
+  rehab: 'border-brand-200 bg-brand-50 text-brand-600',
+};
+
+/** Ô icon đầu thẻ lựa chọn: giữ màu nhận diện từng mục tiêu khi rảnh, nổi đỏ thương hiệu khi chọn. */
+function OptionIconTile({
+  isSelected,
+  toneClass,
+  children,
+}: {
+  isSelected: boolean;
+  toneClass?: string;
+  children: ReactNode;
+}) {
   return (
     <div
-      className={`grid size-12 place-items-center rounded-2xl border transition-colors duration-300 ${
+      className={`grid size-12 place-items-center rounded-2xl border transition-all duration-300 group-hover:scale-105 ${
         isSelected
-          ? 'border-brand-200 bg-white text-brand-600'
-          : 'border-neutral-200 bg-neutral-50 text-neutral-700 group-hover:text-neutral-900'
+          ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
+          : toneClass ?? 'border-neutral-200 bg-white text-neutral-700 group-hover:text-neutral-900'
       }`}
     >
       {children}
@@ -107,10 +119,20 @@ export function SmartFitAdvisor() {
 
   return (
     <section className="page-section">
-      {/* Khối sáng (neutral-50): trang chủ chỉ giữ MỘT khối nền tối là khối uy tín (RULE-DS-05). */}
-      <div className={`relative rounded-2xl border border-neutral-200 bg-neutral-50 p-6 sm:p-10 lg:p-12 ${SMART_FIT_CARD_MIN_HEIGHT}`}>
+      {/* Nền kem-ấm phối ambient tint nhẹ tách biệt hẳn nền trắng trang, vẫn giữ TrustSocialProof là khối tối duy nhất (RULE-DS-05). */}
+      <div
+        className={`relative overflow-hidden rounded-2xl border border-neutral-200/90 bg-gradient-to-br from-cream via-neutral-50 to-brand-50/40 p-6 shadow-sm sm:p-10 lg:p-12 ${SMART_FIT_CARD_MIN_HEIGHT}`}
+      >
+        <div
+          className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-brand-500/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-amber-400/10 blur-3xl"
+          aria-hidden="true"
+        />
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 border-b border-neutral-200 pb-8">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6 border-b border-neutral-200/80 pb-8">
           <div>
             <div className="eyebrow inline-flex items-center gap-1.5 text-brand-700">
               <Sparkles className="size-3.5" aria-hidden="true" />
@@ -174,7 +196,7 @@ export function SmartFitAdvisor() {
                         label={g.label}
                         desc={g.desc}
                         lead={
-                          <OptionIconTile isSelected={isSelected}>
+                          <OptionIconTile isSelected={isSelected} toneClass={GOAL_ICON_STYLES[g.id]}>
                             <Icon className="size-6" aria-hidden="true" />
                           </OptionIconTile>
                         }
