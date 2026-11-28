@@ -3,7 +3,11 @@ import { Button } from '@/foundation/components/buttons';
 import { InlineAlert, Spinner } from '@/foundation/components/feedback';
 import type { CheckoutQuoteDto } from '@/generated/api/checkout/checkout.schemas';
 import type { CheckoutQuoteView } from '../../model/checkout.mapper';
-import { CheckoutStepSection, optionClass } from './checkout-step-section';
+import { CheckoutStepSection } from './checkout-step-section';
+
+/** Thẻ chọn gọn (padding nhỏ hơn `optionClass` dùng cho thẻ địa chỉ). */
+const compactOption = (selected: boolean) =>
+  `rounded-xl border px-3.5 py-3 text-left transition ${selected ? 'border-selected-border bg-selected ring-1 ring-selected-border' : 'border-control-border bg-control hover:border-control-border-strong'} focus-ring`;
 
 /**
  * Bước 2: giao tiêu chuẩn (kèm kết quả báo giá tự động) hoặc nhờ shop gửi chành; lỗi báo giá có nút thử lại.
@@ -39,27 +43,27 @@ export function CheckoutDeliveryMethodSection({
   retryQuote: () => void;
 }) {
   return (
-    <CheckoutStepSection step={2} icon={Truck} title="Phương thức vận chuyển" description="Phí được tính tự động theo địa chỉ">
-      <div className="mt-5 grid gap-3.5 sm:grid-cols-2" role="radiogroup" aria-label="Cách giao hàng">
+    <CheckoutStepSection step={2} icon={Truck} title="Phương thức vận chuyển" description="Phí tính tự động theo địa chỉ">
+      <div className="mt-4 grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="Cách giao hàng">
         <button
           type="button"
           role="radio"
           aria-checked={!shopArranged}
           onClick={() => { if (!shopArranged) return; setShopArranged(false); onSelectionChange?.(); }}
-          className={optionClass(!shopArranged)}
+          className={compactOption(!shopArranged)}
         >
           <div className="flex items-center justify-between gap-2">
             <strong className="text-sm font-bold text-neutral-900">Giao hàng tiêu chuẩn</strong>
             <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-neutral-950">
-              Nên chọn
+              Khuyên dùng
             </span>
           </div>
-          <span className="mt-1.5 block text-xs leading-5 text-neutral-500">
-            Miễn phí trong {freeRadiusKm} km, toàn quốc qua GHN.
+          <span className="mt-0.5 block text-xs leading-5 text-neutral-500">
+            Miễn phí {freeRadiusKm} km, toàn quốc qua GHN.
           </span>
 
           {!shopArranged && (
-            <div className="mt-3.5 border-t border-neutral-100 pt-3 text-xs" aria-live="polite">
+            <div className="mt-2.5 border-t border-neutral-100 pt-2.5 text-xs" aria-live="polite">
               {quotePending ? (
                 <span className="inline-flex items-center gap-1.5 font-bold text-neutral-500">
                   <Spinner className="size-3.5 animate-spin text-neutral-900" /> Đang tính phí vận chuyển...
@@ -112,16 +116,16 @@ export function CheckoutDeliveryMethodSection({
           role="radio"
           aria-checked={shopArranged}
           onClick={() => { if (shopArranged) return; setShopArranged(true); onSelectionChange?.(); }}
-          className={optionClass(shopArranged)}
+          className={compactOption(shopArranged)}
         >
-          <strong className="text-sm font-bold text-neutral-900">Shop tư vấn & gửi chành</strong>
-          <span className="mt-1.5 block text-xs leading-5 text-neutral-500">
-            Cho hàng cồng kềnh gửi xe khách/xe tải. Shop gọi báo cước và thu riêng.
+          <strong className="text-sm font-bold text-neutral-900">Gửi chành</strong>
+          <span className="mt-0.5 block text-xs leading-5 text-neutral-500">
+            Hàng cồng kềnh; shop báo cước riêng.
           </span>
           {shopArranged && (
-            <div className="mt-3.5 border-t border-neutral-100 pt-3">
+            <div className="mt-2.5 border-t border-neutral-100 pt-2.5">
               <span className="inline-block rounded-lg bg-amber-50 px-2.5 py-1 text-2xs font-bold text-amber-800">
-                Đặt được ngay · cước shop báo và thu riêng
+                Đặt được ngay · cước thu riêng
               </span>
             </div>
           )}
