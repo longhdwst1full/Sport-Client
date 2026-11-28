@@ -39,7 +39,7 @@ export function CheckoutDeliveryMethodSection({
   retryQuote: () => void;
 }) {
   return (
-    <CheckoutStepSection step={2} icon={Truck} title="Phương thức vận chuyển" description="Cước phí tính toán tự động và minh bạch">
+    <CheckoutStepSection step={2} icon={Truck} title="Phương thức vận chuyển" description="Phí được tính tự động theo địa chỉ">
       <div className="mt-5 grid gap-3.5 sm:grid-cols-2" role="radiogroup" aria-label="Cách giao hàng">
         <button
           type="button"
@@ -51,11 +51,11 @@ export function CheckoutDeliveryMethodSection({
           <div className="flex items-center justify-between gap-2">
             <strong className="text-sm font-bold text-neutral-900">Giao hàng tiêu chuẩn</strong>
             <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-neutral-950">
-              Khuyên dùng
+              Nên chọn
             </span>
           </div>
           <span className="mt-1.5 block text-xs leading-5 text-neutral-500">
-            Đội xe Bảo An giao miễn phí trong {freeRadiusKm} km, giao toàn quốc qua GHN Express.
+            Miễn phí trong {freeRadiusKm} km, toàn quốc qua GHN.
           </span>
 
           {!shopArranged && (
@@ -98,7 +98,7 @@ export function CheckoutDeliveryMethodSection({
                 </div>
               ) : !readyToQuote ? (
                 <span className="font-semibold text-neutral-600">
-                  Điền thông tin địa chỉ ở bước 1 để hệ thống báo giá giao hàng.
+                  Nhập địa chỉ ở bước 1 để xem phí giao.
                 </span>
               ) : (
                 <span className="font-semibold text-red-600">Chưa tính được phí vận chuyển</span>
@@ -114,14 +114,14 @@ export function CheckoutDeliveryMethodSection({
           onClick={() => { if (shopArranged) return; setShopArranged(true); onSelectionChange?.(); }}
           className={optionClass(shopArranged)}
         >
-          <strong className="text-sm font-bold text-neutral-900">Nhờ shop tư vấn & gửi chành</strong>
+          <strong className="text-sm font-bold text-neutral-900">Shop tư vấn & gửi chành</strong>
           <span className="mt-1.5 block text-xs leading-5 text-neutral-500">
-            Cho giàn tạ, máy khối lớn gửi xe khách/xe tải. Đặt hàng được ngay; shop gọi thống nhất cước và thu riêng.
+            Cho hàng cồng kềnh gửi xe khách/xe tải. Shop gọi báo cước và thu riêng.
           </span>
           {shopArranged && (
             <div className="mt-3.5 border-t border-neutral-100 pt-3">
               <span className="inline-block rounded-lg bg-amber-50 px-2.5 py-1 text-2xs font-bold text-amber-800">
-                Đặt hàng được ngay · phí vận chuyển shop báo và thu riêng
+                Đặt được ngay · cước shop báo và thu riêng
               </span>
             </div>
           )}

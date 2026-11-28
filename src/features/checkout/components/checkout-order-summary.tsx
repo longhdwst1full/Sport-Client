@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { CheckCircle2, ShieldCheck } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { CHECKOUT_POLICY_LABEL, POLICY_LINK_CLASS } from '../model/checkout-policy';
 import { Button } from '@/foundation/components/buttons';
@@ -172,10 +172,6 @@ export function CheckoutOrderSummary({
             {busy ? 'Đang xử lý...' : submitLabel}
           </Button>
         )}
-        <div className="mt-4 flex gap-2 text-xs leading-5 text-neutral-500">
-          <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-neutral-400" />
-          <span>Giá, tồn kho và phí giao được xác nhận lại khi bạn đặt hàng.</span>
-        </div>
       </div>
 
       {/* Mobile: thanh tổng + nút đặt hàng dính đáy để khách không phải cuộn xuống cuối form. */}

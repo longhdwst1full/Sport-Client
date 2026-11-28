@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { CreditCard } from 'lucide-react';
+import { Banknote, Check, CreditCard, QrCode } from 'lucide-react';
 import { useListCheckoutPaymentMethods } from '@/generated/api/checkout/checkout';
 import { CheckoutPaymentMethod } from '@/generated/api/checkout/checkout.schemas';
 import { CheckoutStepSection, optionClass } from './checkout-step-section';
@@ -25,45 +25,36 @@ export function CheckoutPaymentMethodSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `available` dựng lại mỗi render từ `data`
   }, [data, paymentMethod, setPaymentMethod]);
   return (
-    <CheckoutStepSection step={3} icon={CreditCard} title="Phương thức thanh toán" description="Lựa chọn hình thức thanh toán thuận tiện nhất">
+    <CheckoutStepSection step={3} icon={CreditCard} title="Phương thức thanh toán" description="Chọn cách thanh toán phù hợp">
       <div className={`mt-5 grid gap-3.5 ${available.size >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`} role="radiogroup" aria-label="Phương thức thanh toán">
         {([
-          [
-            CheckoutPaymentMethod.COD,
-            'Thanh toán khi nhận hàng (COD)',
-            'Kiểm tra hàng trước khi nhận, thanh toán tiền mặt cho nhân viên giao hàng.',
-            'COD',
-          ],
-          [
-            CheckoutPaymentMethod.VNPAY,
-            'Chuyển khoản VietQR / VNPay',
-            'Quét mã QR hoặc thanh toán bằng thẻ ATM / Visa qua cổng VNPay.',
-            'VNPay',
-          ],
-          [
-            CheckoutPaymentMethod.BANK_TRANSFER,
-            'Chuyển khoản QR ngân hàng',
-            'Quét mã QR chuyển khoản đúng nội dung, hệ thống xác nhận tự động.',
-            'VietQR',
-          ],
-        ] as const).filter(([value]) => available.has(value)).map(([value, label, description, badge]) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={paymentMethod === value}
-            onClick={() => { if (paymentMethod === value) return; setPaymentMethod(value); onSelectionChange?.(); }}
-            className={optionClass(paymentMethod === value)}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <strong className="text-sm font-bold text-neutral-900">{label}</strong>
-              <span aria-hidden className="inline-flex h-7 shrink-0 items-center justify-center rounded-lg bg-neutral-100 px-2 font-semibold text-2xs text-neutral-950">
-                {badge}
+          [CheckoutPaymentMethod.COD, Banknote, 'Thanh toán khi nhận hàng', 'Trả tiền mặt cho nhân viên giao hàng.'],
+          [CheckoutPaymentMethod.VNPAY, CreditCard, 'VNPay', 'Quét QR, thẻ ATM hoặc Visa.'],
+          [CheckoutPaymentMethod.BANK_TRANSFER, QrCode, 'Chuyển khoản QR', 'Tự xác nhận khi tiền về.'],
+        ] as const).filter(([value]) => available.has(value)).map(([value, Icon, label, description]) => {
+          const selected = paymentMethod === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => { if (selected) return; setPaymentMethod(value); onSelectionChange?.(); }}
+              className={`${optionClass(selected)} flex items-start gap-3`}
+            >
+              <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-xl ${selected ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-700'}`}>
+                <Icon className="size-4.5" />
               </span>
-            </div>
-            <span className="mt-2 block text-xs leading-5 text-neutral-500">{description}</span>
-          </button>
-        ))}
+              <span className="min-w-0 flex-1">
+                <strong className="block text-sm font-bold text-neutral-900">{label}</strong>
+                <span className="mt-0.5 block text-xs leading-5 text-neutral-500">{description}</span>
+              </span>
+              <span aria-hidden className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border ${selected ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300'}`}>
+                {selected && <Check className="size-3" strokeWidth={3} />}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </CheckoutStepSection>
   );

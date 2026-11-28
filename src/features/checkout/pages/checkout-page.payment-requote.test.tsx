@@ -201,7 +201,7 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
   it('đổi COD ↔ VNPay không gọi lại API và giữ nguyên phí của lượt báo giá đầu', async () => {
     await renderQuoted();
 
-    fireEvent.click(screen.getByRole('radio', { name: /Chuyển khoản VietQR \/ VNPay/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /VNPay/ }));
     await flush();
     fireEvent.click(screen.getByRole('radio', { name: /Thanh toán khi nhận hàng/ }));
     await flush();
@@ -215,7 +215,7 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
   it('bật/tắt "Nhờ shop gửi" chỉ tính ở client: phí chờ shop báo, tổng = tiền hàng, tắt lại hiện phí cũ', async () => {
     await renderQuoted();
 
-    fireEvent.click(screen.getByRole('radio', { name: /Nhờ shop tư vấn/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Shop tư vấn/ }));
     await flush();
     expect(screen.getByText('Shop báo riêng')).toBeTruthy();
     expect(screen.queryByText(/130\.000/)).toBeNull();
@@ -230,8 +230,8 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
 
   it('gửi lựa chọn cuối (thanh toán + cách giao) kèm bước xác nhận', async () => {
     await renderQuoted();
-    fireEvent.click(screen.getByRole('radio', { name: /Chuyển khoản VietQR \/ VNPay/ }));
-    fireEvent.click(screen.getByRole('radio', { name: /Nhờ shop tư vấn/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /VNPay/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Shop tư vấn/ }));
 
     await submitOrder();
 

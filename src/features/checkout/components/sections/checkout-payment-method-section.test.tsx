@@ -25,14 +25,14 @@ describe('CheckoutPaymentMethodSection — chỉ hiện phương thức API đan
   it('chỉ dùng SePay: có COD + chuyển khoản QR, không có VNPay', () => {
     const { labels } = show(['COD', 'BANK_TRANSFER']);
     expect(labels).toHaveLength(2);
-    expect(labels.some((label) => label.includes('Chuyển khoản QR ngân hàng'))).toBe(true);
+    expect(labels.some((label) => label.includes('Chuyển khoản QR'))).toBe(true);
     expect(labels.some((label) => label.includes('VNPay'))).toBe(false);
   });
 
   it('chỉ dùng VNPay: có COD + VNPay, không có chuyển khoản QR', () => {
     const { labels } = show(['COD', 'VNPAY']);
     expect(labels).toHaveLength(2);
-    expect(labels.some((label) => label.includes('Chuyển khoản QR ngân hàng'))).toBe(false);
+    expect(labels.some((label) => label.includes('Chuyển khoản QR'))).toBe(false);
   });
 
   it('cả hai bật: đủ ba lựa chọn', () => {
