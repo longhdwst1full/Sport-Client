@@ -2,10 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useProductShowcase } from './use-product-showcase';
+import { useCatalogProductPage } from './use-catalog-product-page';
 import { useCategoryTabs } from './use-category-tabs';
 import { useDebounce } from '@/shared/hooks';
-import { CATALOG_PAGE_SIZE } from '../model/product.mapper';
 import { ProductListSort } from '@/generated/api/catalog/catalog.schemas';
 import type { ProductListResponseDto } from '@/generated/api/catalog/catalog.schemas';
 import { formatVnd } from '@/shared/format/money';
@@ -18,6 +17,8 @@ import {
 import type { CatalogSidebarFiltersProps } from '../components/catalog-sidebar-filters';
 import type { CatalogActiveChipsProps } from '../components/catalog-active-chips';
 import type { CatalogQueryState } from '../components/catalog/catalog-query-controls';
+import type { CatalogPaginationProps } from '../components/catalog/catalog-pagination';
+import { toCatalogPageHref } from '../model/catalog-pagination';
 
 /**
  * Owns the catalog listing's URL-synced filter state (category/price/sort/search)
@@ -42,7 +43,7 @@ export function useCatalogFilters(initial?: CatalogInitialPage, initialCategoryN
   const { tabs, nameBySlug, isPending: isTabsPending } = useCategoryTabs();
 
   // URL State Sync
-  const { activeTabSlug, activePriceRange, priceMin, priceMax, activeSort, urlSearch, activeBrand, inStockOnly, filters } = parseCatalogUrlState(
+  const { activeTabSlug, activePriceRange, priceMin, priceMax, activeSort, urlSearch, activeBrand, inStockOnly, page, filters } = parseCatalogUrlState(
     (key) => searchParams.get(key),
   );
 
@@ -52,6 +53,8 @@ export function useCatalogFilters(initial?: CatalogInitialPage, initialCategoryN
       if (value) next.set(key, value);
       else next.delete(key);
     }
+    // Đổi bộ lọc/tìm kiếm/sắp xếp thì kết quả khác hẳn: quay về trang 1 (trừ khi chính lệnh này đặt trang).
+    if (!('page' in changes)) next.delete('page');
     const query = next.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   };
@@ -79,22 +82,18 @@ export function useCatalogFilters(initial?: CatalogInitialPage, initialCategoryN
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch]);
 
-  // Lọc danh mục chạy server-side (gồm cả nhánh con). Search cũng server-side.
-  // Thương hiệu và "còn hàng" lọc ở server (`brand[]`, `inStock`) trên toàn bộ catalog — không lọc
-  // client trên một trang đã tải (bỏ sót trang sau, đếm lệch tổng). Facet thương hiệu do API đếm.
-  const list = useProductShowcase(filters.category, filters.search, {
-    pageSize: CATALOG_PAGE_SIZE.SCOPED,
-    keepPreviousResults: true,
-    sort: filters.sort,
-    minPrice: filters.minPrice,
-    maxPrice: filters.maxPrice,
-    brand: filters.brand,
-    inStock: filters.inStock,
-    includeFacets: true,
-    initialPage: initial?.page,
-    initialPageFetchedAt: initial?.fetchedAt,
-    initialPageFilters: initial?.filters,
-  });
+  // Lọc danh mục, thương hiệu, "còn hàng", giá, tìm kiếm và sắp xếp đều chạy server-side trên toàn bộ catalog
+  // (không lọc client trên một trang đã tải — bỏ sót trang sau, đếm lệch tổng). Facet thương hiệu do API đếm.
+  // Phân trang thật theo `?page=`: mỗi trang một query key riêng.
+  const list = useCatalogProductPage(filters, page, initial);
+
+  // URL gõ tay có trang vượt tổng số trang (hoặc bộ lọc thu hẹp kết quả): chuyển về trang cuối thay vì hiện lưới rỗng.
+  const { isPending, isShowingPreviousResults, totalPages } = list;
+  useEffect(() => {
+    // Chỉ tin `totalPages` của chính trang này, không phải dữ liệu tạm của trang/bộ lọc trước.
+    if (isPending || isShowingPreviousResults || totalPages === 0 || page <= totalPages) return;
+    router.replace(toCatalogPageHref(pathname, new URLSearchParams(searchParams.toString()), totalPages), { scroll: false });
+  }, [isPending, isShowingPreviousResults, totalPages, page, router, pathname, searchParams]);
 
   const activeCategoryLabel = useMemo(() => {
     if (!activeTabSlug) return null;
@@ -148,6 +147,12 @@ export function useCatalogFilters(initial?: CatalogInitialPage, initialCategoryN
     isTabsPending,
     activeFilterCount,
     list,
+    paginationProps: {
+      page,
+      totalPages,
+      disabled: list.isShowingPreviousResults,
+      hrefForPage: (target: number) => toCatalogPageHref(pathname, new URLSearchParams(searchParams.toString()), target),
+    } satisfies CatalogPaginationProps,
     /** Sidebar desktop và drawer mobile dùng chung một bộ props lọc. */
     filterProps: {
       tabs,

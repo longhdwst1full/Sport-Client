@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import type { RegisterCustomerDto } from '@/generated/api/auth/auth.schemas';
 import { useToast } from '@/shared/components/global-toast';
@@ -9,7 +9,13 @@ import { AuthPageShell } from '../components/auth-page-shell';
 import { useRegister } from '../hooks/use-register';
 import { registerResolver } from '../model/auth-form.validation';
 
-export function CustomerRegisterPage() {
+export function CustomerRegisterPage({
+  termsContent,
+  privacyContent,
+}: {
+  termsContent?: ReactNode;
+  privacyContent?: ReactNode;
+} = {}) {
   const { toast } = useToast();
   const { register, submitError, setSubmitError } = useRegister();
   const [acceptedTerms, setAcceptedTerms] = useState(true);
@@ -23,7 +29,6 @@ export function CustomerRegisterPage() {
     <AuthPageShell
       variant="register"
       title="Đăng ký tài khoản"
-      subtitle="Tạo tài khoản hội viên nhanh chóng trong 10 giây để nhận trọn bộ ưu đãi và quản lý bảo hành."
       submitError={submitError}
     >
       <RegisterForm
@@ -31,6 +36,8 @@ export function CustomerRegisterPage() {
         isPending={register.isPending}
         acceptedTerms={acceptedTerms}
         onAcceptedTermsChange={setAcceptedTerms}
+        termsContent={termsContent}
+        privacyContent={privacyContent}
         onSubmit={(data) => {
           if (!acceptedTerms) {
             toast({

@@ -44,7 +44,10 @@ export function CatalogSearchField({
 }) {
   return (
     <div className={twMerge('relative', className)}>
-      <Search aria-hidden className={twMerge('absolute top-1/2 size-4 -translate-y-1/2 text-neutral-400', iconClassName)} />
+      <Search
+        aria-hidden
+        className={twMerge('pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400', iconClassName)}
+      />
       <TextInput
         size="md"
         type="text"
@@ -53,14 +56,17 @@ export function CatalogSearchField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Tìm theo tên thiết bị, máy tập..."
-        className={twMerge('border-neutral-200 font-semibold sm:text-xs', inputClassName)}
+        className={twMerge('border-neutral-200 pl-9 pr-8 font-semibold sm:text-xs', inputClassName)}
       />
       {value && (
         <Button
           variant="ghost"
           size="icon"
           onClick={() => onChange('')}
-          className={twMerge('absolute top-1/2 -translate-y-1/2 rounded-full text-neutral-500', clearClassName)}
+          className={twMerge(
+            'absolute right-1.5 top-1/2 size-6 -translate-y-1/2 rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 [&_svg]:size-3',
+            clearClassName,
+          )}
           aria-label="Xóa từ khóa"
         >
           <X aria-hidden className="size-3" />
@@ -108,13 +114,11 @@ export function CatalogSortSelect({
 export function CatalogSearchSortBar({
   searchQuery,
   onSearchQueryChange,
-  displayedCount,
-  total,
   activeSort,
   onSortChange,
   viewMode,
   onViewModeChange,
-}: CatalogQueryState & Partial<CatalogViewModeProps> & { displayedCount: number; total: number }) {
+}: CatalogQueryState & Partial<CatalogViewModeProps>) {
   return (
     <div className="hidden lg:flex items-center justify-between gap-4 mb-4 rounded-2xl border border-neutral-200/80 bg-white px-4 py-2.5 shadow-xs">
       {/* Quick Search inside Catalog */}
@@ -126,10 +130,6 @@ export function CatalogSearchSortBar({
           iconClassName="left-3 size-3.5 text-neutral-400"
         />
       </div>
-
-      <span className="text-xs font-medium text-neutral-600" aria-live="polite">
-        Hiển thị <strong className="text-neutral-900 font-bold">{displayedCount}</strong> / {total} sản phẩm
-      </span>
 
       <div className="flex items-center gap-1.5">
         <CatalogSortSelect

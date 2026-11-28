@@ -88,15 +88,18 @@ export function SiteHeader({ initialCategories, initialFlashSales }: SiteHeaderP
             {/* Hotline — Desktop */}
             <a
               href={`tel:${STORE_CONTACT.primaryHotlineRaw}`}
-              className="group hidden items-center gap-2.5 rounded-xl px-2.5 py-1.5 transition hover:bg-neutral-50 lg:flex"
+              className="group hidden h-11 items-center gap-2.5 rounded-xl border border-neutral-200/90 bg-white pl-2 pr-3.5 shadow-2xs transition-all duration-200 hover:border-brand-200 hover:bg-brand-50/40 focus-ring lg:flex"
               aria-label={`Gọi hotline tư vấn ${STORE_CONTACT.primaryHotline}`}
             >
-              <span className="grid size-10 place-items-center rounded-full border border-neutral-200 bg-neutral-50 text-neutral-700 transition-all duration-200 group-hover:border-neutral-900 group-hover:bg-neutral-900 group-hover:text-white shadow-2xs">
-                <Phone aria-hidden className="size-4" />
+              <span className="relative grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-colors duration-200 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600">
+                <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-success-500 ring-2 ring-white" aria-hidden />
+                <Phone aria-hidden className="size-4 transition-transform duration-200 group-hover:rotate-6" />
               </span>
               <span className="flex flex-col leading-tight">
-                <span className="text-2xs font-semibold text-neutral-500 uppercase tracking-wider">Hotline tư vấn</span>
-                <strong className="text-sm font-bold text-neutral-900 transition-colors group-hover:text-black">{STORE_CONTACT.primaryHotline}</strong>
+                <span className="text-3xs font-bold uppercase tracking-wider text-neutral-500">Hotline tư vấn</span>
+                <strong className="whitespace-nowrap text-sm font-bold tabular-nums tracking-tight text-brand-600 transition-colors group-hover:text-brand-700">
+                  {STORE_CONTACT.primaryHotline}
+                </strong>
               </span>
             </a>
 

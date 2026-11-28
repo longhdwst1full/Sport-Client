@@ -9,10 +9,6 @@ import { parseCatalogUrlState, toListCatalogParams, type CatalogListFilters } fr
 import type { CatalogInitialPage } from '../hooks/use-catalog-filters';
 import type { CatalogCategoryDto } from '@/generated/api/catalog/catalog.schemas';
 
-/**
- * Lấy trước trang 1 trên server để HTML có sẵn thẻ sản phẩm + link (SEO), cùng `limit` và bộ lọc
- * với hook client nên cache khớp đúng query key. Lỗi API không chặn trang: client tự tải lại.
- */
 const CATALOG_PROMISES = [
   { href: STORE_POLICY_PAGES.SHIPPING.href, icon: Truck, label: 'Giao & Lắp Đặt Toàn Quốc', iconClassName: 'text-neutral-600' },
   { href: STORE_POLICY_PAGES.WARRANTY.href, icon: ShieldCheck, label: 'Bảo Hành Chính Hãng', iconClassName: 'text-success-600' },
@@ -20,13 +16,20 @@ const CATALOG_PROMISES = [
   { href: STORE_POLICY_PAGES.PAYMENT.href, icon: CreditCard, label: 'Thanh Toán An Toàn', iconClassName: 'text-neutral-600' },
 ] as const;
 
+/**
+ * Lấy trước trang đang xem (mặc định trang 1) trên server để HTML có sẵn thẻ sản phẩm + link (SEO), cùng
+ * `limit` và bộ lọc với hook client nên cache khớp đúng query key. Lỗi API không chặn trang: client tự tải lại.
+ */
 export async function loadCatalogFirstPage(
   filters: CatalogListFilters,
   {
     includeFacets = false,
+    page: pageNumber = 1,
     requestHeaders,
   }: {
     includeFacets?: boolean;
+    /** Trang cần lấy (`/products?page=N`); mặc định trang 1. */
+    page?: number;
     /** Header theo request (IP khách) — chỉ truyền từ trang động; trang ISR bỏ trống. */
     requestHeaders?: Record<string, string>;
   } = {},
@@ -34,7 +37,7 @@ export async function loadCatalogFirstPage(
   try {
     const page = await listCatalogProducts(
       {
-        page: 1,
+        page: pageNumber,
         limit: CATALOG_PAGE_SIZE.SCOPED,
         ...toListCatalogParams(filters),
         ...(includeFacets ? { includeFacets: true } : {}),
@@ -62,12 +65,12 @@ export async function ProductsPage({
   requestHeaders?: Record<string, string>;
 } = {}) {
   const query = (await searchParams) ?? {};
-  const { filters } = parseCatalogUrlState((key) => {
+  const { filters, page } = parseCatalogUrlState((key) => {
     const value = query[key];
     return Array.isArray(value) ? value[0] : value;
   });
   // `includeFacets`: sidebar có sẵn danh sách thương hiệu ngay trong HTML đầu.
-  const initial = await loadCatalogFirstPage(filters, { includeFacets: true, requestHeaders });
+  const initial = await loadCatalogFirstPage(filters, { includeFacets: true, page, requestHeaders });
   const initialCategoryName = categories?.find((item) => item.slug === filters.category)?.name;
 
   const breadcrumbItems = initialCategoryName

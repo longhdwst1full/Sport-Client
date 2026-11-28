@@ -1,5 +1,5 @@
-import { useId, type ComponentType, type HTMLInputTypeAttribute, type SVGProps } from 'react';
-import Link from 'next/link';
+import { useId, useState, type ComponentType, type HTMLInputTypeAttribute, type ReactNode, type SVGProps } from 'react';
+import dynamic from 'next/dynamic';
 import type { UseFormReturn } from 'react-hook-form';
 import { ArrowRight, Check, Lock, Mail, Phone, User } from 'lucide-react';
 import { Button } from '@/foundation/components/buttons';
@@ -8,12 +8,20 @@ import { Checkbox, PasswordInput, TextInput } from '@/foundation/components/fiel
 import type { RegisterCustomerDto } from '@/generated/api/auth/auth.schemas';
 import { AUTH_INPUT_CLASS, AUTH_LEADING_ICON_CLASS, AUTH_SUBMIT_CLASS, AuthField } from './auth-field';
 
+const RegisterPolicyDialog = dynamic(() =>
+  import('./register-policy-dialog').then((mod) => mod.RegisterPolicyDialog),
+);
+
+type ActivePolicyKey = 'terms' | 'privacy';
+
 interface RegisterFormProps {
   form: UseFormReturn<RegisterCustomerDto>;
   isPending: boolean;
   acceptedTerms: boolean;
   onAcceptedTermsChange: (checked: boolean) => void;
   onSubmit: (data: RegisterCustomerDto) => void;
+  termsContent?: ReactNode;
+  privacyContent?: ReactNode;
 }
 
 type TextFieldName = Exclude<keyof RegisterCustomerDto, 'password'>;
@@ -46,13 +54,35 @@ function PasswordHint({ met, label }: { met: boolean; label: string }) {
   );
 }
 
-export function RegisterForm({ form, isPending, acceptedTerms, onAcceptedTermsChange, onSubmit }: RegisterFormProps) {
+export function RegisterForm({
+  form,
+  isPending,
+  acceptedTerms,
+  onAcceptedTermsChange,
+  onSubmit,
+  termsContent,
+  privacyContent,
+}: RegisterFormProps) {
   const fieldId = useId();
+  const [activePolicy, setActivePolicy] = useState<ActivePolicyKey | null>(null);
   const { errors } = form.formState;
   const passwordValue = form.watch('password') || '';
   const hasMinLen = passwordValue.length >= 8;
   const hasNumberOrSpecial = /[\d!@#$%^&*(),.?":{}|<>]/.test(passwordValue);
   const passwordId = `${fieldId}-password`;
+
+  const openPolicy = (key: ActivePolicyKey, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setActivePolicy(key);
+  };
+
+  const activePolicyMeta =
+    activePolicy === 'terms'
+      ? { title: 'Điều khoản dịch vụ', href: STORE_POLICY_PAGES.TERMS.href, content: termsContent }
+      : activePolicy === 'privacy'
+        ? { title: 'Chính sách bảo mật', href: STORE_POLICY_PAGES.PRIVACY.href, content: privacyContent }
+        : null;
 
   return (
     <form className="mt-3.5 space-y-2.5 sm:space-y-3" onSubmit={form.handleSubmit(onSubmit)}>
@@ -124,17 +154,25 @@ export function RegisterForm({ form, isPending, acceptedTerms, onAcceptedTermsCh
           onChange={(e) => onAcceptedTermsChange(e.target.checked)}
           wrapperClassName="gap-2.5 py-0"
           label={
-          <span className="text-xs font-medium text-neutral-600">
-            Tôi đồng ý với{' '}
-            <Link href={STORE_POLICY_PAGES.TERMS.href} className={TERMS_LINK_CLASS}>
-              Điều khoản dịch vụ
-            </Link>{' '}
-            và{' '}
-            <Link href={STORE_POLICY_PAGES.PRIVACY.href} className={TERMS_LINK_CLASS}>
-              Chính sách bảo mật
-            </Link>{' '}
-            của Bảo An Sport.
-          </span>
+            <span className="text-xs font-medium text-neutral-600">
+              Tôi đồng ý với{' '}
+              <button
+                type="button"
+                onClick={(e) => openPolicy('terms', e)}
+                className={TERMS_LINK_CLASS}
+              >
+                Điều khoản dịch vụ
+              </button>{' '}
+              và{' '}
+              <button
+                type="button"
+                onClick={(e) => openPolicy('privacy', e)}
+                className={TERMS_LINK_CLASS}
+              >
+                Chính sách bảo mật
+              </button>{' '}
+              của Bảo An Sport.
+            </span>
           }
         />
       </div>
@@ -149,6 +187,19 @@ export function RegisterForm({ form, isPending, acceptedTerms, onAcceptedTermsCh
           </>
         )}
       </Button>
+
+      {activePolicyMeta && (
+        <RegisterPolicyDialog
+          title={activePolicyMeta.title}
+          href={activePolicyMeta.href}
+          content={activePolicyMeta.content}
+          onClose={() => setActivePolicy(null)}
+          onAgree={() => {
+            onAcceptedTermsChange(true);
+            setActivePolicy(null);
+          }}
+        />
+      )}
     </form>
   );
 }

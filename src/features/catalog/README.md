@@ -1,8 +1,8 @@
 # Storefront Catalog — maintenance note
 
-> **Document version:** 1.17.0 (1.17.0: slug sản phẩm/danh mục không tồn tại trả HTTP 404 thật — kiểm tra ở `layout.tsx` của `products/[slug]` và `category/[slug]`, trước ranh giới `loading.tsx`; skeleton danh sách chuyển vào nhóm route `products/(list)`. 1.16.0: `ProductCard`/skeleton dùng `Button` (primary/secondary icon, 44px), token màu/chữ, chung vỏ qua `product-card.styles.ts`, thêm dòng Hãng · Danh mục + hàng tồn kho `h-5` cố định (skeleton khớp); giữ bục ảnh có đệm + hover ảnh như cũ. 1.14.0: view switcher `?view=list`, trên route ISR `/category/[slug]` HTML tĩnh luôn là lưới nên `?view=list` áp dụng sau hydrate; "Xoá bộ lọc" giữ `?view=list`)
+> **Document version:** 1.18.0 (1.18.0: `/products` phân trang số theo `?page=` thay nút "Xem thêm" (hook `useCatalogProductPage`, `CatalogPagination` dùng `<Link>` thật, đổi bộ lọc về trang 1, trang vượt quá tự về trang cuối), bỏ dòng "Hiển thị X / Y sản phẩm"; lưới trưng bày trang chủ/danh mục vẫn "Xem thêm". 1.17.0: slug sản phẩm/danh mục không tồn tại trả HTTP 404 thật — kiểm tra ở `layout.tsx` của `products/[slug]` và `category/[slug]`, trước ranh giới `loading.tsx`; skeleton danh sách chuyển vào nhóm route `products/(list)`. 1.16.0: `ProductCard`/skeleton dùng `Button` (primary/secondary icon, 44px), token màu/chữ, chung vỏ qua `product-card.styles.ts`, thêm dòng Hãng · Danh mục + hàng tồn kho `h-5` cố định (skeleton khớp); giữ bục ảnh có đệm + hover ảnh như cũ. 1.14.0: view switcher `?view=list`, trên route ISR `/category/[slug]` HTML tĩnh luôn là lưới nên `?view=list` áp dụng sau hydrate; "Xoá bộ lọc" giữ `?view=list`)
 >
-> **Last updated:** 2026-11-16
+> **Last updated:** 2026-11-28
 >
 > **Lọc giá (1.15.0):** thay nút khoảng giá cố định bằng `PriceRangeSlider` (2 `input[type=range]` + 2 ô nhập, miền 0–50 triệu, bước 100K, tay phải ở cuối = không giới hạn). URL: `?minPrice=&maxPrice=` (VND nguyên, tự do, min>max thì đảo) thắng `?price=<id>`; link ngân sách trang chủ `?price=<id>` vẫn chạy. Kéo debounce 300ms/commit khi thả; ghi URL xoá `price`. Logic thuần ở `model/catalog-price-range.ts`.
 >
@@ -30,9 +30,9 @@
 
 ## Phân trang và lọc
 
-- Trang 1 được server prefetch: `/products` gọi `loadCatalogFirstPage(filters)` theo `searchParams`, `/category/[slug]` gọi `loadCatalogFirstPage({ category })`; kết quả truyền xuống làm `initial`/`initialPage` của query client để HTML (ISR) có sẵn thẻ sản phẩm và link chi tiết, không nháy skeleton. Trang sau tải trên client.
-
-- `useProductShowcase` dùng `useInfiniteQuery` theo `page`, `limit` cố định ≤ 100 (API trả 400 khi vượt). Query key thêm hậu tố `'infinite'` để không đè cache một trang của `useListCatalogProducts`.
+- Trang đang xem được server prefetch: `/products` gọi `loadCatalogFirstPage(filters, { page })` theo `searchParams` (`?page=`), `/category/[slug]` gọi `loadCatalogFirstPage({ category })` (trang 1); kết quả truyền xuống làm `initial`/`initialPage` của query client để HTML có sẵn thẻ sản phẩm và link chi tiết, không nháy skeleton.
+- **`/products` phân trang số** (không còn "Xem thêm"): `?page=N` do `parseCatalogUrlState` đọc (mặc định 1, kẹp ≤ `CATALOG_MAX_PAGE` = 10000 vì API trả 400 khi vượt; `page` không thuộc `filters`). `useCatalogProductPage` là `useQuery` một trang (`limit` 12, `page` nằm trong query key nên mỗi trang một cache; `keepPreviousData` giữ lưới cũ làm mờ khi chờ). `initial` chỉ dùng khi đúng trang + bộ lọc + `limit`. `CatalogPagination` render `<Link href="?page=N">` thật (crawler đi được, giữ nguyên bộ lọc qua `toCatalogPageHref`, trang 1 không có `?page=`), dải 7 ô `getCatalogPageItems`; ẩn khi ≤ 1 trang. `updateQuery` xoá `page` khi đổi bộ lọc/tìm kiếm/sắp xếp; trang > tổng số trang (URL gõ tay) tự `router.replace` về trang cuối. Canonical của `/products` vẫn là `/products` cho mọi trang.
+- `useProductShowcase` (lưới trưng bày trang chủ/danh mục) vẫn dùng `useInfiniteQuery` theo `page` + nút "Xem thêm", `limit` cố định ≤ 100 (API trả 400 khi vượt). Query key thêm hậu tố `'infinite'` để không đè cache một trang của `useListCatalogProducts`.
 - `/products`: search debounce 300ms; danh mục, từ khoá, sắp xếp (`sort`) và khoảng giá (`minPrice`/`maxPrice`) đều gửi lên API và nằm trên URL (`RULE-LIST-02`).
 - Không có facet thương hiệu và "chỉ còn hàng": API danh sách chưa có tham số `brand`/`inStock`, và lọc trên client chỉ xét trang đã tải nên sai (bỏ sót trang sau, đếm lệch tổng). Thêm lại khi API có tham số.
 - Cache: `useProductSearch`, `useProductReviews`, `useProductShowcase` dùng `CACHE_POLICY.CATALOG`; danh mục dùng `LOOKUP`. `QueryClient` còn suy policy từ query key (`cachePolicyForQueryKey`) làm lưới an toàn.
@@ -59,6 +59,7 @@
 
 | Version | Date | Change summary | Source |
 | --- | --- | --- | --- |
+| 1.18.0 | 2026-11-28 | `/products`: phân trang số theo `?page=` (`useCatalogProductPage`, `CatalogPagination`, `catalog-pagination.ts`), bỏ nút "Xem thêm" và dòng "Hiển thị X / Y sản phẩm"; đổi bộ lọc về trang 1, trang vượt tổng tự về trang cuối; test model/hook/component. | CLIENT-20261128-PAGINATION |
 | 1.17.0 | 2026-11-18 | Sửa soft 404: layout của `[slug]` gọi `notFound()` trước `loading.tsx` (trước đó page ném `notFound()` bên trong Suspense nên status đã là 200); `products/loading.tsx` của cả nhánh `/products/*` chuyển vào `products/(list)/` để không bao trùm `[slug]`. | CLIENT-20261118-SOFT404 |
 | 1.16.0 | 2026-11-16 | `ProductCard` + skeleton: nút qua `Button`, bỏ gradient/`font-black`, giá thường `neutral-950`, giá flash `brand-600`, chữ phụ `neutral-600`; vỏ/bục ảnh dùng chung `product-card.styles.ts` (CLS = 0); thêm dòng Hãng · Danh mục và chip Còn hàng/Tạm hết hàng (hàng `h-5` cố định). Giữ bục ảnh đệm + hover cũ. | CLIENT-20261116-CARD-DS |
 | 1.15.0 | 2026-11-16 | Lọc giá tự do bằng thanh trượt hai tay + ô nhập (`?minPrice/?maxPrice`), giữ tương thích `?price=<id>`; chip giá hiện khoảng tự do. | CLIENT-20261116-PRICE-SLIDER |

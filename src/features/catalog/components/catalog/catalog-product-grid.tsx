@@ -29,10 +29,11 @@ interface CatalogProductGridProps {
   showProgress?: boolean;
   hasActiveFilters?: boolean;
   onResetFilters?: () => void;
-  hasMore: boolean;
-  isLoadingMore: boolean;
-  isLoadMoreError: boolean;
-  loadMore: () => void;
+  /** Tải nối ("Xem thêm"): chỉ lưới trưng bày trang chủ/danh mục dùng; `/products` phân trang nên bỏ trống. */
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  isLoadMoreError?: boolean;
+  loadMore?: () => void;
   /** Lưới cột/khoảng cách riêng của nơi dùng (lưới trưng bày trang chủ rộng hơn, không có sidebar). */
   gridClassName?: string;
   errorTitle?: string;
@@ -59,9 +60,9 @@ export function CatalogProductGrid({
   showProgress = false,
   hasActiveFilters = false,
   onResetFilters,
-  hasMore,
-  isLoadingMore,
-  isLoadMoreError,
+  hasMore = false,
+  isLoadingMore = false,
+  isLoadMoreError = false,
   loadMore,
   gridClassName = GRID_CLASS,
   errorTitle = 'Không thể tải danh sách sản phẩm lúc này.',

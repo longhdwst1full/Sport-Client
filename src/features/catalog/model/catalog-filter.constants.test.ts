@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PRICE_RANGES, isSameCatalogFilters, parseCatalogUrlState, priceRangeHref, toListCatalogParams } from './catalog-filter.constants';
+import { CATALOG_MAX_PAGE, PRICE_RANGES, isSameCatalogFilters, parseCatalogUrlState, priceRangeHref, toListCatalogParams } from './catalog-filter.constants';
 
 const parse = (href: string) => {
   const params = new URL(href, 'https://x').searchParams;
@@ -63,5 +63,26 @@ describe('thương hiệu & còn hàng', () => {
     expect(isSameCatalogFilters({ brand: 'a' }, { brand: 'b' })).toBe(false);
     expect(isSameCatalogFilters({ inStock: true }, {})).toBe(false);
     expect(isSameCatalogFilters({ brand: 'a', inStock: true }, { brand: 'a', inStock: true })).toBe(true);
+  });
+});
+
+describe('?page= của /products', () => {
+  it('mặc định trang 1; số nguyên dương hợp lệ được giữ', () => {
+    expect(parse('/products').page).toBe(1);
+    expect(parse('/products?page=1').page).toBe(1);
+    expect(parse('/products?page=7&category=gym').page).toBe(7);
+  });
+
+  it.each(['0', '-3', 'abc', '2.5', ''])('giá trị rác %j về trang 1', (value) => {
+    expect(parse(`/products?page=${value}`).page).toBe(1);
+  });
+
+  it('kẹp ở trần của API (page > 10000 bị API trả 400)', () => {
+    expect(parse('/products?page=99999').page).toBe(CATALOG_MAX_PAGE);
+  });
+
+  it('trang không nằm trong bộ lọc: đổi trang không đổi filters', () => {
+    expect(parse('/products?page=3').filters).toEqual(parse('/products').filters);
+    expect(isSameCatalogFilters(parse('/products?page=3').filters, parse('/products').filters)).toBe(true);
   });
 });

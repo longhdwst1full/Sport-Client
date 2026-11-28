@@ -8,6 +8,7 @@ import { CatalogActiveChips } from './catalog-active-chips';
 import dynamic from 'next/dynamic';
 import { CatalogMobileControlBar, CatalogSearchSortBar } from './catalog/catalog-query-controls';
 import { CatalogProductGrid } from './catalog/catalog-product-grid';
+import { CatalogPagination } from './catalog/catalog-pagination';
 
 /** Drawer chỉ mở khi khách bấm "Bộ lọc" (mobile): tách chunk, không tính vào JS tải trang. Đóng thì vốn render null. */
 const CatalogMobileFilterDrawer = dynamic(
@@ -23,7 +24,7 @@ export function ProductsCatalogView({
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const closeMobileFilter = useCallback(() => setIsMobileFilterOpen(false), []);
 
-  const { isTabsPending, activeFilterCount, list, filterProps, queryProps, chipsProps } =
+  const { isTabsPending, activeFilterCount, list, filterProps, queryProps, chipsProps, paginationProps } =
     useCatalogFilters(initial, initialCategoryName);
   // Chế độ xem ở URL `?view=list`, không nằm trong bộ lọc/query key nên đổi chế độ không tải lại danh sách.
   const { viewMode, setViewMode } = useCatalogViewMode();
@@ -53,7 +54,6 @@ export function ProductsCatalogView({
             {...queryProps}
             viewMode={viewMode}
             onViewModeChange={setViewMode}
-            displayedCount={list.products.length} total={list.total}
           />
 
           {/* ACTIVE FILTER CHIPS */}
@@ -67,6 +67,9 @@ export function ProductsCatalogView({
             hasActiveFilters={filterProps.hasActiveFilters}
             onResetFilters={filterProps.onResetFilters}
           />
+
+          {/* Phân trang thật theo ?page= (thay nút "Xem thêm"). */}
+          <CatalogPagination {...paginationProps} />
         </div>
       </div>
 
@@ -76,7 +79,7 @@ export function ProductsCatalogView({
           isOpen
           onClose={closeMobileFilter}
           {...filterProps}
-          totalProductsCount={list.products.length}
+          totalProductsCount={list.total}
         />
       )}
     </section>

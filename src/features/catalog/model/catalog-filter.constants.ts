@@ -75,6 +75,9 @@ export function resolvePriceBounds(get: (key: string) => string | null | undefin
   return { min: parsePriceParam(preset.min), max: parsePriceParam(preset.max), presetId: preset.id };
 }
 
+/** Trần `page` của `listCatalogProducts` (contract `maximum: 10000`). */
+export const CATALOG_MAX_PAGE = 10_000;
+
 export interface CatalogUrlState {
   activeTabSlug: string | null;
   activePriceRange: string;
@@ -85,6 +88,8 @@ export interface CatalogUrlState {
   urlSearch: string;
   activeBrand: string | null;
   inStockOnly: boolean;
+  /** Trang đang xem (`?page=`, từ 1); không nằm trong `filters` vì đổi trang không phải đổi bộ lọc. */
+  page: number;
   filters: CatalogListFilters;
 }
 
@@ -100,6 +105,9 @@ export function parseCatalogUrlState(get: (key: string) => string | null | undef
   const urlSearch = get('q') ?? '';
   const activeBrand = get('brand') || null;
   const inStockOnly = get('instock') === '1';
+  const rawPage = Number(get('page'));
+  // API từ chối `page` > 10000 (400); URL gõ tay vượt mức đó thì kẹp lại thay vì hiện lỗi.
+  const page = Number.isSafeInteger(rawPage) && rawPage >= 1 ? Math.min(rawPage, CATALOG_MAX_PAGE) : 1;
   return {
     activeTabSlug,
     activePriceRange: price.presetId ?? 'all',
@@ -109,6 +117,7 @@ export function parseCatalogUrlState(get: (key: string) => string | null | undef
     urlSearch,
     activeBrand,
     inStockOnly,
+    page,
     filters: {
       category: activeTabSlug ?? undefined,
       search: urlSearch.trim() || undefined,

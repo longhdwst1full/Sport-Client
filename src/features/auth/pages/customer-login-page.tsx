@@ -19,7 +19,6 @@ export function CustomerLoginPage() {
     <AuthPageShell
       variant="login"
       title="Đăng nhập"
-      subtitle="Chào mừng bạn quay lại! Nhập email hoặc số điện thoại để tiếp tục mua sắm và theo dõi đơn hàng."
       submitError={submitError}
     >
       <LoginForm
