@@ -6,12 +6,16 @@ import { buttonVariants } from '@/foundation/components/buttons';
 import { EmptyState, InlineAlert } from '@/foundation/components/feedback';
 import { PaginationControls } from '@/shared/components/pagination-controls';
 import { OrderListSkeleton } from '../components/order-skeletons';
+import { OrderStatusTabs } from '../components/order-status-tabs';
+import { ACCOUNT_ORDER_TABS } from '../model/order.constants';
 import { useAccountOrders } from '../hooks/use-account-orders';
 import { GUEST_LOOKUP_ROUTE } from '../model/guest-order-lookup.constants';
 import { AccountPageMain } from '@/shared/components/account-page-main';
 
 export function AccountOrdersPage() {
   const {
+    tab,
+    selectTab,
     page,
     setPage,
     isLoaded,
@@ -36,6 +40,8 @@ export function AccountOrdersPage() {
           </div>
           <Link href="/products" className={buttonVariants({ variant: 'primary', className: 'font-bold' })}>Tiếp tục mua sắm</Link>
         </div>
+
+        {isAuthenticated && <OrderStatusTabs value={tab} onSelect={selectTab} />}
 
         {!isLoaded && <OrderListSkeleton />}
         {isLoaded && !isAuthenticated && (
@@ -67,7 +73,7 @@ export function AccountOrdersPage() {
             iconWrapClassName="flex justify-center"
             icon={<PackageSearch aria-hidden className="size-12 text-neutral-400" />}
             titleClassName="mt-4 text-lg font-bold"
-            title="Chưa có đơn hàng"
+            title={ACCOUNT_ORDER_TABS.find((entry) => entry.id === tab)?.emptyTitle ?? 'Chưa có đơn hàng'}
           />
         )}
         {isAuthenticated && <div aria-busy={isFetching} className={`grid gap-4 transition-opacity ${isFetching && !isLoading ? 'opacity-60' : ''}`}>

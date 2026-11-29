@@ -1,10 +1,10 @@
 # Storefront Orders — maintenance note
 
-> **Document version:** 1.12.0
+> **Document version:** 1.13.0
 >
-> **Last updated:** 2026-11-26
+> **Last updated:** 2026-11-29
 >
-> **Change summary:** Chuyển khoản QR tự xác nhận (SePay): panel thanh toán hiện QR + tài khoản + nội dung (`instruction.bankTransfer`), không đòi ảnh bằng chứng khi đang chờ, hỏi lại 5 giây/lần tới khi tiền về; ảnh QR chỉ nhận từ `qr.sepay.vn`. Trước đó: SECURITY: `redirectUrl` của cổng thanh toán chỉ được dùng khi là `https:` tới domain VNPay (`model/payment-redirect.ts`); URL khác → `null`, UI coi như cổng chưa sẵn sàng.
+> **Change summary:** `/orders` có tab trạng thái kiểu Shopee (Tất cả, Chờ thanh toán, Đang xử lý, Đang giao, Hoàn thành, Đã huỷ): `?tab=` trong URL, lọc phía server qua `listAccountOrders({ tab })`, đổi tab về trang 1. Trước đó: Chuyển khoản QR tự xác nhận (SePay): panel thanh toán hiện QR + tài khoản + nội dung (`instruction.bankTransfer`), không đòi ảnh bằng chứng khi đang chờ, hỏi lại 5 giây/lần tới khi tiền về; ảnh QR chỉ nhận từ `qr.sepay.vn`. Trước đó: SECURITY: `redirectUrl` của cổng thanh toán chỉ được dùng khi là `https:` tới domain VNPay (`model/payment-redirect.ts`); URL khác → `null`, UI coi như cổng chưa sẵn sàng.
 
 ## Phạm vi và ranh giới
 

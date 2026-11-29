@@ -1,4 +1,4 @@
-import { OrderFulfillmentStatus, OrderStatus } from '@/generated/api/orders/orders.schemas';
+import { AccountOrderTab, OrderFulfillmentStatus, OrderStatus } from '@/generated/api/orders/orders.schemas';
 import { PaymentEvidenceStatus, PaymentMethod, PaymentStatus } from '@/generated/api/payments/payments.schemas';
 
 /** Mã trạng thái thanh toán. Re-export enum generated từ contract (`payments.schemas`). */
@@ -120,3 +120,24 @@ export function statusIn(statuses: readonly string[], value: string): boolean {
 /** Câu mặc định khi API không trả thông điệp cho lỗi tải/thao tác đơn hàng. */
 export const ORDER_LOAD_ERROR_MESSAGE =
   'Không tải được đơn hàng. Vui lòng kiểm tra tài khoản hoặc đường dẫn truy cập.';
+
+/**
+ * Tab danh sách đơn của khách (kiểu Shopee). Mã lấy từ enum generated `AccountOrderTab` nên API thêm tab mà
+ * quên nhãn sẽ lỗi compile; `ALL` là mặc định và không gửi lên API.
+ */
+export const ACCOUNT_ORDER_TAB = AccountOrderTab;
+export type { AccountOrderTab };
+
+export const ACCOUNT_ORDER_TABS: ReadonlyArray<{ id: AccountOrderTab; label: string; emptyTitle: string }> = [
+  { id: 'ALL', label: 'Tất cả', emptyTitle: 'Chưa có đơn hàng' },
+  { id: 'UNPAID', label: 'Chờ thanh toán', emptyTitle: 'Không có đơn chờ thanh toán' },
+  { id: 'PROCESSING', label: 'Đang xử lý', emptyTitle: 'Không có đơn đang xử lý' },
+  { id: 'SHIPPING', label: 'Đang giao', emptyTitle: 'Không có đơn đang giao' },
+  { id: 'COMPLETED', label: 'Hoàn thành', emptyTitle: 'Chưa có đơn hoàn thành' },
+  { id: 'CANCELLED', label: 'Đã huỷ', emptyTitle: 'Không có đơn đã huỷ' },
+];
+
+/** `?tab=` không hợp lệ/thiếu → `ALL` (URL do người dùng gõ, không tin). */
+export function parseAccountOrderTab(value: string | null | undefined): AccountOrderTab {
+  return ACCOUNT_ORDER_TABS.find((tab) => tab.id === value)?.id ?? 'ALL';
+}

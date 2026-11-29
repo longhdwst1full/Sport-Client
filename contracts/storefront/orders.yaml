@@ -329,6 +329,12 @@ paths:
             maximum: 100
             default: 20
             type: number
+        - name: tab
+          required: false
+          in: query
+          description: "Tab trạng thái: ALL, UNPAID (chờ thanh toán), PROCESSING (shop đang xử lý), SHIPPING (đang giao), COMPLETED (đã giao/hoàn tất), CANCELLED (đã huỷ)."
+          schema:
+            $ref: "#/components/schemas/AccountOrderTab"
       responses:
         "200":
           description: ""
@@ -462,6 +468,15 @@ components:
         - page
         - limit
         - total
+    AccountOrderTab:
+      type: string
+      enum:
+        - ALL
+        - UNPAID
+        - PROCESSING
+        - SHIPPING
+        - COMPLETED
+        - CANCELLED
     CreateGuestOrderLookupChallengeDto:
       type: object
       properties:
