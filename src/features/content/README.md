@@ -1,10 +1,10 @@
 # Storefront Content — maintenance note
 
-> **Document version:** 2.8.0
+> **Document version:** 2.9.0
 >
-> **Last updated:** 2026-10-17
+> **Last updated:** 2026-11-29
 >
-> **Change summary:** `PolicyArticles` (nội dung nhiều bài chính sách, tải lười) thay `PolicyDialogLink`/`PolicyDialog`.
+> **Change summary:** `/news` phân trang số `?page=` + lọc loại bài `?type=` (link thật, server render theo URL, 12 bài/trang, trang 1 có bài nổi bật); bỏ "Xem thêm" và hook `usePaginatedContentPosts`; số trang vượt tổng → chuyển về trang cuối. Trước đó: `PolicyArticles` (nội dung nhiều bài chính sách, tải lười) thay `PolicyDialogLink`/`PolicyDialog`.
 
 ## Phạm vi
 

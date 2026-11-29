@@ -1,61 +1,52 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Calendar, ChevronRight, Clock, RefreshCw } from 'lucide-react';
-import { Button } from '@/foundation/components/buttons';
-import { ToggleChip } from '@/foundation/components/tabs-chips';
-import { EmptyState, Skeleton, SkeletonText } from '@/foundation/components/feedback';
-import { trimToFullRows } from '@/shared/grid/full-rows';
+import { ArrowRight, Calendar, ChevronRight, Clock } from 'lucide-react';
+import { EmptyState } from '@/foundation/components/feedback';
+import { toggleChipClassName } from '@/foundation/components/tabs-chips';
+import { NumberedPagination } from '@/shared/components/numbered-pagination';
 import { CoverImage } from './cover-image';
-import { usePaginatedContentPosts } from '../hooks/use-paginated-content-posts';
 import { CONTENT_POST_TYPE_LABELS, type ContentPostView, EDITORIAL_POST_TYPES } from '../model/content-post.mapper';
+import { toNewsHref, type NewsListParams } from '../model/news-list-params';
 
-const ALL_CATEGORY = 'ALL';
-/** BCNN số cột 2/3 của lưới bài viết. */
-const NEWS_GRID_ROW_MULTIPLE = 6;
 const FOCUS_RING =
   'focus-ring';
 
 /**
- * Island client của `/news`: bộ lọc loại bài + "Xem thêm". Trang 1 do server render và truyền vào
- * (`initialPosts`), nên HTML SSR đã có đủ bài viết cho SEO; client chỉ tải từ trang 2.
+ * Danh sách `/news` (server component): bộ lọc loại bài và phân trang số đều là link thật tới
+ * `/news?type=…&page=N`, nên mỗi trang/bộ lọc là một URL riêng, crawler đi được và không cần JS.
+ * Bài đầu của trang 1 (xem "Tất cả") là bài nổi bật; các trang sau hiện lưới đầy đủ.
  */
 export function NewsListFeed({
-  initialPosts,
-  initialHasMore,
+  posts,
+  params,
+  totalPages,
+  isError = false,
 }: {
-  initialPosts?: ContentPostView[];
-  initialHasMore?: boolean;
+  posts: ContentPostView[];
+  params: NewsListParams;
+  totalPages: number;
+  /** API lỗi lúc server render: hiện khối lỗi kèm link tải lại, không để trang trắng. */
+  isError?: boolean;
 }) {
-  const [selectedCat, setSelectedCat] = useState(ALL_CATEGORY);
-  const { posts: articles, isPending, isError, hasMore, isLoadingMore, loadMore, retry } =
-    usePaginatedContentPosts({ initialPosts, initialHasMore });
-
-  const categories: string[] = [ALL_CATEGORY, ...EDITORIAL_POST_TYPES];
-
-  const filtered =
-    selectedCat === ALL_CATEGORY
-      ? articles
-      : articles.filter((article) => article.postType === selectedCat);
-
-  const featured = selectedCat === ALL_CATEGORY ? articles[0] : undefined;
+  const { page, type } = params;
+  const featured = page === 1 && !type ? posts[0] : undefined;
   // Bài nổi bật đã hiện to ở trên thì lưới không lặp lại nó.
-  // Lưới 2/3 cột: còn trang sau thì ẩn hàng lẻ cuối (hiện lại khi tải thêm).
-  const gridItems = trimToFullRows(featured ? filtered.slice(1) : filtered, NEWS_GRID_ROW_MULTIPLE, hasMore);
+  const gridItems = featured ? posts.slice(1) : posts;
 
   return (
     <>
-      {/* Category Filter Pills */}
-      {categories.length > 2 && (
-        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Lọc theo loại bài viết">
-          {categories.map((cat) => (
-            <ToggleChip key={cat} selected={selectedCat === cat} onClick={() => setSelectedCat(cat)} className="px-5">
-              {cat === ALL_CATEGORY ? 'Tất cả' : (CONTENT_POST_TYPE_LABELS[cat] ?? cat)}
-            </ToggleChip>
-          ))}
-        </div>
-      )}
+      {/* Category Filter */}
+      <nav className="mt-8 flex flex-wrap gap-2" aria-label="Lọc theo loại bài viết">
+        {[undefined, ...EDITORIAL_POST_TYPES].map((entry) => (
+          <Link
+            key={entry ?? 'ALL'}
+            href={toNewsHref({ page: 1, type: entry })}
+            aria-current={type === entry ? 'page' : undefined}
+            className={toggleChipClassName(type === entry, 'px-5')}
+          >
+            {entry ? (CONTENT_POST_TYPE_LABELS[entry] ?? entry) : 'Tất cả'}
+          </Link>
+        ))}
+      </nav>
 
       {/* Featured Hero Article */}
       {featured && (
@@ -115,29 +106,15 @@ export function NewsListFeed({
 
       {/* Grid of Articles */}
       <h2 className="sr-only">Danh sách bài viết</h2>
-      {isPending && articles.length === 0 ? (
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-          {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className="overflow-hidden rounded-4xl border border-neutral-200/80 bg-white shadow-sm">
-              <Skeleton className="aspect-[16/10] rounded-none" />
-              <div className="p-6">
-                <Skeleton className="h-3 w-1/3" />
-                <Skeleton className="mt-3 h-5 w-4/5" />
-                <SkeletonText lines={2} className="mt-3" />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : isError && articles.length === 0 ? (
+      {isError ? (
         <div role="alert" className="mt-12 rounded-4xl border border-dashed border-neutral-300 bg-white p-8 text-center sm:p-12">
           <h3 className="text-lg font-bold text-ink">Không tải được bài viết</h3>
           <p className="mt-2 text-sm text-neutral-500">Vui lòng thử lại sau ít phút.</p>
-          <Button variant="primary" onClick={retry} className={`mt-6 rounded-full px-6 font-bold ${FOCUS_RING}`}>
-            <RefreshCw className="size-4" aria-hidden="true" />
+          <Link href={toNewsHref(params)} className={`mt-6 inline-flex min-h-11 items-center rounded-full border border-control-border bg-control px-6 text-sm font-bold text-on-control ${FOCUS_RING}`}>
             Thử lại
-          </Button>
+          </Link>
         </div>
-      ) : filtered.length === 0 ? (
+      ) : posts.length === 0 ? (
         <EmptyState
           className="mt-12 rounded-4xl border border-dashed border-neutral-300 bg-white p-8 text-center sm:p-12"
           titleAs="h3"
@@ -212,29 +189,13 @@ export function NewsListFeed({
         </div>
       ) : null}
 
-      {/* Lỗi khi tải thêm: giữ các bài đã có, cho thử lại đúng trang đó. */}
-      {isError && articles.length > 0 && (
-        <p role="alert" className="mt-8 text-center text-sm text-neutral-600">
-          Không tải được thêm bài viết.{' '}
-          <Button variant="link" onClick={retry} className={`min-h-11 rounded font-bold underline ${FOCUS_RING}`}>
-            Thử lại
-          </Button>
-        </p>
-      )}
-
-      {/* Xem thêm: chỉ áp dụng khi xem "Tất cả" vì phân trang lấy theo trang từ API,
-          không lọc theo loại bài — lọc theo danh mục vẫn chạy trên các bài đã tải. */}
-      {!isPending && !isError && selectedCat === ALL_CATEGORY && hasMore && (
-        <div className="mt-12 flex justify-center">
-          <Button
-            variant="secondary"
-            onClick={loadMore}
-            disabled={isLoadingMore}
-            className={`rounded-full px-8 font-bold shadow-sm disabled:opacity-60 ${FOCUS_RING}`}
-          >
-            {isLoadingMore ? 'Đang tải…' : 'Xem thêm'}
-          </Button>
-        </div>
+      {!isError && (
+        <NumberedPagination
+          page={page}
+          totalPages={totalPages}
+          hrefForPage={(target) => toNewsHref({ page: target, type })}
+          ariaLabel="Phân trang bài viết"
+        />
       )}
     </>
   );

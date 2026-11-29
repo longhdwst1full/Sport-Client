@@ -13,3 +13,4 @@ export { BannerPicture } from './components/banner-picture';
 export { CategoryTopBanners } from './components/category-top-banners';
 export { NewsletterSignup } from './components/newsletter-signup';
 export { PolicyArticles, type PolicyArticleRef } from './components/policy-articles';
+export * from './model/news-list-params';

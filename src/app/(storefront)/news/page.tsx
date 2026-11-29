@@ -1,9 +1,7 @@
-import { NEWS_PAGE_SIZE, NewsListPage, toNewsPostViews } from '@/features/content';
+import { redirect } from 'next/navigation';
+import { NEWS_PAGE_SIZE, NewsListPage, parseNewsListParams, toNewsHref, toNewsPostViews } from '@/features/content';
 import { listPublishedPosts } from '@/generated/api/content/content';
 import { buildPageMetadata } from '@/lib/seo/page-metadata';
-
-// ISR 5 phút như `/news/[slug]`; bài mới hiện ngay khi API gọi `POST /api/revalidate`.
-export const revalidate = 300;
 
 export const metadata = buildPageMetadata({
   title: 'Tin tức & Kiến thức thể thao',
@@ -12,17 +10,24 @@ export const metadata = buildPageMetadata({
   path: '/news',
 });
 
-/** Trang 1 lấy ở server để HTML có bài viết; lỗi thì để island client tự tải (không chặn trang). */
-async function loadFirstPage() {
+/** Trang bài viết theo `?page=`/`?type=`; lỗi API thì trả `undefined` để trang hiện khối lỗi thay vì lỗi 500. */
+async function loadPage(params: ReturnType<typeof parseNewsListParams>) {
   try {
-    const page = await listPublishedPosts({ page: 1, limit: NEWS_PAGE_SIZE });
-    return { posts: toNewsPostViews(page.items), hasMore: page.meta.hasMore };
+    const result = await listPublishedPosts({ page: params.page, limit: NEWS_PAGE_SIZE, ...(params.type ? { postType: params.type } : {}) });
+    return { posts: toNewsPostViews(result.items), totalPages: Math.ceil(result.meta.total / result.meta.limit) };
   } catch {
     return undefined;
   }
 }
 
-export default async function Page() {
-  const firstPage = await loadFirstPage();
-  return <NewsListPage initialPosts={firstPage?.posts} initialHasMore={firstPage?.hasMore} />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ page?: string | string[]; type?: string | string[] }> }) {
+  const params = parseNewsListParams(await searchParams);
+  const result = await loadPage(params);
+  // Số trang vượt tổng (link cũ, gõ tay): về trang cuối thay vì danh sách trống.
+  if (result && result.totalPages > 0 && params.page > result.totalPages) {
+    redirect(toNewsHref({ ...params, page: result.totalPages }));
+  }
+  return (
+    <NewsListPage posts={result?.posts ?? []} params={params} totalPages={result?.totalPages ?? 0} isError={!result} />
+  );
 }

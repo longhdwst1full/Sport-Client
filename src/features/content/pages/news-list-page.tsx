@@ -1,18 +1,22 @@
 import { Breadcrumb } from '@/foundation/components/navigation';
 import { NewsListFeed } from '../components/news-list-feed';
 import type { ContentPostView } from '../model/content-post.mapper';
+import type { NewsListParams } from '../model/news-list-params';
 
 /**
- * Server component: h1, breadcrumb, phần giới thiệu và trang 1 bài viết (route lấy ở server) có sẵn
- * trong HTML cho SEO. Bộ lọc và "Xem thêm" nằm trong island `NewsListFeed`.
- * `initialPosts` undefined (API lỗi lúc render server) thì island tự tải trang 1 ở client.
+ * Server component: h1, breadcrumb, phần giới thiệu và trang bài viết hiện tại (route lấy ở server theo
+ * `?page=`/`?type=`) có sẵn trong HTML cho SEO. `isError` khi API lỗi lúc render.
  */
 export function NewsListPage({
-  initialPosts,
-  initialHasMore,
+  posts,
+  params,
+  totalPages,
+  isError,
 }: {
-  initialPosts?: ContentPostView[];
-  initialHasMore?: boolean;
+  posts: ContentPostView[];
+  params: NewsListParams;
+  totalPages: number;
+  isError?: boolean;
 }) {
   return (
     <div className="page-shell">
@@ -34,7 +38,7 @@ export function NewsListPage({
           </h1>
         </div>
 
-        <NewsListFeed initialPosts={initialPosts} initialHasMore={initialHasMore} />
+        <NewsListFeed posts={posts} params={params} totalPages={totalPages} isError={isError} />
       </main>
     </div>
   );
