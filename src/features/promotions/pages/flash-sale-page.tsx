@@ -5,18 +5,44 @@ import { ArrowRight, Clock, Flame, RefreshCw } from 'lucide-react';
 import { Button, buttonVariants } from '@/foundation/components/buttons';
 import { EmptyState } from '@/foundation/components/feedback';
 import { Breadcrumb } from '@/foundation/components/navigation';
+import { PaginationControls } from '@/shared/components/pagination-controls';
 import { FlashSaleLiveCountdown } from '../components/flash-sale-countdown';
 import { FLASH_SALE_FOCUS_RING, FlashSaleDealCard, FlashSaleDealCardSkeleton } from '../components/flash-sale-deal-card';
-import { useFlashSale } from '../hooks/use-flash-sale';
+import { useFlashSalePage } from '../hooks/use-flash-sale';
 import { useFlashSaleCart } from '../hooks/use-flash-sale-cart';
+import type { FlashSaleCampaignView } from '../model/flash-sale.mapper';
 
 const PILL = `rounded-full px-5 ${FLASH_SALE_FOCUS_RING}`;
 const PRODUCTS_HREF = '/products';
 const PRODUCTS_LABEL = 'Xem tất cả sản phẩm';
+type CampaignSectionProps = {
+  campaign: FlashSaleCampaignView;
+  onAddToCart: React.ComponentProps<typeof FlashSaleDealCard>['onAddToCart'];
+  onBuyNow: React.ComponentProps<typeof FlashSaleDealCard>['onBuyNow'];
+};
+
+function FlashSaleCampaignSection({ campaign, onAddToCart, onBuyNow }: CampaignSectionProps) {
+  return (
+    <section className="mt-12">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold sm:text-2xl">{campaign.name}</h2>
+          {campaign.description ? <p className="mt-1 text-sm text-neutral-600">{campaign.description}</p> : null}
+        </div>
+        <span className="shrink-0 text-xs font-bold text-neutral-500">{campaign.totalDeals} suất bán</span>
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+        {campaign.deals.map((deal) => (
+          <FlashSaleDealCard key={deal.id} deal={deal} onAddToCart={onAddToCart} onBuyNow={onBuyNow} />
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export function FlashSalePage() {
   const { addToCart, buyNow } = useFlashSaleCart();
-  const { campaigns, serverTime, isPending, isError, retry } = useFlashSale();
+  const { campaigns, serverTime, page, setPage, totalPages, isPending, isFetching, isError, retry } = useFlashSalePage();
 
   return (
       <div className="bg-white pb-20 pt-8 text-neutral-950">
@@ -95,25 +121,17 @@ export function FlashSalePage() {
             />
           ) : (
             campaigns.map((campaign) => (
-              <section key={campaign.code} className="mt-12">
-                <div className="flex items-end justify-between gap-4">
-                  <div>
-                    <h2 className="text-xl font-bold sm:text-2xl">{campaign.name}</h2>
-                    {campaign.description ? (
-                      <p className="mt-1 text-sm text-neutral-600">{campaign.description}</p>
-                    ) : null}
-                  </div>
-                  <span className="shrink-0 text-xs font-bold text-neutral-500">
-                    {campaign.deals.length} suất bán
-                  </span>
-                </div>
-                <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
-                  {campaign.deals.map((deal) => (
-                    <FlashSaleDealCard key={deal.id} deal={deal} onAddToCart={addToCart} onBuyNow={buyNow} />
-                  ))}
-                </div>
-              </section>
+              <FlashSaleCampaignSection key={campaign.code} campaign={campaign} onAddToCart={addToCart} onBuyNow={buyNow} />
             ))
+          )}
+          {totalPages > 1 && (
+            <PaginationControls
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              disabled={isFetching}
+              ariaLabel="Phân trang flash sale"
+            />
           )}
         </main>
       </div>

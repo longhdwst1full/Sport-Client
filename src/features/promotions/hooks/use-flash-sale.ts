@@ -1,5 +1,6 @@
 'use client';
 
+import { keepPreviousData } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsMounted } from '@/shared/hooks';
 import { useListPublicFlashSales } from '@/generated/api/promotions/promotions';
@@ -46,7 +47,7 @@ export function useFlashSaleCampaigns({
 } {
   const isMounted = useIsMounted();
 
-  const query = useListPublicFlashSales({
+  const query = useListPublicFlashSales(undefined, {
     // `live`: nơi hiển thị suất/đồng hồ (khối và trang flash sale) vẫn cập nhật khi khách quay lại tab.
     query: { enabled: isMounted, staleTime: live ? 30_000 : 60_000, refetchOnWindowFocus: live },
   });
@@ -134,4 +135,51 @@ export function useFlashSaleCountdown({
   }, [endsAtMs]);
 
   return countdown;
+}
+
+export const FLASH_SALE_PAGE_SIZE = 12;
+
+/**
+ * Dữ liệu riêng cho trang danh sách flash sale: server phân trang suất bán trong từng chiến dịch.
+ * Query key có `page/limit` nên tách hẳn khỏi bản đủ dùng cho header, trang chủ và giá flash ở trang
+ * sản phẩm (những nơi đó cần toàn bộ danh sách, không được phân trang).
+ */
+export function useFlashSalePage(): {
+  campaigns: FlashSaleCampaignView[];
+  serverTime: string | undefined;
+  page: number;
+  setPage: (page: number | ((value: number) => number)) => void;
+  totalPages: number;
+  isPending: boolean;
+  isFetching: boolean;
+  isError: boolean;
+  retry: () => Promise<unknown>;
+} {
+  const isMounted = useIsMounted();
+  const [page, setPage] = useState(1);
+  const query = useListPublicFlashSales(
+    { page, limit: FLASH_SALE_PAGE_SIZE },
+    { query: { enabled: isMounted, staleTime: 30_000, refetchOnWindowFocus: true, placeholderData: keepPreviousData } },
+  );
+  const campaigns = useMemo(() => (query.data?.items ?? []).map(toFlashSaleCampaignView), [query.data]);
+  const totalPages = query.data?.totalPages ?? 1;
+  const { refetch } = query;
+  const retry = useCallback(() => refetch({ cancelRefetch: false }), [refetch]);
+
+  // Suất co lại sau refetch (hết suất/đóng chiến dịch) làm trang hiện tại vượt quá → lùi về trang cuối.
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
+  return {
+    campaigns,
+    serverTime: query.data?.serverTime,
+    page,
+    setPage,
+    totalPages,
+    isPending: query.isPending,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    retry,
+  };
 }

@@ -32,6 +32,8 @@ export interface FlashSaleCampaignView {
   /** Mốc kết thúc theo giờ server, dạng epoch ms. */
   endsAtMs: number;
   deals: FlashSaleDealView[];
+  /** Tổng suất đang bán của chiến dịch (server trả khi phân trang; không thì bằng số suất đang có). */
+  totalDeals: number;
 }
 
 function toAmount(value: string | null | undefined): number | null {
@@ -69,6 +71,7 @@ export function toFlashSaleCampaignView(dto: PublicFlashSaleCampaignDto): FlashS
     description: dto.description ?? null,
     endsAtMs: new Date(dto.endsAt).getTime(),
     deals: dto.items.map(toFlashSaleDealView),
+    totalDeals: dto.totalItems ?? dto.items.length,
   };
 }
 

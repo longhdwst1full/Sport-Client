@@ -12,7 +12,23 @@ paths:
   /api/v1/promotions/flash-sales:
     get:
       operationId: listPublicFlashSales
-      parameters: []
+      parameters:
+        - name: page
+          required: false
+          in: query
+          description: Có `page` hoặc `limit` thì phân trang suất bán trong từng chiến dịch; bỏ cả hai thì trả đủ như cũ
+          schema:
+            minimum: 1
+            maximum: 10000
+            type: number
+        - name: limit
+          required: false
+          in: query
+          description: Số suất mỗi trang (mặc định 12 khi phân trang)
+          schema:
+            minimum: 1
+            maximum: 48
+            type: number
       responses:
         "200":
           description: ""
@@ -104,6 +120,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/FlashSaleItemDto"
+        totalItems:
+          type: number
+          description: Tổng số suất đang bán của chiến dịch; chỉ có khi phân trang
       required:
         - code
         - name
@@ -117,6 +136,15 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PublicFlashSaleCampaignDto"
+        page:
+          type: number
+          description: Trang hiện tại; chỉ có khi phân trang
+        limit:
+          type: number
+          description: Số suất mỗi trang; chỉ có khi phân trang
+        totalPages:
+          type: number
+          description: Số trang lớn nhất trong các chiến dịch; chỉ có khi phân trang
         serverTime:
           type: string
           format: date-time
