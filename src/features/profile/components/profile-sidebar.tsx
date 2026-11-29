@@ -22,7 +22,7 @@ export const PROFILE_TABS: ReadonlyArray<{ id: ProfileTab; label: string; icon: 
 ];
 
 /** Trang mua sắm có route riêng — điều hướng bằng link thật để mở tab mới/quay lại đúng. */
-const SHOPPING_LINKS: ReadonlyArray<{ href: string; label: string; icon: LucideIcon }> = [
+export const ACCOUNT_SHOPPING_LINKS: ReadonlyArray<{ href: string; label: string; icon: LucideIcon }> = [
   { href: '/orders', label: 'Đơn hàng của tôi', icon: Package },
   { href: '/returns', label: 'Đổi trả & hoàn tiền', icon: RotateCcw },
   { href: '/account/support', label: 'Yêu cầu hỗ trợ', icon: LifeBuoy },
@@ -70,7 +70,7 @@ export function ProfileSidebar({ activeTab, onSelectTab, onLogout }: ProfileSide
         <p className="mt-2 border-t border-neutral-100 px-3.5 pb-1 pt-4 text-2xs font-bold uppercase tracking-wider text-neutral-500">
           Mua sắm
         </p>
-        {SHOPPING_LINKS.map(({ href, label, icon: Icon }) => (
+        {ACCOUNT_SHOPPING_LINKS.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} className={navItemClass(false)}>
             <span className="flex items-center gap-3">
               <Icon className="size-4" aria-hidden />
@@ -109,7 +109,7 @@ export function ProfileSidebar({ activeTab, onSelectTab, onLogout }: ProfileSide
 export function ProfileShoppingLinks() {
   return (
     <div className="grid grid-cols-3 gap-2 lg:hidden">
-      {SHOPPING_LINKS.map(({ href, label, icon: Icon }) => (
+      {ACCOUNT_SHOPPING_LINKS.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
