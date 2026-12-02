@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import {
+  Clock,
   CreditCard,
   Mail,
   ShieldCheck,
@@ -224,13 +225,14 @@ export function SiteFooter({ categories }: { categories?: readonly FooterCategor
         </div>
       </div>
 
-      <div className="mx-auto mt-8 flex max-w-7xl flex-col justify-between gap-3 border-t border-neutral-800 pt-6 pr-14 text-xs text-neutral-400 sm:flex-row sm:items-center">
-        <div>
-          © {new Date().getFullYear()} {STORE_CONFIG.legalName} ({STORE_CONFIG.name}). Chuyên cung cấp dụng cụ thể thao, thiết bị thể dục và thể hình chính hãng uy tín toàn quốc.
-        </div>
-        <div>
-          Thời gian phục vụ: {STORE_CONTACT.openingHours}
-        </div>
+      <div className="mx-auto mt-8 flex max-w-7xl flex-col justify-between gap-2 border-t border-neutral-800 pt-6 pr-14 text-xs text-neutral-400 md:flex-row md:items-center md:gap-4">
+        <p className="leading-relaxed">
+          © {new Date().getFullYear()} {STORE_CONFIG.legalName} ({STORE_CONFIG.name}).
+        </p>
+        <p className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-neutral-400">
+          <Clock aria-hidden className="size-3.5 shrink-0 text-neutral-500" />
+          <span>Phục vụ: {STORE_CONTACT.openingHoursShort}</span>
+        </p>
       </div>
     </footer>
   );
