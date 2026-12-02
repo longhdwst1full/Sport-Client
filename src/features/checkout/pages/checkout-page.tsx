@@ -19,6 +19,7 @@ import { CheckoutPaymentMethodSection } from '../components/sections/checkout-pa
 import { CheckoutConfirmSection } from '../components/sections/checkout-confirm-section';
 import { useCheckoutCart } from '../hooks/use-checkout-cart';
 import { useCheckoutForm } from '../hooks/use-checkout-form';
+import { useCheckoutPickupOptions } from '../hooks/use-checkout-pickup-options';
 import { useAutoQuote, useCheckoutQuote } from '../hooks/use-checkout-quote';
 import { useCheckoutSavedAddresses } from '../hooks/use-checkout-saved-addresses';
 import { usePlaceOrder } from '../hooks/use-place-order';
@@ -88,6 +89,17 @@ export function CheckoutPage({
    */
   const changeSelection = () => {
     if (confirmIdempotencyKey.current) invalidateQuote(true);
+  };
+
+  // Nơi gửi hàng: tồn từng chi nhánh cho đúng các dòng đang đặt. Đổi nơi gửi thì phí tính theo kho mới nên báo giá
+  // lại ngay (giữ số cũ mờ); chưa có báo giá thì chỉ ghi lựa chọn, lượt báo giá đầu sẽ dùng nó.
+  const pickup = useCheckoutPickupOptions(
+    effectiveItems.map(({ variantId, quantity }) => ({ variantId, quantity })),
+    !stockBlocked,
+  );
+  const selectPickup = (branchId: string) => {
+    form.setPickupBranchId(branchId);
+    if (quote) invalidateQuote(true);
   };
 
   if (!cartHydrated) {
@@ -166,6 +178,9 @@ export function CheckoutPage({
               autoQuoting={autoQuoting}
               quote={quote}
               retryQuote={retryQuote}
+              pickupOptions={pickup.options}
+              selectedBranchId={form.pickupBranchId ?? quote?.branchId}
+              onSelectPickup={selectPickup}
             />
 
             <CheckoutPaymentMethodSection

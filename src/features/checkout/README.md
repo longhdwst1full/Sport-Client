@@ -1,10 +1,17 @@
 # Storefront checkout — maintenance note
 
-> **Document version:** 2.4.1
+> **Document version:** 2.5.0
 >
-> **Last updated:** 2026-11-16
+> **Last updated:** 2026-12-02
 >
-> **Change summary:** `useCheckoutQuote`: `releaseHeldReservation`/`invalidateQuote`/`handleCheckoutError`/`retryQuote` ổn định bằng `useCallback`; bỏ eslint-disable ở effect huỷ báo giá khi giỏ đổi. Không đổi hành vi. Trước đó: Báo giá gắn với chữ ký dòng giỏ (`checkoutLinesKey`): giỏ đổi sau báo giá (tab khác, xoá dòng) thì huỷ báo giá + trả hàng đang giữ rồi báo giá lại; `run()` chặn đặt đơn khi chữ ký lệch. Trước đó đơn được tạo theo dòng CŨ trong khi trang hiện dòng mới. Chỉ mở cổng thanh toán qua `trustedPaymentRedirectUrl`.
+> **Change summary:** Bước 2 có bộ chọn "Gửi hàng từ" (`CheckoutPickupPicker`): chi nhánh kèm tồn, hết hàng thì mờ; đổi chi nhánh báo giá lại kèm `pickupBranchId`, mặc định để Backend chọn (Hà Nội). Trước đó: `useCheckoutQuote`: `releaseHeldReservation`/`invalidateQuote`/`handleCheckoutError`/`retryQuote` ổn định bằng `useCallback`; bỏ eslint-disable ở effect huỷ báo giá khi giỏ đổi. Không đổi hành vi. Trước đó: Báo giá gắn với chữ ký dòng giỏ (`checkoutLinesKey`): giỏ đổi sau báo giá (tab khác, xoá dòng) thì huỷ báo giá + trả hàng đang giữ rồi báo giá lại; `run()` chặn đặt đơn khi chữ ký lệch. Trước đó đơn được tạo theo dòng CŨ trong khi trang hiện dòng mới. Chỉ mở cổng thanh toán qua `trustedPaymentRedirectUrl`.
+
+## Nơi gửi hàng (2026-12-02)
+
+- `useCheckoutPickupOptions(lines)` gọi `listCheckoutPickupOptions` (tồn từng chi nhánh cho đúng các dòng đang đặt, cache 15 giây); `toPickupOptionViews` ánh xạ sang `PickupOptionView` (nhãn tồn: "Còn N", "Chỉ còn N, cần M", "Hết hàng", "Đủ hàng cho cả giỏ").
+- `useCheckoutForm.pickupBranchId` (`null` = Backend chọn, mặc định Hà Nội). Đổi chi nhánh: có báo giá thì `invalidateQuote(true)` (giữ số cũ mờ) để `useAutoQuote` báo giá lại kèm `pickupBranchId`; phí/tổng luôn do Backend tính, client không tự tính.
+- 409 `CHECKOUT_PICKUP_BRANCH_UNAVAILABLE` (chi nhánh vừa hết hàng): bỏ lựa chọn, báo giá lại theo chi nhánh còn hàng và báo khách.
+- Bộ chọn chỉ hiện khi có từ hai chi nhánh và không ở chế độ "Nhờ shop gửi". Sau khi đặt đơn không đổi được (nhân viên đổi ở Admin).
 
 ## Luồng 3 bước (2026-09-26)
 
@@ -96,6 +103,7 @@ Checkout chỉ được import `orders`, `address`, `site-config` (và `auth`, `
 
 | Version | Date | Change summary | Source |
 | --- | --- | --- | --- |
+| 2.5.0 | 2026-12-02 | Bộ chọn nơi gửi hàng ở bước 2, `pickupBranchId` trong báo giá. | API-20261202-CHECKOUT-PICKUP-BRANCH |
 | 2.4.1 | 2026-11-16 | Ổn định action của `useCheckoutQuote` (useCallback); không đổi hành vi. | Perf pass 2026-11-16 |
 | 2.4.0 | 2026-11-16 | Báo giá gắn với chữ ký dòng giỏ (`checkoutLinesKey`): giỏ đổi sau báo giá (tab khác, xoá dòng) thì huỷ báo giá + trả hàng đang giữ rồi báo giá lại; `run()` chặn đặt đơn khi chữ ký lệch. Trước đó đơn được tạo theo dòng CŨ trong khi trang hiện dòng mới. Chỉ mở cổng thanh toán qua `trustedPaymentRedirectUrl`. | Rà soát bảo mật/hiệu năng 2026-11-16 |
 | 2.3.1 | 2026-11-15 | Sửa contrast nhãn phí giao trong giỏ rỗng; không đổi nghiệp vụ. | CLIENT-20261115-UX-A11Y |

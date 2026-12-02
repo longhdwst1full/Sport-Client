@@ -22,6 +22,11 @@ export function useCheckoutForm() {
    * đó vẫn nghĩa là "chờ nhân viên chốt cước mới đặt được" và Storefront không có nút nào chọn.
    */
   const [shopArranged, setShopArranged] = useState(false);
+  /**
+   * Chi nhánh khách chọn làm nơi gửi hàng (`null` = để Backend chọn: mặc định Hà Nội). Đổi thì báo giá lại vì
+   * phí giao tính theo kho đã chọn (khác "Nhờ shop gửi" ở trên, chỉ là state cục bộ).
+   */
+  const [pickupBranchId, setPickupBranchId] = useState<string | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   // Đổi `key` để bộ chọn địa chỉ nạp lại dữ liệu khi khách chọn một địa chỉ đã lưu.
   const [addressFormKey, setAddressFormKey] = useState(0);
@@ -53,6 +58,7 @@ export function useCheckoutForm() {
     // phương thức thanh toán ở đây chỉ là giá trị khởi tạo của phiên; lựa chọn cuối đi theo bước xác nhận.
     paymentMethod,
     shippingArrangement: 'STANDARD' as const,
+    ...(pickupBranchId ? { pickupBranchId } : {}),
     ...(note.trim() ? { note: note.trim() } : {}),
   });
 
@@ -81,6 +87,7 @@ export function useCheckoutForm() {
     address, setAddress,
     paymentMethod, setPaymentMethod,
     shopArranged, setShopArranged,
+    pickupBranchId, setPickupBranchId,
     acceptedTerms, setAcceptedTerms,
     addressFormKey, setAddressFormKey,
     selectedAddressId, setSelectedAddressId,

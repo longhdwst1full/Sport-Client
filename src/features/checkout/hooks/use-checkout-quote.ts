@@ -31,6 +31,9 @@ export const RESERVATION_RELEASE_REASON = {
 /** Tiền tố mã lỗi suất flash của API (`FLASH_SALE_*`, kể cả `FLASH_SALE_QUOTA_HOLD_EXPIRED`). */
 const FLASH_SALE_ERROR_PREFIX = 'FLASH_SALE_';
 
+/** 409: nơi gửi hàng khách chọn vừa hết hàng; bỏ lựa chọn để Backend chọn lại rồi báo giá lại. */
+const PICKUP_BRANCH_UNAVAILABLE_CODE = 'CHECKOUT_PICKUP_BRANCH_UNAVAILABLE';
+
 /** Chữ ký các dòng (biến thể × số lượng) mà một báo giá được tính cho; thứ tự dòng không ảnh hưởng. */
 export function checkoutLinesKey(items: ReadonlyArray<Pick<CartItem, 'variantId' | 'quantity'>>): string {
   return items
@@ -116,6 +119,7 @@ export function useCheckoutQuote({
 
   /** SKU trong giỏ trên máy không còn bán: bỏ khỏi giỏ để báo giá lại với các dòng còn lại. */
   const setAddress = form.setAddress;
+  const setPickupBranchId = form.setPickupBranchId;
   const handleCheckoutError = useCallback((caught: unknown) => {
     setStaleQuoteView(undefined);
     if (caught instanceof UnavailableCartLinesError) {
@@ -133,6 +137,13 @@ export function useCheckoutQuote({
       });
       return;
     }
+    if (apiErrorCode(caught) === PICKUP_BRANCH_UNAVAILABLE_CODE) {
+      invalidateQuote();
+      setPickupBranchId(null);
+      setAddress((current) => ({ ...current }));
+      toast({ type: 'warning', title: 'Chi nhánh đã hết hàng', message: `${messageOf(caught)} Đơn đã được báo giá lại theo chi nhánh còn hàng.` });
+      return;
+    }
     const msg = messageOf(caught);
     setError(msg);
     toast({
@@ -140,7 +151,7 @@ export function useCheckoutQuote({
       title: 'Không thể xử lý đơn hàng',
       message: msg,
     });
-  }, [removeItem, toast, invalidateQuote, setAddress]);
+  }, [removeItem, toast, invalidateQuote, setAddress, setPickupBranchId]);
 
   /** Lượt báo giá tự động lỗi (GHN timeout, mạng): khách bấm thử lại mà không phải sửa form. */
   const retryQuote = useCallback(() => {
@@ -215,7 +226,7 @@ export function useAutoQuote({
 }: CheckoutFlowDeps & { placedOrder: OrderDetailDto | undefined }) {
   // CONTRACT (owner 2026-10-09): phí tính một lần theo địa chỉ + giỏ. Phương thức thanh toán và "Nhờ shop
   // gửi" KHÔNG nằm trong deps: đổi chúng không gọi API, lựa chọn cuối đi kèm bước xác nhận.
-  const { readyToQuote, name, phone, email, note, address, buildInput } = form;
+  const { readyToQuote, name, phone, email, note, address, pickupBranchId, buildInput } = form;
   const { quote, quoteSeq, quotedLinesKey, setAutoQuoting, setError, setQuote, setContext, handleCheckoutError, invalidateQuote } =
     checkoutQuote;
   const linesKey = checkoutLinesKey(effectiveItems);
@@ -250,5 +261,5 @@ export function useAutoQuote({
     return () => clearTimeout(timer);
     // buildInput đọc đúng các state liệt kê dưới đây; thêm hàm vào deps sẽ báo giá lại mỗi lần render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, readyToQuote, quote, placedOrder, effectiveItems, isAuthenticated, name, phone, email, note, address]);
+  }, [isLoaded, readyToQuote, quote, placedOrder, effectiveItems, isAuthenticated, name, phone, email, note, address, pickupBranchId]);
 }

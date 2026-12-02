@@ -57,6 +57,18 @@ vi.mock('@tanstack/react-query', () => ({
   useQuery: () => ({ data: undefined }),
 }));
 
+// Tồn từng chi nhánh do test điều khiển; mặc định hai chi nhánh, Hưng Yên hết hàng.
+const pickupOptions = {
+  value: [
+    { branchId: '11', name: 'Chi nhánh Hà Nội', address: null, isDefault: true, selectable: true, stockLabel: 'Còn 9' },
+    { branchId: '12', name: 'Chi nhánh Hưng Yên', address: null, isDefault: false, selectable: true, stockLabel: 'Còn 5' },
+    { branchId: '13', name: 'Chi nhánh Bắc Ninh', address: null, isDefault: false, selectable: false, stockLabel: 'Hết hàng' },
+  ],
+};
+vi.mock('../hooks/use-checkout-pickup-options', () => ({
+  useCheckoutPickupOptions: () => ({ options: pickupOptions.value, isPending: false, isError: false, refetch: vi.fn() }),
+}));
+
 // Giữ helper thuần thật (`EMPTY_SELECTED_ADDRESS`, `toSelectedAddressData`); chỉ giả query + selector.
 vi.mock('@/features/address', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/address/model/selected-address')>()),
@@ -189,6 +201,21 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('đổi nơi gửi hàng: báo giá lại kèm pickupBranchId; chi nhánh hết hàng không chọn được', async () => {
+    prepareCheckout.mockResolvedValue({ quote: { ...readyQuote(), branchId: '11' }, context: { mode: 'GUEST', cartToken: 'ct-1' } });
+    await renderQuoted();
+    expect(prepareCheckout.mock.calls[0][1]).not.toHaveProperty('pickupBranchId');
+
+    const outOfStock = screen.getByRole('radio', { name: /Bắc Ninh/ });
+    expect(outOfStock.hasAttribute('disabled')).toBe(true);
+
+    fireEvent.click(screen.getByRole('radio', { name: /Hưng Yên/ }));
+    await flush();
+
+    expect(prepareCheckout).toHaveBeenCalledTimes(2);
+    expect(prepareCheckout.mock.calls[1][1]).toMatchObject({ pickupBranchId: '12' });
   });
 
   it('báo giá đầu là giao thường với phí hãng, kể cả khi đang chọn COD', async () => {

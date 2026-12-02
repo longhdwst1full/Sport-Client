@@ -41,6 +41,32 @@ paths:
       summary: Estimate the shipping fee for cart lines and a recipient area (no side effects)
       tags:
         - Storefront Guest Checkout
+  /api/v1/checkouts/pickup-options:
+    post:
+      operationId: listCheckoutPickupOptions
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutPickupOptionsRequestDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutPickupOptionsDto"
+        "422":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ./_components.yaml#/components/schemas/ErrorResponseDto
+      summary: Chi nhánh có thể gửi hàng kèm số còn bán được của từng dòng (không tác dụng phụ)
+      tags:
+        - Storefront Guest Checkout
   /api/v1/checkouts/payment-methods:
     get:
       operationId: listCheckoutPaymentMethods
@@ -356,6 +382,80 @@ components:
             $ref: "#/components/schemas/CheckoutPaymentMethod"
       required:
         - methods
+    CheckoutPickupOptionDto:
+      type: object
+      properties:
+        branchId:
+          type: string
+          pattern: ^[1-9][0-9]*$
+          example: "1"
+        branchName:
+          type: string
+        address:
+          type: string
+          nullable: true
+          description: Địa chỉ chi nhánh một dòng
+        isDefault:
+          type: boolean
+          description: Chi nhánh mặc định (Hà Nội)
+        sufficient:
+          type: boolean
+          description: Đủ hàng cho cả giỏ; false thì không chọn được
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/CheckoutPickupOptionLineDto"
+      required:
+        - branchId
+        - branchName
+        - address
+        - isDefault
+        - sufficient
+        - lines
+    CheckoutPickupOptionLineDto:
+      type: object
+      properties:
+        productVariantId:
+          type: string
+          pattern: ^[1-9][0-9]*$
+          example: "1"
+        sku:
+          type: string
+        name:
+          type: string
+        required:
+          type: number
+          description: Số lượng vật lý cần (combo đã tách linh kiện)
+        available:
+          type: number
+          description: Số còn bán được ở chi nhánh này (tồn trừ đang giữ)
+      required:
+        - productVariantId
+        - sku
+        - name
+        - required
+        - available
+    CheckoutPickupOptionsDto:
+      type: object
+      properties:
+        options:
+          description: Chi nhánh đang hoạt động; mặc định đứng đầu
+          type: array
+          items:
+            $ref: "#/components/schemas/CheckoutPickupOptionDto"
+      required:
+        - options
+    CheckoutPickupOptionsRequestDto:
+      type: object
+      properties:
+        lines:
+          minItems: 1
+          maxItems: 100
+          type: array
+          items:
+            $ref: "#/components/schemas/ShippingEstimateLineDto"
+      required:
+        - lines
     CheckoutQuoteDto:
       type: object
       properties:
@@ -617,6 +717,11 @@ components:
           default: STANDARD
           allOf:
             - $ref: "#/components/schemas/CheckoutShippingArrangement"
+        pickupBranchId:
+          type: string
+          pattern: ^[1-9][0-9]*$
+          example: "1"
+          description: "Chi nhánh khách chọn làm nơi gửi hàng. Bỏ trống: mặc định Hà Nội nếu đủ hàng, không thì theo luật thường. Chi nhánh không đủ hàng cho cả giỏ trả 409 CHECKOUT_PICKUP_BRANCH_UNAVAILABLE."
       required:
         - lines
         - recipient
@@ -651,6 +756,11 @@ components:
           description: 'SHOP_ARRANGED ("Nhờ shop gửi"): shop tự sắp xếp vận chuyển và báo/thu phí riêng ngoài hệ thống; báo giá ghi phí vận chuyển 0 và vẫn đặt được đơn (QUOTED).'
           allOf:
             - $ref: "#/components/schemas/CheckoutShippingArrangement"
+        pickupBranchId:
+          type: string
+          pattern: ^[1-9][0-9]*$
+          example: "1"
+          description: "Chi nhánh khách chọn làm nơi gửi hàng. Bỏ trống: mặc định Hà Nội nếu đủ hàng, không thì theo luật thường. Chi nhánh không đủ hàng cho cả giỏ trả 409 CHECKOUT_PICKUP_BRANCH_UNAVAILABLE."
         note:
           type: string
           maxLength: 1000
