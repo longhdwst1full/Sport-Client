@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import { sanitizeRichText } from '@/lib/security/sanitize-rich-text';
 import {
   ProductImageGallery,
@@ -34,9 +35,11 @@ interface ProductDetailPageProps {
   relatedCategorySlug: string | undefined;
   /** Giá flash đang mở theo biến thể (route lấy từ promotions); rỗng khi không có chiến dịch. */
   flashPrices?: VariantFlashPrices;
+  /** Tồn theo chi nhánh của biến thể đang chọn (widget do route ghép). */
+  BranchStock?: ComponentType<{ variantId: string }>;
 }
 
-export function ProductDetailPage({ product, slug, relatedCategorySlug, flashPrices }: ProductDetailPageProps) {
+export function ProductDetailPage({ product, slug, relatedCategorySlug, flashPrices, BranchStock }: ProductDetailPageProps) {
   // CONTRACT: `ProductDetailDto` chưa có trường thông số kỹ thuật. Bản trước
   // hiển thị một bảng cố định cho MỌI sản phẩm — gồm cả tải trọng, kích thước và
   // chứng nhận CE/EN957 — tức là công bố thông số và chứng nhận không có thật.
@@ -120,6 +123,7 @@ export function ProductDetailPage({ product, slug, relatedCategorySlug, flashPri
               categoryName={product.primaryCategory}
               categorySlug={relatedCategorySlug}
               highlights={keyHighlights}
+              BranchStock={BranchStock}
             />
           </div>
         </div>

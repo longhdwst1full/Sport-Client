@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, type ComponentType } from 'react';
 import { useRouter } from 'next/navigation';
 import { clampToStock, maxOrderableQuantity, useCartActions, useCartItems } from '@/features/cart';
 import type { ProductPurchaseView } from '../model/product.mapper';
@@ -26,6 +26,7 @@ export function ProductPurchasePanel({
   categoryName,
   categorySlug,
   highlights,
+  BranchStock,
 }: {
   product: ProductPurchaseView;
   flashPrices?: VariantFlashPrices;
@@ -34,6 +35,8 @@ export function ProductPurchasePanel({
   categoryName?: string | null;
   categorySlug?: string;
   highlights?: Array<{ label: string; value: string }>;
+  /** Widget tồn theo chi nhánh do route ghép (catalog không import checkout); nhận biến thể đang chọn. */
+  BranchStock?: ComponentType<{ variantId: string }>;
 }) {
   const { addItem } = useCartActions();
   const cartItems = useCartItems();
@@ -232,6 +235,8 @@ export function ProductPurchasePanel({
         selectedVariantId={selectedVariant?.id}
         onSelectVariant={setSelectedVariantId}
       />
+
+      {BranchStock && selectedVariant && selectedVariant.sellable && <BranchStock variantId={selectedVariant.id} />}
 
       {/* Bundle Breakdown if Variant has Bundle */}
       <BundleBreakdown components={selectedVariant?.bundleComponents ?? []} />
