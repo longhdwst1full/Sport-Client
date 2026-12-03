@@ -23,6 +23,9 @@ import {
 
 /** Chu kỳ hỏi trạng thái khi chờ SePay báo tiền về. */
 const BANK_TRANSFER_POLL_MS = 5_000;
+/** Sau cửa sổ này chuyển khoản vẫn chờ thì giãn ra 30 giây/lần, tránh tab bỏ quên gọi API liên tục. */
+const BANK_TRANSFER_FAST_WINDOW_MS = 15 * 60_000;
+const BANK_TRANSFER_SLOW_POLL_MS = 30_000;
 /** VNPay: khách vừa quay về từ cổng, IPN thường tới sau vài giây. Hỏi dày hơn nhưng chỉ trong cửa sổ ngắn. */
 const VNPAY_POLL_MS = 3_000;
 const VNPAY_POLL_WINDOW_MS = 2 * 60_000;
@@ -71,7 +74,9 @@ export function useOrderPayment({
     refetchInterval: (query) => {
       const current = query.state.data;
       if (current?.status !== PAYMENT_STATUS.PENDING) return false;
-      if (current.instruction.bankTransfer) return BANK_TRANSFER_POLL_MS;
+      if (current.instruction.bankTransfer) {
+        return Date.now() - mountedAt < BANK_TRANSFER_FAST_WINDOW_MS ? BANK_TRANSFER_POLL_MS : BANK_TRANSFER_SLOW_POLL_MS;
+      }
       // VNPay chờ IPN: chỉ hỏi trong cửa sổ ngắn sau khi mở trang, tránh poll mãi đơn khách chưa trả.
       if (current.method === PAYMENT_METHOD.VNPAY && Date.now() - mountedAt < VNPAY_POLL_WINDOW_MS) return VNPAY_POLL_MS;
       return false;

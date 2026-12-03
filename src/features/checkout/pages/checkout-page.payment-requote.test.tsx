@@ -55,6 +55,7 @@ vi.mock('@/features/site-config', () => ({
 
 vi.mock('@tanstack/react-query', () => ({
   useQuery: () => ({ data: undefined }),
+  useQueryClient: () => ({ setQueryData: vi.fn(), invalidateQueries: vi.fn() }),
 }));
 
 // Tồn từng chi nhánh do test điều khiển; mặc định hai chi nhánh, Hưng Yên hết hàng.
@@ -242,7 +243,7 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
   it('bật/tắt "Nhờ shop gửi" chỉ tính ở client: phí chờ shop báo, tổng = tiền hàng, tắt lại hiện phí cũ', async () => {
     await renderQuoted();
 
-    fireEvent.click(screen.getByRole('radio', { name: /Gửi chành/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Nhờ shop gửi/ }));
     await flush();
     expect(screen.getByText('Shop báo riêng')).toBeTruthy();
     expect(screen.queryByText(/130\.000/)).toBeNull();
@@ -258,7 +259,7 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
   it('gửi lựa chọn cuối (thanh toán + cách giao) kèm bước xác nhận', async () => {
     await renderQuoted();
     fireEvent.click(screen.getByRole('radio', { name: /VNPay/ }));
-    fireEvent.click(screen.getByRole('radio', { name: /Gửi chành/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Nhờ shop gửi/ }));
 
     await submitOrder();
 
