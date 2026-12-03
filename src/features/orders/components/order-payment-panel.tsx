@@ -17,7 +17,7 @@ export function OrderPaymentPanel({
   orderNo: string;
   authenticated: boolean;
   guestToken: string | null;
-  onPaymentChanged: () => Promise<void>;
+  onPaymentChanged: (status?: string) => Promise<void>;
 }) {
   const {
     isLoading,
@@ -26,6 +26,7 @@ export function OrderPaymentPanel({
     view,
     canSubmit,
     awaitingAutoConfirm,
+    justConfirmed,
     canRetryVnpay,
     file,
     setFile,
@@ -190,7 +191,13 @@ export function OrderPaymentPanel({
             </div>
           )}
 
-          {isSuccess && (
+          {isSuccess && justConfirmed && (
+            <div className="animate-in fade-in flex min-h-64 flex-col items-center justify-center gap-2 rounded-xl border border-success-200 bg-success-50 p-4 text-center text-sm font-semibold text-success-800" role="status">
+              <CheckCircle2 aria-hidden className="size-10 text-success-600" />
+              <span>Đã nhận tiền, đơn đã được thanh toán.</span>
+            </div>
+          )}
+          {isSuccess && !justConfirmed && (
             <div className="flex items-center gap-2 rounded-xl border border-success-200 bg-success-50 p-3 text-xs font-semibold text-success-800">
               <CheckCircle2 aria-hidden className="size-4 shrink-0 text-success-600" />
               <span>Đã thanh toán đủ.</span>

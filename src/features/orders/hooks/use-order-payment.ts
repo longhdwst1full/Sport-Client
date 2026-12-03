@@ -23,6 +23,9 @@ import {
 
 /** Chu kỳ hỏi trạng thái khi chờ SePay báo tiền về. */
 const BANK_TRANSFER_POLL_MS = 5_000;
+/** VNPay: khách vừa quay về từ cổng, IPN thường tới sau vài giây. Hỏi dày hơn nhưng chỉ trong cửa sổ ngắn. */
+const VNPAY_POLL_MS = 3_000;
+const VNPAY_POLL_WINDOW_MS = 2 * 60_000;
 
 interface PendingUpload {
   signature: string;
@@ -49,12 +52,14 @@ export function useOrderPayment({
   orderNo: string;
   authenticated: boolean;
   guestToken: string | null;
-  onPaymentChanged: () => Promise<void>;
+  /** Gọi khi trạng thái thanh toán đổi; nhận trạng thái mới để trang đồng bộ ngay cache đơn. */
+  onPaymentChanged: (status?: string) => Promise<void>;
 }) {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File>();
   const [note, setNote] = useState('');
   const pendingUpload = useRef<PendingUpload | undefined>(undefined);
+  const [mountedAt] = useState(() => Date.now());
   const queryKey = authenticated
     ? getGetAccountPaymentQueryKey(orderNo)
     : getGetGuestPaymentQueryKey(orderNo);
@@ -65,7 +70,11 @@ export function useOrderPayment({
     // phải tải lại trang. Chỉ khi đang chờ (PENDING) và có thông tin QR; dừng ngay khi trạng thái đổi.
     refetchInterval: (query) => {
       const current = query.state.data;
-      return current?.instruction.bankTransfer && current.status === PAYMENT_STATUS.PENDING ? BANK_TRANSFER_POLL_MS : false;
+      if (current?.status !== PAYMENT_STATUS.PENDING) return false;
+      if (current.instruction.bankTransfer) return BANK_TRANSFER_POLL_MS;
+      // VNPay chờ IPN: chỉ hỏi trong cửa sổ ngắn sau khi mở trang, tránh poll mãi đơn khách chưa trả.
+      if (current.method === PAYMENT_METHOD.VNPAY && Date.now() - mountedAt < VNPAY_POLL_WINDOW_MS) return VNPAY_POLL_MS;
+      return false;
     },
     queryFn: ({ signal }) => authenticated
       ? getAccountPayment(orderNo, paymentRequest(), signal)
@@ -102,7 +111,7 @@ export function useOrderPayment({
       pendingUpload.current = undefined;
       setFile(undefined);
       setNote('');
-      await onPaymentChanged();
+      await onPaymentChanged(updated.status);
     },
   });
 
@@ -121,8 +130,8 @@ export function useOrderPayment({
   refresh.current = onPaymentChanged;
   useEffect(() => {
     const status = view?.statusCode;
-    if (previousStatus.current === PAYMENT_STATUS.PENDING && status && status !== PAYMENT_STATUS.PENDING && view?.bankTransfer) {
-      void refresh.current();
+    if (previousStatus.current === PAYMENT_STATUS.PENDING && status && status !== PAYMENT_STATUS.PENDING) {
+      void refresh.current(status);
     }
     previousStatus.current = status;
   }, [view]);
@@ -133,6 +142,11 @@ export function useOrderPayment({
     && statusIn(VNPAY_RETRYABLE_PAYMENT_STATUSES, view.statusCode),
   );
 
+  // UX: đã từng hiện QR trên trang này thì khi tiền về panel giữ chiều cao gần bằng khối QR, tránh trang co giật.
+  const [showedQr, setShowedQr] = useState(false);
+  if (awaitingAutoConfirm && !showedQr) setShowedQr(true);
+  const justConfirmed = showedQr && view?.statusCode === PAYMENT_STATUS.SUCCESS;
+
   return {
     isLoading: paymentQuery.isLoading,
     isError: paymentQuery.isError || (!paymentQuery.isLoading && (!payment || !view)),
@@ -140,6 +154,7 @@ export function useOrderPayment({
     view,
     canSubmit,
     awaitingAutoConfirm,
+    justConfirmed,
     canRetryVnpay,
     file,
     setFile,

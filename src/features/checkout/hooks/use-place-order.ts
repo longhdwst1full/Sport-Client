@@ -1,9 +1,12 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { restoreAccountCartFromDevice } from '@/features/cart';
 import { paymentRequest, readGuestOrderAccessToken, trustedPaymentRedirectUrl } from '@/features/orders';
 import type { OrderDetailDto } from '@/generated/api/orders/orders.schemas';
+import { getGetAccountOrderQueryKey, getGetGuestOrderQueryKey } from '@/generated/api/orders/orders';
 import { getAccountPayment, getGuestPayment } from '@/generated/api/payments/payments';
 import { apiErrorCode } from '@/lib/api/error-message';
 import { confirmCheckout, placeOrder, prepareCheckout, type CheckoutContext } from '../api/checkout.workflow';
@@ -32,6 +35,8 @@ export function usePlaceOrder({
   /** Chưa tích đồng ý khi bấm đặt hàng: mở modal điều khoản thay vì chặn bằng thông báo. */
   onTermsRequired?: () => void;
 }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [placedOrder, setPlacedOrder] = useState<OrderDetailDto>();
   const [redirectingToVnpay, setRedirectingToVnpay] = useState(false);
 
@@ -206,8 +211,15 @@ export function usePlaceOrder({
       if (confirmed.context.mode === 'ACCOUNT') await restoreAccountCartFromDevice().catch(() => undefined);
       if (paymentMethod === 'VNPAY' && (await redirectToVnpay(order))) return;
       // Chuyển khoản QR: mở thẳng trang đơn có mã QR + nội dung chuyển khoản (đơn tự xác nhận khi tiền về).
+      // UX: điều hướng client (không reload cả app) và nạp sẵn cache đơn vừa đặt, để trang đơn hiện ngay
+      // thay vì skeleton/khởi tạo lại auth. Token khách đã lưu đồng bộ trong `placeOrder`, giỏ tài khoản đã đẩy ở trên.
       if (paymentMethod === 'BANK_TRANSFER') {
-        window.location.assign(`/orders/${encodeURIComponent(order.orderNo)}`);
+        const { guestAccessPersisted: _persisted, ...detail } = order;
+        queryClient.setQueryData(
+          isAuthenticated ? getGetAccountOrderQueryKey(order.orderNo) : getGetGuestOrderQueryKey(order.orderNo),
+          detail,
+        );
+        router.push(`/orders/${encodeURIComponent(order.orderNo)}`);
         return;
       }
       setPlacedOrder(order);

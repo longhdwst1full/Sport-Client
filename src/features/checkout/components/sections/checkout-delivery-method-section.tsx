@@ -127,7 +127,7 @@ export function CheckoutDeliveryMethodSection({
           onClick={() => { if (shopArranged) return; setShopArranged(true); onSelectionChange?.(); }}
           className={compactOption(shopArranged)}
         >
-          <strong className="text-sm font-bold text-neutral-900">Gửi chành</strong>
+          <strong className="text-sm font-bold text-neutral-900">Nhờ shop gửi</strong>
           <span className="mt-0.5 block text-xs leading-5 text-neutral-500">
             Hàng cồng kềnh; shop báo cước riêng.
           </span>

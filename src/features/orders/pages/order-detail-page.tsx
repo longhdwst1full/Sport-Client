@@ -12,6 +12,7 @@ import {
   getGetGuestOrderQueryKey,
   getListAccountOrdersQueryKey,
 } from '@/generated/api/orders/orders';
+import type { OrderDetailDto } from '@/generated/api/orders/orders.schemas';
 import { OrderReturnCta } from '@/features/returns';
 import { ReviewFormDialogLazy } from '@/features/reviews';
 import { OrderPaymentPanel } from '../components/order-payment-panel';
@@ -189,8 +190,14 @@ export function OrderDetailPage({ orderNo }: { orderNo: string }) {
                     orderNo={orderNo}
                     authenticated={isAuthenticated}
                     guestToken={guestToken}
-                    onPaymentChanged={async () => {
-                      await queryClient.invalidateQueries({ queryKey: isAuthenticated ? getGetAccountOrderQueryKey(orderNo) : getGetGuestOrderQueryKey(orderNo) });
+                    onPaymentChanged={async (status) => {
+                      const orderKey = isAuthenticated ? getGetAccountOrderQueryKey(orderNo) : getGetGuestOrderQueryKey(orderNo);
+                      // UX: cập nhật ngay trạng thái thanh toán của đơn cho khớp panel, rồi mới tải lại đầy đủ ở nền.
+                      if (status) {
+                        queryClient.setQueryData<OrderDetailDto>(orderKey, (current) =>
+                          current ? { ...current, paymentStatus: status as OrderDetailDto['paymentStatus'] } : current);
+                      }
+                      await queryClient.invalidateQueries({ queryKey: orderKey });
                       if (isAuthenticated) {
                         await queryClient.invalidateQueries({ queryKey: getListAccountOrdersQueryKey() });
                       }
