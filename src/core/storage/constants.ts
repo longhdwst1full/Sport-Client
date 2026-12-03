@@ -21,4 +21,6 @@ export const LocalStorageKey = {
 export const SessionStorageKey = {
   /** Grant tra cứu đơn khách vãng lai bằng OTP email: `{ [orderNo]: { lookupToken, expiresAt } }`. */
   GUEST_ORDER_LOOKUP: 'dctd-storefront-guest-order-lookup-v1',
+  /** Chi nhánh lấy hàng khách ưu tiên chọn ở trang sản phẩm hoặc checkout. */
+  PICKUP_BRANCH_ID: 'dctd-storefront-pickup-branch-v1',
 } as const;

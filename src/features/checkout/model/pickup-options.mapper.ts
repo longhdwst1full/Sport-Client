@@ -7,6 +7,8 @@ export interface PickupOptionView {
   address: string | null;
   isDefault: boolean;
   selectable: boolean;
+  /** Số lượng còn tại chi nhánh khi hỏi 1 dòng biến thể (`null` khi hỏi nhiều dòng). */
+  availableQuantity?: number | null;
   /** Dòng tồn hiển thị cho khách: "Còn 5", "Đủ hàng", "Hết hàng" hoặc dòng đang thiếu. */
   stockLabel: string;
 }
@@ -31,6 +33,7 @@ export function toPickupOptionViews(dto: CheckoutPickupOptionsDto | undefined): 
     address: option.address ?? null,
     isDefault: option.isDefault,
     selectable: option.sufficient,
+    availableQuantity: option.lines.length === 1 && option.lines[0] ? option.lines[0].available : null,
     stockLabel: stockLabelOf(option),
   }));
 }

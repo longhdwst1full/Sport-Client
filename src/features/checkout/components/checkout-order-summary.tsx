@@ -154,15 +154,15 @@ export function CheckoutOrderSummary({
             wrapperClassName="mt-5 rounded-2xl border border-neutral-200/60 bg-neutral-50 p-3"
             label={
               <span className="text-xs leading-relaxed">
-                Tôi đã đọc và đồng ý với{' '}
+                Đồng ý với{' '}
                 <PolicyLink href={STORE_POLICY_PAGES.TERMS.href} onOpen={onOpenPolicies}>
                   {CHECKOUT_POLICY_LABEL.TERMS}
                 </PolicyLink>{' '}
                 và{' '}
                 <PolicyLink href={STORE_POLICY_PAGES.RETURNS.href} onOpen={onOpenPolicies}>
                   {CHECKOUT_POLICY_LABEL.RETURNS}
-                </PolicyLink>{' '}
-                của Bảo An Sport.
+                </PolicyLink>
+                .
               </span>
             }
           />
@@ -184,7 +184,7 @@ export function CheckoutOrderSummary({
               </span>
               <strong className="block truncate text-lg font-bold text-neutral-900">{mobileTotalLabel}</strong>
               {setAcceptedTerms && !acceptedTerms && (
-                <span className="block text-2xs font-semibold text-amber-700">Cần đọc & đồng ý điều khoản khi đặt hàng</span>
+                <span className="block text-2xs font-semibold text-amber-700">Cần đồng ý điều khoản</span>
               )}
             </div>
             <Button type="submit" variant="primary" size="lg" disabled={submitIsDisabled} loading={busy} className={`shrink-0 px-5 ${SUBMIT_CLASS}`}>

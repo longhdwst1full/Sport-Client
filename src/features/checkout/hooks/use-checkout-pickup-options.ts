@@ -32,5 +32,11 @@ export function useCheckoutPickupOptions(lines: ReadonlyArray<PickupOptionLine>,
     placeholderData: keepPreviousData,
   });
   const options = useMemo<PickupOptionView[]>(() => toPickupOptionViews(query.data), [query.data]);
-  return { options, isPending: query.isPending, isError: query.isError, refetch: () => void query.refetch() };
+  return {
+    options,
+    isPending: query.isPending,
+    isPlaceholderData: query.isPlaceholderData,
+    isError: query.isError,
+    refetch: () => void query.refetch(),
+  };
 }

@@ -1,9 +1,9 @@
-import { MapPin } from 'lucide-react';
+import { Check, Store } from 'lucide-react';
 import type { PickupOptionView } from '../model/pickup-options.mapper';
 
 /**
- * Chọn nơi gửi hàng (như chọn siêu thị ở các trang bán điện máy): mỗi chi nhánh một dòng kèm tồn; chi nhánh
- * không đủ hàng cho giỏ bị mờ và không chọn được. Chỉ hiện khi có từ hai chi nhánh để khỏi gây phân vân.
+ * Chọn nơi gửi hàng ở bước vận chuyển: đặt gọn dưới vạch ngăn nhẹ trong Bước 2, chỉ hiển thị các
+ * chi nhánh còn đủ hàng (chi nhánh hết hàng ẩn hoàn toàn), mặc định chọn sẵn chi nhánh còn hàng.
  */
 export function CheckoutPickupPicker({
   options,
@@ -17,16 +17,29 @@ export function CheckoutPickupPicker({
   onSelect: (branchId: string) => void;
   disabled?: boolean;
 }) {
-  if (options.length < 2) return null;
+  const availableOptions = options.filter((option) => option.selectable);
+  if (options.length < 2 || availableOptions.length === 0) return null;
+
+  const activeBranchId =
+    availableOptions.find((option) => option.branchId === selectedBranchId)?.branchId
+    ?? availableOptions.find((option) => option.isDefault)?.branchId
+    ?? availableOptions[0].branchId;
+
   return (
-    <div className="mt-4" role="radiogroup" aria-label="Nơi gửi hàng">
+    <div
+      className="mt-2.5 border-t border-neutral-100 pt-2.5"
+      role="radiogroup"
+      aria-label="Nơi gửi hàng"
+    >
       <p className="flex items-center gap-1.5 text-xs font-bold text-neutral-900">
-        <MapPin aria-hidden className="size-3.5" /> Gửi hàng từ
+        <Store aria-hidden className="size-3.5 text-brand-600" />
+        <span>Gửi hàng từ</span>
       </p>
-      <div className="mt-2 grid gap-2 sm:grid-cols-2">
-        {options.map((option) => {
-          const selected = option.branchId === selectedBranchId;
-          const blocked = disabled || !option.selectable;
+
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        {availableOptions.map((option) => {
+          const selected = option.branchId === activeBranchId;
+          const blocked = disabled;
           return (
             <button
               key={option.branchId}
@@ -35,25 +48,38 @@ export function CheckoutPickupPicker({
               aria-checked={selected}
               aria-disabled={blocked}
               disabled={blocked && !selected}
+              title={option.address ?? undefined}
               onClick={() => { if (!blocked && !selected) onSelect(option.branchId); }}
-              className={`rounded-xl border px-3.5 py-2.5 text-left transition focus-ring ${
+              className={`focus-ring inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left transition ${
                 selected
                   ? 'border-selected-border bg-selected ring-1 ring-selected-border'
-                  : option.selectable
-                    ? 'border-control-border bg-control hover:border-control-border-strong'
-                    : 'cursor-not-allowed border-neutral-200 bg-neutral-50 opacity-60'
+                  : 'border-control-border bg-control hover:border-control-border-strong'
               }`}
             >
-              <span className="flex items-center justify-between gap-2">
-                <strong className="text-sm font-bold text-neutral-900">{option.name}</strong>
-                {option.isDefault && (
-                  <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-3xs font-bold uppercase tracking-wider text-neutral-950">Mặc định</span>
-                )}
+              <span
+                aria-hidden
+                className={`flex size-3.5 shrink-0 items-center justify-center rounded-full transition-colors ${
+                  selected ? 'bg-action text-on-action' : 'border border-neutral-300 bg-white'
+                }`}
+              >
+                {selected && <Check className="size-2 stroke-[3]" />}
               </span>
-              {option.address && <span className="mt-0.5 block text-2xs leading-4 text-neutral-500">{option.address}</span>}
-              <span className={`mt-1 block text-xs font-semibold ${option.selectable ? 'text-success-700' : 'text-red-600'}`}>
-                {option.stockLabel}
-              </span>
+
+              <strong className={`text-xs font-bold leading-none ${selected ? 'text-on-selected' : 'text-neutral-900'}`}>
+                {option.name}
+              </strong>
+
+              {option.isDefault && (
+                <span
+                  className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-3xs font-semibold ring-1 ring-inset ${
+                    selected
+                      ? 'bg-white text-brand-700 ring-brand-200'
+                      : 'bg-neutral-100 text-neutral-600 ring-neutral-200'
+                  }`}
+                >
+                  Mặc định
+                </span>
+              )}
             </button>
           );
         })}

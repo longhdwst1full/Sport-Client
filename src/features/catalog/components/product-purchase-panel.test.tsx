@@ -6,9 +6,10 @@ import { ProductPurchasePanel } from './product-purchase-panel';
 
 const addItem = vi.fn();
 const toast = vi.fn();
+const routerPush = vi.fn();
 let cartItems: Array<{ variantId: string; quantity: number }> = [];
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ prefetch: vi.fn(), push: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ prefetch: vi.fn(), push: routerPush }) }));
 vi.mock('@/shared/components/global-toast', () => ({ useToast: () => ({ cart: vi.fn(), toast }) }));
 vi.mock('../hooks/use-variant-flash-prices', () => ({ useLiveVariantFlashPrices: () => undefined }));
 vi.mock('@/features/cart', async () => ({
@@ -21,6 +22,7 @@ afterEach(cleanup);
 beforeEach(() => {
   addItem.mockReset();
   toast.mockReset();
+  routerPush.mockReset();
   cartItems = [];
 });
 
@@ -88,5 +90,40 @@ describe('ProductPurchasePanel stock limit', () => {
     expect(buttons).toHaveLength(2);
     expect(buttons.every((button) => button.disabled)).toBe(true);
     expect(screen.queryByTestId('stock-label')).toBeNull();
+  });
+
+  it('passes selected branch to checkout when clicking buy-now and updates price stock badge per branch', () => {
+    const MockBranchStock = ({
+      selectedBranchId,
+      onSelectBranch,
+      onBranchStockChange,
+    }: {
+      variantId: string;
+      selectedBranchId?: string | null;
+      onSelectBranch?: (branchId: string | null) => void;
+      onBranchStockChange?: (availableQuantity: number | null) => void;
+    }) => (
+      <div>
+        <button
+          type="button"
+          onClick={() => {
+            onSelectBranch?.('12');
+            onBranchStockChange?.(18);
+          }}
+        >
+          {selectedBranchId === '12' ? 'Đã chọn HCM' : 'Chọn HCM'}
+        </button>
+      </div>
+    );
+
+    render(<ProductPurchasePanel product={product(12)} BranchStock={MockBranchStock} />);
+    expect(screen.getByTestId('stock-label').textContent).toContain('Còn 12 sản phẩm');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn HCM' }));
+    expect(screen.getByRole('button', { name: 'Đã chọn HCM' })).toBeTruthy();
+    expect(screen.getByTestId('stock-label').textContent).toContain('Còn 18 sản phẩm');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mua ngay' }));
+    expect(routerPush).toHaveBeenCalledWith('/checkout?buyNow=v1&branch=12');
   });
 });

@@ -36,7 +36,12 @@ export function ProductPurchasePanel({
   categorySlug?: string;
   highlights?: Array<{ label: string; value: string }>;
   /** Widget tồn theo chi nhánh do route ghép (catalog không import checkout); nhận biến thể đang chọn. */
-  BranchStock?: ComponentType<{ variantId: string }>;
+  BranchStock?: ComponentType<{
+    variantId: string;
+    selectedBranchId?: string | null;
+    onSelectBranch?: (branchId: string | null) => void;
+    onBranchStockChange?: (availableQuantity: number | null) => void;
+  }>;
 }) {
   const { addItem } = useCartActions();
   const cartItems = useCartItems();
@@ -50,6 +55,8 @@ export function ProductPurchasePanel({
   const [selectedVariantId, setSelectedVariantId] = useState(
     () => (variants.find(({ sellable }) => sellable) ?? variants[0])?.id ?? '',
   );
+  const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
+  const [branchAvailableQuantity, setBranchAvailableQuantity] = useState<number | null>(null);
   const [requestedQuantity, setQuantity] = useState(1);
   const [isAddedToast, setIsAddedToast] = useState(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -77,9 +84,9 @@ export function ProductPurchasePanel({
   useEffect(() => () => clearTimeout(toastTimerRef.current), []);
 
   const selectedVariant = variants.find(({ id }) => id === selectedVariantId) ?? variants[0];
-  // INVARIANT: số chọn không vượt số đặt được của biến thể đang chọn (API `availableQuantity`, trần 999).
-  // Tính dẫn xuất thay vì effect: đổi sang biến thể ít hàng hơn thì số chọn tự hạ ngay ở lần render đó.
-  const availableQuantity = selectedVariant?.availableQuantity ?? null;
+  // Khi widget chi nhánh đang mở, nhãn tồn cạnh giá & giới hạn đặt hiển thị theo chi nhánh đang chọn;
+  // ngược lại dùng tồn tổng của biến thể.
+  const availableQuantity = branchAvailableQuantity ?? selectedVariant?.availableQuantity ?? null;
   const maxQuantity = maxOrderableQuantity(availableQuantity);
   const quantity = Math.max(1, Math.min(requestedQuantity, maxQuantity));
   // Giá flash của biến thể đang chọn. HTML ISR có thể cũ tới vài phút: sau khi mount mới so mốc kết
@@ -163,7 +170,9 @@ export function ProductPurchasePanel({
   const handleBuyNow = () => {
     if (!addSelectedToCart() || !selectedVariant) return;
     warnFlashExceeded();
-    router.push(`/checkout?buyNow=${selectedVariant.id}`);
+    const params = new URLSearchParams({ buyNow: selectedVariant.id });
+    if (selectedBranchId) params.set('branch', selectedBranchId);
+    router.push(`/checkout?${params.toString()}`);
   };
 
   return (
@@ -233,10 +242,20 @@ export function ProductPurchasePanel({
         flashPrices={activeFlashPrices}
         variants={variants}
         selectedVariantId={selectedVariant?.id}
-        onSelectVariant={setSelectedVariantId}
+        onSelectVariant={(nextId) => {
+          setBranchAvailableQuantity(null);
+          setSelectedVariantId(nextId);
+        }}
       />
 
-      {BranchStock && selectedVariant && selectedVariant.sellable && <BranchStock variantId={selectedVariant.id} />}
+      {BranchStock && selectedVariant && selectedVariant.sellable && (
+        <BranchStock
+          variantId={selectedVariant.id}
+          selectedBranchId={selectedBranchId}
+          onSelectBranch={setSelectedBranchId}
+          onBranchStockChange={setBranchAvailableQuantity}
+        />
+      )}
 
       {/* Bundle Breakdown if Variant has Bundle */}
       <BundleBreakdown components={selectedVariant?.bundleComponents ?? []} />

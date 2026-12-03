@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 
 // checkout-page.tsx (như phần lớn file trong repo) dựa vào automatic JSX runtime của Next và không tự
 // `import React`; vitest.config.ts không có plugin react nên esbuild dùng classic transform, cần
@@ -13,9 +13,10 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
  * "Nhờ shop gửi" không gọi API báo giá; lựa chọn cuối đi kèm bước xác nhận (`confirmCheckout`).
  */
 
+const searchParamsState = vi.hoisted(() => ({ value: new URLSearchParams() }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => searchParamsState.value,
 }));
 
 vi.mock('@/features/cart', () => ({
@@ -201,22 +202,54 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
   });
 
   afterEach(() => {
+    window.sessionStorage.clear();
+    searchParamsState.value = new URLSearchParams();
     vi.useRealTimers();
   });
 
-  it('đổi nơi gửi hàng: báo giá lại kèm pickupBranchId; chi nhánh hết hàng không chọn được', async () => {
+  it('nhận ?branch= từ trang sản phẩm: báo giá đầu gửi luôn pickupBranchId đã chọn', async () => {
+    searchParamsState.value = new URLSearchParams('branch=12');
+    prepareCheckout.mockResolvedValue({ quote: { ...readyQuote(), branchId: '12' }, context: { mode: 'GUEST', cartToken: 'ct-1' } });
+    await renderQuoted();
+
+    expect(prepareCheckout.mock.calls[0][1]).toMatchObject({ pickupBranchId: '12' });
+    expect(screen.getByRole('radio', { name: /Hưng Yên/ }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('đổi nơi gửi hàng: ẩn chi nhánh hết hàng và số tồn; chọn nơi mới sẽ báo giá lại kèm pickupBranchId', async () => {
     prepareCheckout.mockResolvedValue({ quote: { ...readyQuote(), branchId: '11' }, context: { mode: 'GUEST', cartToken: 'ct-1' } });
     await renderQuoted();
     expect(prepareCheckout.mock.calls[0][1]).not.toHaveProperty('pickupBranchId');
 
-    const outOfStock = screen.getByRole('radio', { name: /Bắc Ninh/ });
-    expect(outOfStock.hasAttribute('disabled')).toBe(true);
+    const branchGroup = within(screen.getByRole('radiogroup', { name: 'Nơi gửi hàng' }));
+    expect(branchGroup.queryByRole('radio', { name: /Bắc Ninh/ })).toBeNull();
+    expect(branchGroup.queryByText(/Còn 9|Còn 5|Hết hàng/)).toBeNull();
+    expect(branchGroup.getByRole('radio', { name: /Hà Nội/ }).getAttribute('aria-checked')).toBe('true');
 
-    fireEvent.click(screen.getByRole('radio', { name: /Hưng Yên/ }));
+    fireEvent.click(branchGroup.getByRole('radio', { name: /Hưng Yên/ }));
     await flush();
 
     expect(prepareCheckout).toHaveBeenCalledTimes(2);
     expect(prepareCheckout.mock.calls[1][1]).toMatchObject({ pickupBranchId: '12' });
+  });
+
+  it('chi nhánh mặc định hết hàng: ẩn mặc định và tự lấy chi nhánh còn hàng cho báo giá', async () => {
+    const original = pickupOptions.value;
+    pickupOptions.value = [
+      { branchId: '11', name: 'Chi nhánh Hà Nội', address: null, isDefault: true, selectable: false, stockLabel: 'Hết hàng' },
+      { branchId: '12', name: 'Chi nhánh Hưng Yên', address: null, isDefault: false, selectable: true, stockLabel: 'Còn 5' },
+    ];
+    try {
+      prepareCheckout.mockResolvedValue({ quote: { ...readyQuote(), branchId: '12', branchName: 'Chi nhánh Hưng Yên' }, context: { mode: 'GUEST', cartToken: 'ct-1' } });
+      await renderQuoted();
+
+      const branchGroup = within(screen.getByRole('radiogroup', { name: 'Nơi gửi hàng' }));
+      expect(branchGroup.queryByRole('radio', { name: /Hà Nội/ })).toBeNull();
+      expect(branchGroup.getByRole('radio', { name: /Hưng Yên/ }).getAttribute('aria-checked')).toBe('true');
+      expect(prepareCheckout.mock.calls[0][1]).toMatchObject({ pickupBranchId: '12' });
+    } finally {
+      pickupOptions.value = original;
+    }
   });
 
   it('báo giá đầu là giao thường với phí hãng, kể cả khi đang chọn COD', async () => {

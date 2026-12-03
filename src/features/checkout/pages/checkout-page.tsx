@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { parsePickupBranchId, readPreferredPickupBranchId, writePreferredPickupBranchId } from '../model/preferred-pickup-branch';
 import { CheckoutSkeleton } from '../components/checkout-skeleton';
 import { isOverStock, useCartActions, useCartStockLimits, type CartItem } from '@/features/cart';
 import { useCustomerAuth } from '@/features/auth';
@@ -57,7 +58,9 @@ export function CheckoutPage({
   const stockBlocked = overStockItems.length > 0;
 
   const form = useCheckoutForm();
-  const { shopArranged, paymentMethod } = form;
+  const { shopArranged, paymentMethod, pickupBranchId, setPickupBranchId } = form;
+  const searchParams = useSearchParams();
+  const branchParam = parsePickupBranchId(searchParams.get('branch'));
   const checkoutQuote = useCheckoutQuote({ form, removeItem, toast });
   const { quote, displayQuoteView, refreshingQuote, busy, error, autoQuoting, quotePending, invalidateQuote, retryQuote, refreshConsultedQuote, setError, confirmIdempotencyKey } = checkoutQuote;
   const [policyDialog, setPolicyDialog] = useState<PolicyDialogMode | null>(null);
@@ -80,6 +83,14 @@ export function CheckoutPage({
     customer,
     invalidateQuote,
   });
+  // Khớp chi nhánh khách đã chọn ở trang sản phẩm (?branch= hoặc sessionStorage) trước useAutoQuote
+  // để lượt báo giá đầu tiên dùng luôn chi nhánh đó.
+  useEffect(() => {
+    const preferred = branchParam ?? readPreferredPickupBranchId();
+    if (!preferred) return;
+    setPickupBranchId((prev) => prev ?? preferred);
+  }, [branchParam, setPickupBranchId]);
+
   useAutoQuote({ form, checkoutQuote, effectiveItems: stockBlocked ? NO_ITEMS : effectiveItems, isLoaded, isAuthenticated, placedOrder });
 
   /**
@@ -98,9 +109,34 @@ export function CheckoutPage({
     !stockBlocked,
   );
   const selectPickup = (branchId: string) => {
-    form.setPickupBranchId(branchId);
+    setPickupBranchId(branchId);
+    writePreferredPickupBranchId(branchId);
     if (quote) invalidateQuote(true);
   };
+
+  useEffect(() => {
+    if (pickup.options.length === 0) return;
+    const firstInStock = pickup.options.find((option) => option.selectable);
+    const defaultOption = pickup.options.find((option) => option.isDefault);
+
+    // Nếu khách đã chọn (hoặc mang từ PDP) chi nhánh nhưng chi nhánh đó hết hàng với giỏ hiện tại,
+    // chuyển về chi nhánh còn hàng (ưu tiên mặc định nếu còn, không thì chi nhánh còn hàng đầu tiên).
+    if (pickupBranchId) {
+      const current = pickup.options.find((option) => option.branchId === pickupBranchId);
+      if (current?.selectable) return;
+      const fallbackId = defaultOption?.selectable ? null : (firstInStock?.branchId ?? null);
+      setPickupBranchId(fallbackId);
+      writePreferredPickupBranchId(fallbackId);
+      if (quote) invalidateQuote(true);
+      return;
+    }
+
+    // Chưa chọn tay: nếu chi nhánh mặc định hết hàng cho giỏ này thì tự chọn chi nhánh còn hàng.
+    if (defaultOption && !defaultOption.selectable && firstInStock) {
+      setPickupBranchId(firstInStock.branchId);
+      if (quote && quote.branchId !== firstInStock.branchId) invalidateQuote(true);
+    }
+  }, [pickupBranchId, setPickupBranchId, pickup.options, quote, invalidateQuote]);
 
   if (!cartHydrated) {
     return (
@@ -155,8 +191,8 @@ export function CheckoutPage({
           </div>
         )}
 
-        <form onSubmit={submit} className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_400px] [&>*]:min-w-0">
-          <div className="min-w-0 space-y-6">
+        <form onSubmit={submit} className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_390px] [&>*]:min-w-0">
+          <div className="min-w-0 space-y-4 sm:space-y-5">
             <CheckoutShippingInfoSection
               form={form}
               savedAddresses={savedAddresses}
