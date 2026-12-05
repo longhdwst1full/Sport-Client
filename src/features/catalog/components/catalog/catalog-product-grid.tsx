@@ -1,8 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { ChevronDown, RotateCcw, Search } from 'lucide-react';
-import { Button } from '@/foundation/components/buttons';
+import { Button, buttonVariants } from '@/foundation/components/buttons';
 import { EmptyState, InlineAlert } from '@/foundation/components/feedback';
 import type { ProductShowcaseItem } from '../../model/product.mapper';
 import { trimToFullRows } from '@/shared/grid/full-rows';
@@ -34,6 +35,11 @@ interface CatalogProductGridProps {
   isLoadingMore?: boolean;
   isLoadMoreError?: boolean;
   loadMore?: () => void;
+  /**
+   * Có thì "Xem thêm" là liên kết sang màn danh sách (không tải nối tại chỗ). Trang chủ dùng để đưa khách
+   * sang `/products` có phân trang, bộ lọc và URL chia sẻ được.
+   */
+  viewAllHref?: string;
   /** Lưới cột/khoảng cách riêng của nơi dùng (lưới trưng bày trang chủ rộng hơn, không có sidebar). */
   gridClassName?: string;
   errorTitle?: string;
@@ -64,6 +70,7 @@ export function CatalogProductGrid({
   isLoadingMore = false,
   isLoadMoreError = false,
   loadMore,
+  viewAllHref,
   gridClassName = GRID_CLASS,
   errorTitle = 'Không thể tải danh sách sản phẩm lúc này.',
   emptyState,
@@ -182,19 +189,29 @@ export function CatalogProductGrid({
               )}
             </div>
           )}
-          <Button
-            variant="secondary"
-            onClick={loadMore}
-            disabled={isLoadingMore}
-            className="rounded-full px-6 disabled:opacity-60"
-          >
-            {isLoadingMore
-              ? 'Đang tải…'
-              : isLoadMoreError
-                ? 'Tải thêm chưa được — thử lại'
-                : 'Xem thêm'}
-            {!isLoadingMore && <ChevronDown className="size-4" aria-hidden="true" />}
-          </Button>
+          {viewAllHref ? (
+            <Link
+              href={viewAllHref}
+              className={buttonVariants({ variant: 'secondary', className: 'rounded-full px-6' })}
+            >
+              Xem thêm
+              <ChevronDown className="size-4" aria-hidden="true" />
+            </Link>
+          ) : (
+            <Button
+              variant="secondary"
+              onClick={loadMore}
+              disabled={isLoadingMore}
+              className="rounded-full px-6 disabled:opacity-60"
+            >
+              {isLoadingMore
+                ? 'Đang tải…'
+                : isLoadMoreError
+                  ? 'Tải thêm chưa được — thử lại'
+                  : 'Xem thêm'}
+              {!isLoadingMore && <ChevronDown className="size-4" aria-hidden="true" />}
+            </Button>
+          )}
         </div>
       )}
 

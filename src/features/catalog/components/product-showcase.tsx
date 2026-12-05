@@ -64,6 +64,8 @@ export function ProductShowcase({
         gridClassName={GRID_CLASS}
         total={total}
         showProgress
+        // Trang chủ (không có phạm vi danh mục/từ khoá) chuyển sang màn danh sách thay vì tải nối tại chỗ.
+        viewAllHref={!categorySlug && !searchQuery ? '/products' : undefined}
         errorTitle="Không thể tải sản phẩm lúc này."
         emptyState={
           <div className="rounded-3xl border border-dashed border-neutral-300 bg-white p-8 sm:p-12 text-center text-neutral-600">

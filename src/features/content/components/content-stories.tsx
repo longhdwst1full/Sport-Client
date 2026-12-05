@@ -8,10 +8,9 @@ import {
   ArrowUpRight,
   Clock,
   Calendar,
-  ChevronDown,
 } from 'lucide-react';
 import { useContentStories } from '../hooks/use-content-stories';
-import { Button } from '@/foundation/components/buttons';
+import { buttonVariants } from '@/foundation/components/buttons';
 import { ToggleChip } from '@/foundation/components/tabs-chips';
 import { ContentStoriesSkeleton } from './content-stories-skeleton';
 import { Reveal } from '@/foundation/components/motion';
@@ -27,7 +26,6 @@ export function ContentStories({ initialPosts = [] }: { initialPosts?: ContentPo
   const { stories: fetchedArticles, isPending } = useContentStories({ enabled: initialPosts.length === 0 });
   const allArticles = fetchedArticles.length > 0 ? fetchedArticles : initialPosts;
   const [activeCat, setActiveCat] = useState<string>(ALL_CATEGORY);
-  const [expanded, setExpanded] = useState(false);
 
   const categories: string[] = [ALL_CATEGORY, ...EDITORIAL_POST_TYPES];
 
@@ -37,9 +35,7 @@ export function ContentStories({ initialPosts = [] }: { initialPosts?: ContentPo
   }, [allArticles, activeCat]);
 
   // Trang chủ chỉ giới thiệu vài bài; đọc hết thì sang trang tin tức.
-  const visibleArticles = expanded
-    ? displayedArticles
-    : displayedArticles.slice(0, FEATURED_COUNT);
+  const visibleArticles = displayedArticles.slice(0, FEATURED_COUNT);
   const hiddenCount = displayedArticles.length - visibleArticles.length;
 
   if (isPending && allArticles.length === 0) return <ContentStoriesSkeleton />;
@@ -137,21 +133,10 @@ export function ContentStories({ initialPosts = [] }: { initialPosts?: ContentPo
 
       {hiddenCount > 0 && (
         <div className="mt-8 flex justify-center">
-          <Button variant="secondary" onClick={() => setExpanded(true)} className="rounded-full px-6">
+          {/* Sang chuyên mục tin tức thay vì mở rộng tại chỗ. */}
+          <Link href="/news" className={buttonVariants({ variant: 'secondary', className: 'rounded-full px-6' })}>
             <span>Xem thêm</span>
-            <ChevronDown className="size-4" aria-hidden="true" />
-          </Button>
-        </div>
-      )}
-
-      {expanded && displayedArticles.length > FEATURED_COUNT && (
-        <div className="mt-6 flex justify-center">
-          <Link
-            href="/news"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-900 hover:underline rounded focus-ring"
-          >
-            <span>Đọc toàn bộ chuyên mục tin tức</span>
-            <ArrowRight className="size-3.5" aria-hidden="true" />
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
       )}
