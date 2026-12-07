@@ -4,7 +4,7 @@
 >
 > **Last updated:** 2026-12-02
 >
-> **Change summary:** Bước 2 có bộ chọn "Gửi hàng từ" (`CheckoutPickupPicker`): chi nhánh kèm tồn, hết hàng thì mờ; đổi chi nhánh báo giá lại kèm `pickupBranchId`, mặc định để Backend chọn (Hà Nội). Trước đó: `useCheckoutQuote`: `releaseHeldReservation`/`invalidateQuote`/`handleCheckoutError`/`retryQuote` ổn định bằng `useCallback`; bỏ eslint-disable ở effect huỷ báo giá khi giỏ đổi. Không đổi hành vi. Trước đó: Báo giá gắn với chữ ký dòng giỏ (`checkoutLinesKey`): giỏ đổi sau báo giá (tab khác, xoá dòng) thì huỷ báo giá + trả hàng đang giữ rồi báo giá lại; `run()` chặn đặt đơn khi chữ ký lệch. Trước đó đơn được tạo theo dòng CŨ trong khi trang hiện dòng mới. Chỉ mở cổng thanh toán qua `trustedPaymentRedirectUrl`.
+> **Change summary:** Bỏ bộ chọn "Gửi hàng từ" ở thanh toán; chi nhánh chọn ở trang sản phẩm (lưu session) hoặc Backend chọn (Hà Nội). Trước đó: bước 2 có bộ chọn "Gửi hàng từ" (`CheckoutPickupPicker`): chi nhánh kèm tồn, hết hàng thì mờ; đổi chi nhánh báo giá lại kèm `pickupBranchId`, mặc định để Backend chọn (Hà Nội). Trước đó: `useCheckoutQuote`: `releaseHeldReservation`/`invalidateQuote`/`handleCheckoutError`/`retryQuote` ổn định bằng `useCallback`; bỏ eslint-disable ở effect huỷ báo giá khi giỏ đổi. Không đổi hành vi. Trước đó: Báo giá gắn với chữ ký dòng giỏ (`checkoutLinesKey`): giỏ đổi sau báo giá (tab khác, xoá dòng) thì huỷ báo giá + trả hàng đang giữ rồi báo giá lại; `run()` chặn đặt đơn khi chữ ký lệch. Trước đó đơn được tạo theo dòng CŨ trong khi trang hiện dòng mới. Chỉ mở cổng thanh toán qua `trustedPaymentRedirectUrl`.
 
 ## Nơi gửi hàng (2026-12-02)
 

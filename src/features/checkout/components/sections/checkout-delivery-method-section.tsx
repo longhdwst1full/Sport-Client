@@ -3,8 +3,6 @@ import { Button } from '@/foundation/components/buttons';
 import { InlineAlert, Spinner } from '@/foundation/components/feedback';
 import type { CheckoutQuoteDto } from '@/generated/api/checkout/checkout.schemas';
 import type { CheckoutQuoteView } from '../../model/checkout.mapper';
-import type { PickupOptionView } from '../../model/pickup-options.mapper';
-import { CheckoutPickupPicker } from '../checkout-pickup-picker';
 import { CheckoutStepSection } from './checkout-step-section';
 
 /** Thẻ chọn gọn đồng nhất với bộ chọn chi nhánh và thanh toán. */
@@ -37,9 +35,6 @@ export function CheckoutDeliveryMethodSection({
   autoQuoting,
   quote,
   retryQuote,
-  pickupOptions = [],
-  selectedBranchId,
-  onSelectPickup,
 }: {
   shopArranged: boolean;
   setShopArranged: (value: boolean) => void;
@@ -56,9 +51,6 @@ export function CheckoutDeliveryMethodSection({
   quote: CheckoutQuoteDto | undefined;
   retryQuote: () => void;
   /** Chi nhánh có thể gửi hàng + tồn; chỉ hiện chi nhánh còn hàng khi có >= 2 chi nhánh. */
-  pickupOptions?: PickupOptionView[];
-  selectedBranchId?: string;
-  onSelectPickup?: (branchId: string) => void;
 }) {
   return (
     <CheckoutStepSection step={2} icon={Truck} title="Phương thức vận chuyển">
@@ -169,15 +161,6 @@ export function CheckoutDeliveryMethodSection({
           </span>
         </button>
       </div>
-
-      {!shopArranged && onSelectPickup && (
-        <CheckoutPickupPicker
-          options={pickupOptions}
-          selectedBranchId={selectedBranchId}
-          onSelect={onSelectPickup}
-          disabled={quotePending && !refreshingQuote}
-        />
-      )}
 
       {error && !autoQuoting && !quote && (
         <InlineAlert role="alert" className="mt-3 flex flex-col gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700 sm:flex-row sm:items-center sm:justify-between">

@@ -108,11 +108,6 @@ export function CheckoutPage({
     effectiveItems.map(({ variantId, quantity }) => ({ variantId, quantity })),
     !stockBlocked,
   );
-  const selectPickup = (branchId: string) => {
-    setPickupBranchId(branchId);
-    writePreferredPickupBranchId(branchId);
-    if (quote) invalidateQuote(true);
-  };
 
   useEffect(() => {
     if (pickup.options.length === 0) return;
@@ -214,9 +209,6 @@ export function CheckoutPage({
               autoQuoting={autoQuoting}
               quote={quote}
               retryQuote={retryQuote}
-              pickupOptions={pickup.options}
-              selectedBranchId={form.pickupBranchId ?? quote?.branchId}
-              onSelectPickup={selectPickup}
             />
 
             <CheckoutPaymentMethodSection

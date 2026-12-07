@@ -213,27 +213,18 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
     await renderQuoted();
 
     expect(prepareCheckout.mock.calls[0][1]).toMatchObject({ pickupBranchId: '12' });
-    expect(screen.getByRole('radio', { name: /Hưng Yên/ }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByRole('radiogroup', { name: 'Nơi gửi hàng' })).toBeNull();
   });
 
-  it('đổi nơi gửi hàng: ẩn chi nhánh hết hàng và số tồn; chọn nơi mới sẽ báo giá lại kèm pickupBranchId', async () => {
+  it('không còn bộ chọn nơi gửi ở thanh toán; báo giá đầu để Backend chọn chi nhánh mặc định', async () => {
     prepareCheckout.mockResolvedValue({ quote: { ...readyQuote(), branchId: '11' }, context: { mode: 'GUEST', cartToken: 'ct-1' } });
     await renderQuoted();
+
     expect(prepareCheckout.mock.calls[0][1]).not.toHaveProperty('pickupBranchId');
-
-    const branchGroup = within(screen.getByRole('radiogroup', { name: 'Nơi gửi hàng' }));
-    expect(branchGroup.queryByRole('radio', { name: /Bắc Ninh/ })).toBeNull();
-    expect(branchGroup.queryByText(/Còn 9|Còn 5|Hết hàng/)).toBeNull();
-    expect(branchGroup.getByRole('radio', { name: /Hà Nội/ }).getAttribute('aria-checked')).toBe('true');
-
-    fireEvent.click(branchGroup.getByRole('radio', { name: /Hưng Yên/ }));
-    await flush();
-
-    expect(prepareCheckout).toHaveBeenCalledTimes(2);
-    expect(prepareCheckout.mock.calls[1][1]).toMatchObject({ pickupBranchId: '12' });
+    expect(screen.queryByRole('radiogroup', { name: 'Nơi gửi hàng' })).toBeNull();
   });
 
-  it('chi nhánh mặc định hết hàng: ẩn mặc định và tự lấy chi nhánh còn hàng cho báo giá', async () => {
+  it('chi nhánh mặc định hết hàng: tự lấy chi nhánh còn hàng cho báo giá', async () => {
     const original = pickupOptions.value;
     pickupOptions.value = [
       { branchId: '11', name: 'Chi nhánh Hà Nội', address: null, isDefault: true, selectable: false, stockLabel: 'Hết hàng' },
@@ -243,9 +234,7 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
       prepareCheckout.mockResolvedValue({ quote: { ...readyQuote(), branchId: '12', branchName: 'Chi nhánh Hưng Yên' }, context: { mode: 'GUEST', cartToken: 'ct-1' } });
       await renderQuoted();
 
-      const branchGroup = within(screen.getByRole('radiogroup', { name: 'Nơi gửi hàng' }));
-      expect(branchGroup.queryByRole('radio', { name: /Hà Nội/ })).toBeNull();
-      expect(branchGroup.getByRole('radio', { name: /Hưng Yên/ }).getAttribute('aria-checked')).toBe('true');
+      expect(screen.queryByRole('radiogroup', { name: 'Nơi gửi hàng' })).toBeNull();
       expect(prepareCheckout.mock.calls[0][1]).toMatchObject({ pickupBranchId: '12' });
     } finally {
       pickupOptions.value = original;
