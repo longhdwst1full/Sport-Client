@@ -101,9 +101,6 @@ export function ProductBranchStock({
           <Store aria-hidden className="size-3.5 text-brand-600" />
           <span>{hasMultiple ? 'Chọn nơi lấy hàng' : 'Còn hàng tại'}</span>
         </h3>
-        {hasMultiple && (
-          <span className="text-2xs font-medium text-neutral-500">Ưu tiên khi đặt hàng</span>
-        )}
       </div>
 
       <ul
@@ -140,17 +137,6 @@ export function ProductBranchStock({
                   {option.name}
                 </span>
 
-                {option.isDefault && (
-                  <span
-                    className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-3xs font-semibold ring-1 ring-inset ${
-                      isSelected
-                        ? 'bg-white text-brand-700 ring-brand-200'
-                        : 'bg-neutral-100 text-neutral-600 ring-neutral-200'
-                    }`}
-                  >
-                    Mặc định
-                  </span>
-                )}
               </button>
             </li>
           );

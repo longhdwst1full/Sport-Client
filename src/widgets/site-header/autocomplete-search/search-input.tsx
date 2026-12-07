@@ -42,6 +42,8 @@ export function SearchInput({
       onKeyDown={onKeyDown}
       placeholder={placeholder}
       autoComplete="off"
+      // FE-04: từ khoá dài hơn không làm kết quả tốt hơn, chỉ làm URL/request phình.
+      maxLength={100}
       role="combobox"
       aria-expanded={isOpen}
       aria-controls={isOpen ? listboxId : undefined}

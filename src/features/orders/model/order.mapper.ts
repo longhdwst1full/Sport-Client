@@ -2,6 +2,7 @@ import type { OrderDetailDto, OrderSummaryDto } from '@/generated/api/orders/ord
 import { vndMoney, formatVnd } from '@/shared/format/money';
 import { formatDateTime } from '@/shared/format/date-time';
 import { orderStatusLabels, orderStatusTone, paymentStatusLabels } from './order.constants';
+import { safeExternalHttpsUrl } from '@/shared/validation';
 
 /** Nhãn tách khỏi mã để đổi chữ hiển thị không làm đổi so sánh nghiệp vụ. */
 export const paymentMethodLabels: Record<string, string> = {
@@ -313,7 +314,7 @@ export function toOrderDetailView(dto: OrderDetailDto): OrderDetailView {
     carrierCode: shipmentDto?.carrierCode ?? null,
     carrierLabel,
     trackingNo: shipmentDto?.trackingNo ?? null,
-    trackingUrl: shipmentDto?.trackingUrl ?? null,
+    trackingUrl: safeExternalHttpsUrl(shipmentDto?.trackingUrl),
     shippedAtLabel: at(shipmentDto?.shippedAt),
     deliveredAtLabel: at(shipmentDto?.deliveredAt),
     estimatedDeliveryLabel,

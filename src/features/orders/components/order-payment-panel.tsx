@@ -236,7 +236,7 @@ export function OrderPaymentPanel({
           {view.evidences.map((evidence) => (
             <a
               key={evidence.id}
-              href={evidence.fileUrl}
+              href={evidence.fileUrl ?? undefined}
               target="_blank"
               rel="noreferrer"
               className="focus-ring-tight flex items-center justify-between rounded-xl border border-neutral-200 bg-neutral-50/60 p-2.5 text-xs transition hover:border-neutral-300 hover:bg-neutral-50"

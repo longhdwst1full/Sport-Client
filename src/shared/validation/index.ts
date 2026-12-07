@@ -6,3 +6,4 @@ export {
   phoneError,
   toLocalVietnamesePhone,
 } from './contact';
+export { safeExternalHttpsUrl, safeNavigationHref } from './safe-href';

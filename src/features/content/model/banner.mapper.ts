@@ -1,4 +1,5 @@
 import type { ActiveBannerDto } from '@/generated/api/content/content.schemas';
+import { safeNavigationHref } from '@/shared/validation';
 
 /** Re-export cho widget (không được import thẳng SDK generated). */
 export { BannerPlacement } from '@/generated/api/content/content.schemas';
@@ -27,7 +28,7 @@ export function toBannerView(dto: ActiveBannerDto): BannerView {
     title: blankToNull(dto.title),
     subtitle: blankToNull(dto.subtitle),
     ctaText: blankToNull(dto.ctaText),
-    targetUrl: blankToNull(dto.targetUrl),
+    targetUrl: safeNavigationHref(dto.targetUrl),
     desktopImageUrl: dto.desktopImageUrl,
     mobileImageUrl: blankToNull(dto.mobileImageUrl),
   };

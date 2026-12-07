@@ -4,10 +4,12 @@ import { formatDateTime } from '@/shared/format/date-time';
 import { paymentEvidenceStatusLabels, paymentProviderLabels, paymentStatusLabels } from './order.constants';
 import { paymentMethodLabels } from './order.mapper';
 import { trustedBankQrUrl, trustedPaymentRedirectUrl } from './payment-redirect';
+import { safeExternalHttpsUrl } from '@/shared/validation';
 
 export interface PaymentEvidenceView {
   id: string;
-  fileUrl: string;
+  /** Null khi URL không phải https hợp lệ (FE-01) — UI không gắn link. */
+  fileUrl: string | null;
   thumbnailUrl: string;
   statusCode: string;
   statusLabel: string;
@@ -80,7 +82,7 @@ export function toPaymentDetailView(dto: PaymentDetailDto): PaymentDetailView {
     version: dto.version,
     evidences: dto.evidences.map((evidence) => ({
       id: evidence.id,
-      fileUrl: evidence.fileUrl,
+      fileUrl: safeExternalHttpsUrl(evidence.fileUrl),
       thumbnailUrl: evidence.thumbnailUrl,
       statusCode: evidence.status,
       statusLabel: paymentEvidenceStatusLabels[evidence.status] ?? evidence.status,

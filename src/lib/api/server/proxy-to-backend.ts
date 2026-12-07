@@ -107,7 +107,9 @@ export function validateProxyRequest(request: Request): Response | null {
     return proxyError(413, 'PAYLOAD_TOO_LARGE', 'Dữ liệu gửi lên quá lớn.');
   }
   const contentType = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
-  if (contentType && contentType !== 'application/json') {
+  // FE-03: request ghi CÓ thân phải khai `application/json`; thân rỗng (lệnh không body) vẫn qua.
+  const hasBody = declaredLength > 0 || request.headers.has('transfer-encoding');
+  if ((contentType || hasBody) && contentType !== 'application/json') {
     return proxyError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Định dạng dữ liệu không được hỗ trợ.');
   }
   return null;
@@ -235,6 +237,8 @@ export async function proxyToBackend(request: Request, path: string): Promise<Re
     }
     // Nhiều cookie (access + refresh) phải giữ thành nhiều dòng `set-cookie`; `get()` gộp bằng dấu phẩy.
     for (const cookie of response.headers.getSetCookie()) outgoing.headers.append('set-cookie', cookie);
+    // FE-03: phản hồi qua proxy có thể chứa dữ liệu cá nhân; upstream không nói gì thì cấm cache (CDN lẫn trình duyệt).
+    if (!outgoing.headers.has('cache-control')) outgoing.headers.set('cache-control', 'private, no-store');
     return outgoing;
   } catch (error) {
     if (error instanceof DOMException && error.name === 'TimeoutError') {

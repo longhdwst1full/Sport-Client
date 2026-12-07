@@ -196,7 +196,6 @@ export function SiteFooter({ categories }: { categories?: readonly FooterCategor
                 <Mail aria-hidden className="size-4 shrink-0 text-brand-400" />
                 Email: {STORE_CONTACT.email}
               </a>
-              <p className="text-xs text-neutral-400">Mở cửa: {STORE_CONTACT.openingHours}</p>
             </div>
           </div>
         </section>
