@@ -64,6 +64,13 @@ export function CheckoutPage({
   const checkoutQuote = useCheckoutQuote({ form, removeItem, toast });
   const { quote, displayQuoteView, refreshingQuote, busy, error, autoQuoting, quotePending, invalidateQuote, retryQuote, refreshConsultedQuote, setError, confirmIdempotencyKey } = checkoutQuote;
   const [policyDialog, setPolicyDialog] = useState<PolicyDialogMode | null>(null);
+  // INVARIANT: đơn cồng kềnh (Backend báo `shopArrangedRequired`) chỉ đi "Nhờ shop gửi"; tự chọn sẵn để bước
+  // xác nhận không gửi giao thường (Backend vẫn tự chặn, đây chỉ để giao diện khớp).
+  const shopArrangedRequired = quote?.shopArrangedRequired === true;
+  const { setShopArranged } = form;
+  useEffect(() => {
+    if (shopArrangedRequired && !shopArranged) setShopArranged(true);
+  }, [shopArrangedRequired, shopArranged, setShopArranged]);
   const { placedOrder, redirectingToVnpay, submit, submitAfterAgree } = usePlaceOrder({
     form,
     checkoutQuote,
@@ -199,6 +206,7 @@ export function CheckoutPage({
             <CheckoutDeliveryMethodSection
               shopArranged={shopArranged}
               setShopArranged={form.setShopArranged}
+              shopArrangedRequired={shopArrangedRequired}
               onSelectionChange={changeSelection}
               freeRadiusKm={freeRadiusKm}
               quotePending={quotePending && !refreshingQuote}

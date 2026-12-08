@@ -25,6 +25,7 @@ const radioDot = (selected: boolean) =>
 export function CheckoutDeliveryMethodSection({
   shopArranged,
   setShopArranged,
+  shopArrangedRequired = false,
   onSelectionChange,
   freeRadiusKm,
   quotePending,
@@ -38,6 +39,8 @@ export function CheckoutDeliveryMethodSection({
 }: {
   shopArranged: boolean;
   setShopArranged: (value: boolean) => void;
+  /** Đơn cồng kềnh: chỉ được "Nhờ shop gửi", khóa giao tiêu chuẩn (GHN). */
+  shopArrangedRequired?: boolean;
   /** Gọi sau khi khách đổi cách giao; không báo giá lại trừ khi trang quyết định (xem checkout-page). */
   onSelectionChange?: () => void;
   freeRadiusKm: number;
@@ -59,8 +62,9 @@ export function CheckoutDeliveryMethodSection({
           type="button"
           role="radio"
           aria-checked={!shopArranged}
-          onClick={() => { if (!shopArranged) return; setShopArranged(false); onSelectionChange?.(); }}
-          className={compactOption(!shopArranged)}
+          disabled={shopArrangedRequired}
+          onClick={() => { if (!shopArranged || shopArrangedRequired) return; setShopArranged(false); onSelectionChange?.(); }}
+          className={`${compactOption(!shopArranged)} ${shopArrangedRequired ? 'cursor-not-allowed opacity-50' : ''}`}
         >
           <span aria-hidden className={radioDot(!shopArranged)}>
             {!shopArranged && <Check className="size-2 stroke-[3]" />}
@@ -149,7 +153,9 @@ export function CheckoutDeliveryMethodSection({
               Nhờ shop gửi
             </strong>
             <span className="mt-0.5 block text-2xs leading-snug text-neutral-500">
-              Hàng cồng kềnh; shop báo cước riêng.
+              {shopArrangedRequired
+                ? 'Đơn hàng cồng kềnh chỉ hỗ trợ nhờ shop gửi; shop liên hệ báo cước.'
+                : 'Hàng cồng kềnh; shop báo cước riêng.'}
             </span>
             {shopArranged && (
               <div className="mt-1.5 border-t border-neutral-100/90 pt-1.5">

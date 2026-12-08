@@ -20,6 +20,7 @@ export function FreeShippingProgress({ subtotal, threshold, className = '' }: Fr
         <Truck aria-hidden className="size-4 shrink-0 text-neutral-500" />
         Miễn phí giao hàng cho đơn từ {formatVnd(progress.threshold)}
       </p>
+      <p className="mt-0.5 text-2xs text-neutral-500">Áp dụng nội thành Hà Nội, TP. HCM, không áp dụng hàng cồng kềnh.</p>
       <div
         role="progressbar"
         aria-label="Tiến độ miễn phí giao hàng"
@@ -35,7 +36,7 @@ export function FreeShippingProgress({ subtotal, threshold, className = '' }: Fr
       </div>
       <p className={`mt-1.5 font-semibold ${progress.reached ? 'text-success-700' : 'text-neutral-600'}`}>
         {progress.reached
-          ? 'Đơn của bạn được miễn phí giao hàng'
+          ? 'Đơn của bạn đạt mức miễn phí giao hàng'
           : `Mua thêm ${formatVnd(progress.remaining)} để được miễn phí giao hàng`}
       </p>
     </div>
