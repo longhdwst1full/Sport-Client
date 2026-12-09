@@ -22,7 +22,7 @@ describe('FreeShippingProgress', () => {
 
   it('confirms free delivery once the threshold is reached', () => {
     render(<FreeShippingProgress subtotal={5_000_000} threshold={5_000_000} />);
-    expect(screen.getByText('Đơn của bạn được miễn phí giao hàng')).toBeTruthy();
+    expect(screen.getByText('Đơn của bạn đạt mức miễn phí giao hàng')).toBeTruthy();
     expect(screen.queryByText(/Mua thêm/)).toBeNull();
   });
 });
