@@ -8,6 +8,7 @@ import { parsePickupBranchId, readPreferredPickupBranchId, writePreferredPickupB
 import { CheckoutSkeleton } from '../components/checkout-skeleton';
 import { isOverStock, useCartActions, useCartStockLimits, type CartItem } from '@/features/cart';
 import { useCustomerAuth } from '@/features/auth';
+import { useGetCustomerProfile } from '@/generated/api/customer/customer';
 import { useToast } from '@/shared/components/global-toast';
 import { usePublicNumberParameter } from '@/features/site-config';
 import { toOrderDetailView } from '@/features/orders';
@@ -49,7 +50,12 @@ export function CheckoutPage({
   const router = useRouter();
   const { removeItem } = useCartActions();
   const { toast } = useToast();
-  const { isAuthenticated, isLoaded, customer } = useCustomerAuth();
+  const { isAuthenticated: sessionHint, isLoaded: hintLoaded, customer } = useCustomerAuth();
+  // INVARIANT: đã đăng nhập thì đơn phải thuộc tài khoản. Cờ phiên ở trình duyệt có thể tắt trong khi phiên (cookie)
+  // vẫn sống; khi đó hỏi máy chủ một lần trước khi chọn giỏ, tránh đặt đơn bằng giỏ khách vãng lai.
+  const sessionProbe = useGetCustomerProfile({ query: { enabled: hintLoaded && !sessionHint, retry: false, staleTime: 60_000 } });
+  const isAuthenticated = sessionHint || sessionProbe.isSuccess;
+  const isLoaded = hintLoaded && (sessionHint || !sessionProbe.isPending);
   const { effectiveItems, localSubtotal, cartHydrated } = useCheckoutCart();
   const stockOf = useCartStockLimits(effectiveItems);
   // INVARIANT: dòng vượt số đặt được (API `availableQuantity`) thì không báo giá/đặt đơn — khách sửa ở giỏ.
