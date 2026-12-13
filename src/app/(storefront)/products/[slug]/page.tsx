@@ -4,7 +4,6 @@ import { ProductDetailPage } from '@/features/catalog/pages/product-detail-page'
 import { toProductSeoDescription } from '@/features/catalog';
 import { toVariantFlashPrices } from '@/features/promotions';
 import { ProductBranchStock } from '@/widgets/product-branch-stock';
-import { ProductShippingEstimate } from '@/widgets/product-shipping-estimate';
 import type { getCatalogProduct } from '@/generated/api/catalog/catalog';
 import { ApiError } from '@/lib/api/fetcher';
 import { buildPageMetadata } from '@/lib/seo/page-metadata';
@@ -93,7 +92,6 @@ export default async function ProductDetailRoute({
       relatedCategorySlug={relatedCategorySlug}
       flashPrices={flashPrices}
       BranchStock={ProductBranchStock}
-      ShippingEstimate={ProductShippingEstimate}
     />
   );
 }
