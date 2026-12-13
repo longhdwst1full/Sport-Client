@@ -10,3 +10,4 @@ export {
   readPreferredPickupBranchId,
   writePreferredPickupBranchId,
 } from './model/preferred-pickup-branch';
+export { useShippingEstimate, type ShippingEstimateView } from './hooks/use-shipping-estimate';

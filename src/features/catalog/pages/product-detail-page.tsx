@@ -37,9 +37,11 @@ interface ProductDetailPageProps {
   flashPrices?: VariantFlashPrices;
   /** Tồn theo chi nhánh của biến thể đang chọn (widget do route ghép). */
   BranchStock?: ComponentType<{ variantId: string }>;
+  /** Ước tính phí giao do route ghép (catalog không import address/checkout). */
+  ShippingEstimate?: ComponentType<{ variantId: string; quantity: number; pickupBranchId?: string | null }>;
 }
 
-export function ProductDetailPage({ product, slug, relatedCategorySlug, flashPrices, BranchStock }: ProductDetailPageProps) {
+export function ProductDetailPage({ product, slug, relatedCategorySlug, flashPrices, BranchStock, ShippingEstimate }: ProductDetailPageProps) {
   // CONTRACT: `ProductDetailDto` chưa có trường thông số kỹ thuật. Bản trước
   // hiển thị một bảng cố định cho MỌI sản phẩm — gồm cả tải trọng, kích thước và
   // chứng nhận CE/EN957 — tức là công bố thông số và chứng nhận không có thật.
@@ -124,6 +126,7 @@ export function ProductDetailPage({ product, slug, relatedCategorySlug, flashPri
               categorySlug={relatedCategorySlug}
               highlights={keyHighlights}
               BranchStock={BranchStock}
+              ShippingEstimate={ShippingEstimate}
             />
           </div>
         </div>

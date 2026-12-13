@@ -1,4 +1,5 @@
 export { VietnamAddressSelector } from './components/vietnam-address-selector';
+export { DivisionSelect } from './components/division-select';
 export {
   EMPTY_SELECTED_ADDRESS,
   joinAddressParts,

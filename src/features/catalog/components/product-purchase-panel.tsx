@@ -27,6 +27,7 @@ export function ProductPurchasePanel({
   categorySlug,
   highlights,
   BranchStock,
+  ShippingEstimate,
 }: {
   product: ProductPurchaseView;
   flashPrices?: VariantFlashPrices;
@@ -42,6 +43,8 @@ export function ProductPurchasePanel({
     onSelectBranch?: (branchId: string | null) => void;
     onBranchStockChange?: (availableQuantity: number | null) => void;
   }>;
+  /** Ước tính phí giao theo tỉnh/quận do route ghép; nhận biến thể, số lượng và chi nhánh đang chọn. */
+  ShippingEstimate?: ComponentType<{ variantId: string; quantity: number; pickupBranchId?: string | null }>;
 }) {
   const { addItem } = useCartActions();
   const cartItems = useCartItems();
@@ -255,6 +258,10 @@ export function ProductPurchasePanel({
           onSelectBranch={setSelectedBranchId}
           onBranchStockChange={setBranchAvailableQuantity}
         />
+      )}
+
+      {ShippingEstimate && selectedVariant && selectedVariant.sellable && (
+        <ShippingEstimate variantId={selectedVariant.id} quantity={quantity} pickupBranchId={selectedBranchId} />
       )}
 
       {/* Bundle Breakdown if Variant has Bundle */}

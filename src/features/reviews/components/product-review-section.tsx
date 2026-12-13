@@ -7,6 +7,9 @@ import { Button } from '@/foundation/components/buttons';
 import { EmptyState, ErrorState, Skeleton } from '@/foundation/components/feedback';
 import { RatingStars } from '@/foundation/components/indicators';
 import { useProductReviews } from '../hooks/use-product-reviews';
+
+/** Số đánh giá hiện mỗi lần; hết số đã tải mà server còn thì gọi trang kế. */
+const REVIEWS_VISIBLE_STEP = 10;
 import { formatAverageRating, type ReviewView } from '../model/review.mapper';
 
 export type { ReviewView };
@@ -47,15 +50,22 @@ export function ProductReviewSection({
   productSlug?: string;
 }) {
   const [activeFilter, setActiveFilter] = useState<ReviewFilter>('all');
-  const { reviews, total, averageRating, breakdown, isPending, isError } = useProductReviews(
-    productSlug ?? '',
-  );
+  const { reviews, total, averageRating, breakdown, isPending, isError, hasMore, isLoadingMore, loadMore } =
+    useProductReviews(productSlug ?? '');
+  const [visibleCount, setVisibleCount] = useState(REVIEWS_VISIBLE_STEP);
 
   const filtered = useMemo(() => {
     if (activeFilter === 'verified') return reviews.filter((review) => review.verifiedPurchase);
     if (activeFilter === 'all') return reviews;
     return reviews.filter((review) => review.rating === Number(activeFilter));
   }, [reviews, activeFilter]);
+
+  const shown = filtered.slice(0, visibleCount);
+  const canShowMore = filtered.length > visibleCount || hasMore;
+  const showMore = () => {
+    if (filtered.length > visibleCount) setVisibleCount((count) => count + REVIEWS_VISIBLE_STEP);
+    else loadMore();
+  };
 
   return (
     <section id="reviews" aria-labelledby="product-reviews-title" className="scroll-mt-32 space-y-6">
@@ -126,11 +136,14 @@ export function ProductReviewSection({
                     key={filter.id}
                     variant={active ? 'primary' : 'secondary'}
                     size="sm"
-                    onClick={() => setActiveFilter(filter.id)}
+                    onClick={() => {
+                      setActiveFilter(filter.id);
+                      setVisibleCount(REVIEWS_VISIBLE_STEP);
+                    }}
                     aria-pressed={active}
                     className={active ? 'bg-neutral-800 text-xs shadow-sm' : 'border-neutral-200 text-xs text-neutral-700'}
                   >
-                    {filter.label(reviews.length)}
+                    {filter.label(total)}
                   </Button>
                 );
               })}
@@ -142,7 +155,7 @@ export function ProductReviewSection({
                   Không có đánh giá nào khớp bộ lọc này.
                 </p>
               ) : (
-                filtered.map((review) => (
+                shown.map((review) => (
                   <article key={review.id} className="border-b border-neutral-100 pb-6 last:border-0">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-center gap-3">
@@ -201,6 +214,13 @@ export function ProductReviewSection({
                 ))
               )}
             </div>
+            {canShowMore && (
+              <div className="mt-6 flex justify-center">
+                <Button variant="secondary" size="sm" onClick={showMore} disabled={isLoadingMore} className="border-neutral-200 text-xs text-neutral-700">
+                  {isLoadingMore ? 'Đang tải…' : 'Xem thêm đánh giá'}
+                </Button>
+              </div>
+            )}
           </>
         )}
 

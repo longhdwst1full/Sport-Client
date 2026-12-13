@@ -18,6 +18,22 @@ paths:
           in: path
           schema:
             type: string
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 10000
+            default: 1
+            type: number
+        - name: limit
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 100
+            type: number
       responses:
         "200":
           description: ""
@@ -327,12 +343,18 @@ components:
             $ref: "#/components/schemas/ProductReviewDto"
         total:
           type: number
+          description: Tổng số đánh giá khớp bộ lọc, không phụ thuộc trang
         averageRating:
           type: number
+          description: Điểm trung bình trên toàn bộ đánh giá khớp bộ lọc, không chỉ trang hiện tại
+        hasMore:
+          type: boolean
+          description: Còn trang sau
       required:
         - items
         - total
         - averageRating
+        - hasMore
     ReviewCommentDto:
       type: object
       properties:
