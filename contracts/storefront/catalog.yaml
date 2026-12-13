@@ -652,6 +652,14 @@ components:
           type: string
         name:
           type: string
+        color:
+          type: string
+          nullable: true
+          description: Màu; trục chọn ở trang sản phẩm
+        size:
+          type: string
+          nullable: true
+          description: Kích cỡ; trục chọn ở trang sản phẩm
         weightGrams:
           type: number
           minimum: 0

@@ -38,6 +38,8 @@ function product(availableQuantity: number | null, inStock: boolean | null = (av
       id: 'v1',
       sku: 'TA-5KG',
       name: '5kg',
+      color: null,
+      size: null,
       priceAmount: 450_000,
       priceLabel: '450.000 ₫',
       sellable: inStock !== false,

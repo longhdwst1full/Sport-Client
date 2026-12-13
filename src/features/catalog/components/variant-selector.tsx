@@ -1,6 +1,8 @@
 import { Check, Zap } from 'lucide-react';
 import type { ProductVariantOptionView } from '../model/product.mapper';
 import type { VariantFlashPrices } from '../model/variant-flash-price';
+import { toVariantAxes } from '../model/variant-options';
+import { VariantAxisPicker } from './variant-axis-picker';
 
 interface VariantSelectorProps {
   variants: ProductVariantOptionView[];
@@ -22,6 +24,11 @@ export function VariantSelector({ variants, selectedVariantId, onSelectVariant, 
         <span className="font-mono text-2xs text-neutral-500">SKU: {active.sku}</span>
       </div>
     );
+  }
+
+  const axes = toVariantAxes(variants);
+  if (axes && active) {
+    return <VariantAxisPicker axes={axes} variants={variants} selected={active} onSelectVariant={onSelectVariant} />;
   }
 
   return (

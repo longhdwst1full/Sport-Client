@@ -52,6 +52,9 @@ export interface ProductVariantOptionView {
   id: string;
   sku: string;
   name: string;
+  /** Trục chọn ở trang chi tiết (`toVariantAxes`); null khi Admin chưa nhập. */
+  color: string | null;
+  size: string | null;
   /** Null khi biến thể chưa có giá hiệu lực; không dựng ra số 0 gây hiểu nhầm. */
   priceAmount: number | null;
   priceLabel: string;
@@ -98,6 +101,8 @@ export function toProductPurchaseView(dto: ProductDetailDto): ProductPurchaseVie
         id: variant.id,
         sku: variant.sku,
         name: variant.name,
+        color: variant.color ?? null,
+        size: variant.size ?? null,
         priceAmount: amount,
         priceLabel: amount === null ? 'Liên hệ' : vndMoney.format(amount),
         // INVARIANT: chỉ biến thể ACTIVE có giá hiệu lực mới được thêm vào giỏ.
