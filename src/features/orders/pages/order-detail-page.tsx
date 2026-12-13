@@ -47,6 +47,8 @@ export function OrderDetailPage({ orderNo }: { orderNo: string }) {
   // Hook tải đơn gọi trước hook hủy đơn: effect thu hồi mã truy cập vãng lai giữ nguyên thứ tự chạy cũ.
   const { isAuthenticated, isLoaded, guestToken, accessMode, lookupGrant, lookupExpired, orderQuery, order, view, canCancel } =
     useOrderDetail(orderNo);
+  // Chỉ đơn đã giao/hoàn tất mới có chuyện đổi trả để hướng dẫn khách vãng lai.
+  const returnableStatus = order?.status === 'DELIVERED' || order?.status === 'COMPLETED';
   const lookupHref = `${GUEST_LOOKUP_ROUTE}?orderNo=${encodeURIComponent(orderNo)}`;
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -178,7 +180,7 @@ export function OrderDetailPage({ orderNo }: { orderNo: string }) {
                   onOpenCancel={() => setShowCancel(true)}
                   onPrintReceipt={printOrderReceipt}
                 />
-                {accessMode === 'lookup' && <OrderReturnCta orderNo={orderNo} authenticated={isAuthenticated} />}
+                {accessMode === 'lookup' && <OrderReturnCta orderNo={orderNo} authenticated={isAuthenticated} returnable={returnableStatus} />}
                 <OrderReceiptPrint order={order} />
               </div>
 
@@ -204,7 +206,7 @@ export function OrderDetailPage({ orderNo }: { orderNo: string }) {
                     }}
                   />
 
-                  <OrderReturnCta orderNo={orderNo} authenticated={isAuthenticated} />
+                  <OrderReturnCta orderNo={orderNo} authenticated={isAuthenticated} returnable={returnableStatus} />
                 </aside>
               )}
             </div>
