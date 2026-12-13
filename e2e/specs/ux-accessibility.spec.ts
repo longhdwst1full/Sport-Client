@@ -8,10 +8,10 @@ const catalog = {
   items: [
     { id: '900001', productNo: 'A11Y-1', name: 'Sản phẩm kiểm tra tương phản', slug: 'a11y-contrast', brand: 'Thương hiệu kiểm thử',
       primaryCategory: 'Kiểm thử', productType: 'STANDARD', status: 'PUBLISHED', isPublished: true, version: 1,
-      defaultVariantId: '900002', defaultVariantSku: 'A11Y-SKU', minPrice: '100000', currency: 'VND', imageUrl: null, inStock: true },
+      defaultVariantId: '900002', defaultVariantSku: 'A11Y-SKU', variantCount: 1, minPrice: '100000', currency: 'VND', imageUrl: null, inStock: true },
     { id: '900003', productNo: 'A11Y-2', name: 'Sản phẩm chưa có bảng giá', slug: 'a11y-no-price', brand: 'Thương hiệu kiểm thử',
       primaryCategory: 'Kiểm thử', productType: 'STANDARD', status: 'PUBLISHED', isPublished: true, version: 1,
-      minPrice: null, currency: 'VND', imageUrl: null, inStock: true },
+      variantCount: 0, minPrice: null, currency: 'VND', imageUrl: null, inStock: true },
   ], meta: { page: 1, limit: 12, total: 2, totalPages: 1 },
 } satisfies ProductListResponseDto;
 

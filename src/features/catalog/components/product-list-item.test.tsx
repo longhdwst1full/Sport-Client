@@ -29,6 +29,7 @@ const product: ProductShowcaseItem = {
   displayPrice: '5.000.000 ₫',
   hasPrice: true,
   isSellable: true,
+  canQuickAdd: true,
   inStock: true,
   shortDescription: 'Máy chạy êm, gập gọn.',
 };

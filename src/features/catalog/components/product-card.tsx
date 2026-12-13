@@ -29,7 +29,7 @@ export interface ProductCardProps {
 function buyTitle(product: ProductShowcaseItem): string {
   if (product.inStock === false) return 'Sản phẩm tạm hết hàng';
   if (!product.hasPrice) return 'Sản phẩm chưa có giá';
-  return product.isSellable ? 'Mua ngay' : 'Mở chi tiết để chọn phiên bản';
+  return product.canQuickAdd ? 'Mua ngay' : 'Mở chi tiết để chọn phiên bản';
 }
 
 /**
@@ -141,7 +141,7 @@ export const ProductCard = memo(function ProductCard({
                   size="icon"
                   onClick={(e) => onAddToCart(product, e)}
                   className="size-9 rounded-lg"
-                  title={product.isSellable ? 'Thêm vào giỏ hàng' : 'Mở chi tiết để chọn phiên bản'}
+                  title={product.canQuickAdd ? 'Thêm vào giỏ hàng' : 'Mở chi tiết để chọn phiên bản'}
                   aria-label={`Thêm ${product.name} vào giỏ hàng`}
                 >
                   <ShoppingCart aria-hidden className="size-4" />

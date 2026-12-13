@@ -160,6 +160,8 @@ export interface ProductShowcaseItem {
   /** Xem `ProductVariantOptionView.inStock`: `false` thì `isSellable` cũng false. */
   inStock: boolean | null;
   shortDescription: string | null;
+  /** Nút trên thẻ có được thêm thẳng vào giỏ không; `false` thì mở chi tiết để khách tự chọn. */
+  canQuickAdd: boolean;
 }
 
 export function toProductShowcaseItem(product: ProductSummaryDto): ProductShowcaseItem {
@@ -167,6 +169,7 @@ export function toProductShowcaseItem(product: ProductSummaryDto): ProductShowca
   const numericPrice = hasPrice ? Number(product.minPrice) : 0;
   const defaultVariantId = product.defaultVariantId ?? null;
   const defaultVariantSku = product.defaultVariantSku ?? null;
+  const isSellable = hasPrice && product.inStock !== false && Boolean(defaultVariantId && defaultVariantSku);
   return {
     id: product.id,
     defaultVariantId,
@@ -184,8 +187,10 @@ export function toProductShowcaseItem(product: ProductSummaryDto): ProductShowca
     hasPrice,
     // Giá null nghĩa là chưa có bảng giá hiệu lực, không phải giá 0.
     displayPrice: hasPrice ? vndMoney.format(numericPrice) : 'Liên hệ tư vấn',
-    // INVARIANT: nguồn duy nhất quyết định lưới được mua nhanh hay phải mở chi tiết.
-    isSellable: hasPrice && product.inStock !== false && Boolean(defaultVariantId && defaultVariantSku),
+    isSellable,
+    // INVARIANT: nguồn duy nhất quyết định lưới được mua nhanh hay phải mở chi tiết. Nhiều phiên bản thì
+    // không chọn hộ: biến thể mặc định là biến thể rẻ nhất, có thể sai size hoặc đã hết hàng.
+    canQuickAdd: isSellable && !(product.variantCount > 1),
     inStock: product.inStock ?? null,
     shortDescription: product.shortDescription?.trim() || null,
   };

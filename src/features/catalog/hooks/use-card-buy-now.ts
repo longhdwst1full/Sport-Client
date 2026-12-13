@@ -8,8 +8,8 @@ import type { ProductShowcaseItem } from '../model/product.mapper';
 import { activeFlashPrice, useLiveVariantFlashPrices } from './use-variant-flash-prices';
 
 /**
- * Thêm 1 biến thể mặc định của thẻ vào giỏ; `false` khi thẻ chưa đủ dữ liệu biến thể (nơi gọi mở
- * chi tiết để khách tự chọn).
+ * Thêm 1 biến thể mặc định của thẻ vào giỏ; `false` khi thẻ không được quick-add (`canQuickAdd`), nơi gọi
+ * mở chi tiết để khách tự chọn.
  */
 function useAddDefaultVariant() {
   const { addItem } = useCartActions();
@@ -22,7 +22,7 @@ function useAddDefaultVariant() {
   });
   return useCallback(
     (product: ProductShowcaseItem) => {
-      if (!product.isSellable || !product.defaultVariantId || !product.defaultVariantSku) return false;
+      if (!product.canQuickAdd || !product.defaultVariantId || !product.defaultVariantSku) return false;
       const { addItem, flashPrices } = latest.current;
       // Giá hiển thị trong giỏ khớp giá thẻ đang hiện (flash nếu có); checkout vẫn báo giá lại.
       const flash = activeFlashPrice(flashPrices, product.defaultVariantId);
@@ -45,8 +45,8 @@ function useAddDefaultVariant() {
 }
 
 /**
- * "Mua ngay" trên thẻ sản phẩm (lưới trưng bày, trang danh mục, sản phẩm liên quan): thẻ chưa đủ dữ
- * liệu biến thể mặc định thì mở chi tiết để khách tự chọn; đủ thì thêm 1 vào giỏ rồi sang checkout
+ * "Mua ngay" trên thẻ sản phẩm (lưới trưng bày, trang danh mục, sản phẩm liên quan): sản phẩm nhiều
+ * phiên bản hoặc thiếu dữ liệu biến thể thì mở chi tiết; còn lại thêm 1 vào giỏ rồi sang checkout
  * `buyNow` đúng biến thể đó.
  */
 export function useCardBuyNow() {

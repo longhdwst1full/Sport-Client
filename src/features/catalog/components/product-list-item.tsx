@@ -121,7 +121,7 @@ export const ProductListItem = memo(function ProductListItem({
                 onClick={(e) => onAddToCart(product, e)}
                 disabled={unavailable}
                 className="size-9 shrink-0 rounded-lg"
-                title={product.isSellable ? 'Thêm vào giỏ' : 'Mở chi tiết để chọn phiên bản'}
+                title={product.canQuickAdd ? 'Thêm vào giỏ' : 'Mở chi tiết để chọn phiên bản'}
                 aria-label={`Thêm ${product.name} vào giỏ`}
               >
                 <ShoppingCart aria-hidden className="size-4" />

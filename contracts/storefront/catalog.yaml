@@ -330,6 +330,10 @@ components:
           type: string
           nullable: true
           description: Immutable SKU of defaultVariantId
+        variantCount:
+          type: integer
+          example: 2
+          description: "Số SKU của sản phẩm (storefront: chỉ SKU đang bán được). Lớn hơn 1 thì khách phải tự chọn phiên bản, không quick-add."
         productNo:
           type: string
         name:
@@ -411,6 +415,7 @@ components:
             pattern: ^[1-9][0-9]*$
       required:
         - id
+        - variantCount
         - productNo
         - name
         - slug
@@ -577,6 +582,10 @@ components:
           type: string
           nullable: true
           description: Immutable SKU of defaultVariantId
+        variantCount:
+          type: integer
+          example: 2
+          description: "Số SKU của sản phẩm (storefront: chỉ SKU đang bán được). Lớn hơn 1 thì khách phải tự chọn phiên bản, không quick-add."
         productNo:
           type: string
         name:
@@ -621,6 +630,7 @@ components:
           description: Có ít nhất một SKU đang bán còn hàng ở một kho chi nhánh đang hoạt động. Có trong mọi response danh sách và chi tiết; response của lệnh ghi không tính. Không lộ số lượng tồn.
       required:
         - id
+        - variantCount
         - productNo
         - name
         - slug

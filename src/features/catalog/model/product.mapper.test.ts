@@ -19,6 +19,7 @@ const summary = (overrides: Partial<ProductSummaryDto> = {}): ProductSummaryDto 
   id: '1',
   defaultVariantId: '10',
   defaultVariantSku: 'SKU-10',
+  variantCount: 1,
   productNo: 'P1',
   name: 'Máy chạy bộ',
   slug: 'may-chay-bo',
