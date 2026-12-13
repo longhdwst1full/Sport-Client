@@ -10,6 +10,7 @@ import {
 } from '@/generated/api/payments/payments';
 import type { PaymentDetailDto } from '@/generated/api/payments/payments.schemas';
 import { apiErrorMessage } from '@/lib/api/error-message';
+import { useToast } from '@/shared/components/global-toast';
 import { uploadPaymentEvidence, type VerifiedPaymentEvidenceUpload } from '../api/payment-evidence-upload';
 import { paymentRequest } from '../api/payment-request';
 import { toPaymentDetailView } from '../model/payment.mapper';
@@ -20,6 +21,24 @@ import {
   VNPAY_RETRYABLE_PAYMENT_STATUSES,
   statusIn,
 } from '../model/order.constants';
+
+/**
+ * UX: tiền vừa về trong lúc khách đang xem — toast + pháo hoa. canvas-confetti chỉ tải lúc này (dynamic import);
+ * người bật "giảm chuyển động" chỉ thấy toast.
+ */
+function celebratePayment(success: (title: string, message?: string) => void): void {
+  success('Thanh toán thành công', 'Cửa hàng đã nhận được tiền và đang xác nhận đơn của bạn.');
+  if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  void import('canvas-confetti').then(({ default: confetti }) => {
+    const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#a855f7'];
+    const endAt = Date.now() + 2_000;
+    const burst = () => {
+      confetti({ particleCount: 40, startVelocity: 45, spread: 360, ticks: 70, zIndex: 1000, colors, origin: { x: 0.1 + Math.random() * 0.8, y: 0.2 + Math.random() * 0.3 } });
+      if (Date.now() < endAt) window.setTimeout(burst, 250);
+    };
+    burst();
+  });
+}
 
 /** Chu kỳ hỏi trạng thái khi chờ SePay báo tiền về. */
 const BANK_TRANSFER_POLL_MS = 5_000;
@@ -59,6 +78,7 @@ export function useOrderPayment({
   onPaymentChanged: (status?: string) => Promise<void>;
 }) {
   const queryClient = useQueryClient();
+  const { success: toastSuccess } = useToast();
   const [file, setFile] = useState<File>();
   const [note, setNote] = useState('');
   const pendingUpload = useRef<PendingUpload | undefined>(undefined);
@@ -137,9 +157,10 @@ export function useOrderPayment({
     const status = view?.statusCode;
     if (previousStatus.current === PAYMENT_STATUS.PENDING && status && status !== PAYMENT_STATUS.PENDING) {
       void refresh.current(status);
+      if (status === PAYMENT_STATUS.SUCCESS) celebratePayment(toastSuccess);
     }
     previousStatus.current = status;
-  }, [view]);
+  }, [view, toastSuccess]);
   const canRetryVnpay = Boolean(
     view
     && view.methodCode === PAYMENT_METHOD.VNPAY
