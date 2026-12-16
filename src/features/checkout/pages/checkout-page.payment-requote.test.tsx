@@ -120,6 +120,8 @@ vi.mock('@/generated/api/checkout/checkout', async (importOriginal) => ({
 
 vi.mock('@/generated/api/customer/customer', () => ({
   listCustomerAddresses: vi.fn().mockResolvedValue([]),
+  // Thăm dò phiên khi cờ đăng nhập ở trình duyệt chưa có: khách vãng lai → 401, không phải tài khoản.
+  useGetCustomerProfile: () => ({ isSuccess: false, isPending: false }),
 }));
 vi.mock('@/generated/api/payments/payments', () => ({
   getAccountPayment: vi.fn(),
