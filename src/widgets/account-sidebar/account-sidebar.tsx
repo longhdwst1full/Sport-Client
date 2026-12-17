@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronRight, LogOut, Phone } from 'lucide-react';
+import { ChevronRight, LogOut } from 'lucide-react';
 import { useCustomerAuth } from '@/features/auth';
 import { ACCOUNT_SHOPPING_LINKS, PROFILE_TABS } from '@/features/profile';
-import { STORE_CONTACT } from '@/shared/constants';
 
 const navItemClass = (active: boolean) =>
   `flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition focus-ring-tight ${
@@ -72,17 +71,6 @@ export function AccountSidebar() {
         )}
       </nav>
 
-      <div className="rounded-2xl border border-neutral-200/80 bg-white p-5 text-sm">
-        <p className="font-bold text-neutral-950">Cần hỗ trợ đơn hàng?</p>
-        <p className="mt-1 text-xs text-neutral-600">Gọi hotline, nhân viên hỗ trợ ngay.</p>
-        <a
-          href={`tel:${STORE_CONTACT.primaryHotlineRaw}`}
-          className="mt-3 inline-flex items-center gap-2 rounded font-bold text-brand-600 hover:underline focus-ring-tight"
-        >
-          <Phone className="size-4" aria-hidden />
-          {STORE_CONTACT.primaryHotline}
-        </a>
-      </div>
     </aside>
   );
 }

@@ -5,13 +5,11 @@ import {
   LogOut,
   MapPin,
   Package,
-  Phone,
   RotateCcw,
   ShieldCheck,
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
-import { STORE_CONTACT } from '@/shared/constants';
 
 export type ProfileTab = 'info' | 'security' | 'address';
 
@@ -90,17 +88,6 @@ export function ProfileSidebar({ activeTab, onSelectTab, onLogout }: ProfileSide
         </button>
       </nav>
 
-      <div className="rounded-2xl border border-neutral-200/80 bg-white p-5 text-sm">
-        <p className="font-bold text-neutral-950">Cần hỗ trợ đơn hàng?</p>
-        <p className="mt-1 text-xs text-neutral-600">Gọi hotline, nhân viên hỗ trợ ngay.</p>
-        <a
-          href={`tel:${STORE_CONTACT.primaryHotlineRaw}`}
-          className="mt-3 inline-flex items-center gap-2 rounded font-bold text-brand-600 hover:underline focus-ring-tight"
-        >
-          <Phone className="size-4" aria-hidden />
-          {STORE_CONTACT.primaryHotline}
-        </a>
-      </div>
     </aside>
   );
 }

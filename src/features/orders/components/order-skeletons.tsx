@@ -22,7 +22,7 @@ export function OrderDetailSkeleton() {
   return (
     <div role="status" aria-label="Đang tải thông tin đơn hàng">
       <Skeleton className="h-4 w-56" />
-      <Skeleton className="mt-4 h-72 w-full rounded-2xl" />
+      <Skeleton className="mt-4 h-40 w-full rounded-2xl sm:h-44" />
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="surface-card p-6">
           <Skeleton className="h-5 w-40" />
@@ -36,7 +36,7 @@ export function OrderDetailSkeleton() {
           </div>
           <SkeletonText lines={4} className="mt-6" />
         </div>
-        <Skeleton className="h-72 w-full rounded-2xl" />
+        <Skeleton className="h-56 w-full rounded-2xl" />
       </div>
     </div>
   );
