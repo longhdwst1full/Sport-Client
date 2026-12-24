@@ -45,8 +45,6 @@ export function CheckoutPage({
   /** Nội dung điều khoản + chính sách đổi trả do route ghép (`checkout` không import `content`). */
   policyContent?: ReactNode;
 } = {}) {
-  // Bán kính giao miễn phí do Admin cấu hình; 10 km là giá trị mặc định của API khi chưa tải được.
-  const freeRadiusKm = usePublicNumberParameter('SHIPPING_FREE_RADIUS_KM', 10);
   const router = useRouter();
   const { removeItem } = useCartActions();
   const { toast } = useToast();
@@ -214,7 +212,6 @@ export function CheckoutPage({
               setShopArranged={form.setShopArranged}
               shopArrangedRequired={shopArrangedRequired}
               onSelectionChange={changeSelection}
-              freeRadiusKm={freeRadiusKm}
               quotePending={quotePending && !refreshingQuote}
               refreshingQuote={refreshingQuote}
               quoteView={displayQuoteView}

@@ -49,7 +49,6 @@ describe('Checkout shipping copy and status consistency', () => {
       <CheckoutDeliveryMethodSection
         shopArranged={false}
         setShopArranged={vi.fn()}
-        freeRadiusKm={10}
         freeOrderMinAmount={1_000_000}
         quotePending={false}
         quoteView={undefined}

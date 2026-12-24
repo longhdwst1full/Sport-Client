@@ -27,7 +27,6 @@ export function CheckoutDeliveryMethodSection({
   setShopArranged,
   shopArrangedRequired = false,
   onSelectionChange,
-  freeRadiusKm,
   quotePending,
   refreshingQuote = false,
   quoteView,
@@ -43,7 +42,6 @@ export function CheckoutDeliveryMethodSection({
   shopArrangedRequired?: boolean;
   /** Gọi sau khi khách đổi cách giao; không báo giá lại trừ khi trang quyết định (xem checkout-page). */
   onSelectionChange?: () => void;
-  freeRadiusKm: number;
   quotePending: boolean;
   /** Đang báo giá lại, `quoteView` là số cũ: giữ nguyên bố cục, chỉ làm mờ và ghi "đang cập nhật". */
   refreshingQuote?: boolean;
@@ -86,7 +84,7 @@ export function CheckoutDeliveryMethodSection({
               </span>
             </span>
             <span className="mt-0.5 block text-2xs leading-snug text-neutral-500">
-              Miễn phí {freeRadiusKm} km, toàn quốc qua GHN.
+              Giao toàn quốc qua GHN.
             </span>
 
             {!shopArranged && (
