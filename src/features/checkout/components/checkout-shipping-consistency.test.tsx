@@ -44,16 +44,15 @@ const ITEM = {
 };
 
 describe('Checkout shipping copy and status consistency', () => {
-  it('shows matching 10km and 1.000.000đ inner-city threshold on delivery card when threshold > 0', () => {
+  it('thẻ giao hàng không còn nhãn "Khuyên dùng", dòng miễn phí 10 km, "Hàng cồng kềnh" và gợi ý nhập địa chỉ', () => {
     render(
       <CheckoutDeliveryMethodSection
         shopArranged={false}
         setShopArranged={vi.fn()}
-        freeOrderMinAmount={1_000_000}
         quotePending={false}
         quoteView={undefined}
-        readyToQuote={true}
-        error="Hệ thống đang gặp sự cố. Vui lòng thử lại sau."
+        readyToQuote={false}
+        error=""
         autoQuoting={false}
         quote={undefined}
         retryQuote={vi.fn()}
@@ -61,7 +60,11 @@ describe('Checkout shipping copy and status consistency', () => {
     );
 
     const text = (document.body.textContent ?? '').replace(/\s+/g, ' ');
-    expect(text).toContain('Miễn phí ≤ 10 km hoặc đơn từ 1.000.000 ₫ (nội thành HN, TP. HCM).');
+    for (const removed of ['Khuyên dùng', 'Miễn phí', 'Hàng cồng kềnh', 'Nhập địa chỉ ở bước 1', 'Nhờ shop gửi']) {
+      expect(text).not.toContain(removed);
+    }
+    expect(text).toContain('Giao hàng tiêu chuẩn');
+    expect(text).toContain('Shop gửi');
   });
 
   it('does not claim free shipping in summary when quote errored or address is outside free zone', () => {

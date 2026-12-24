@@ -102,7 +102,7 @@ export function CheckoutShippingInfoSection({
           <FieldError id="checkout-phone-error" message={phoneError} />
         </div>
         <div className="sm:col-span-2">
-          <Field label="Email (nhận mã đơn và thông báo trạng thái giao hàng)" labelClassName={FIELD_LABEL}>
+          <Field label={<>Email (nhận mã đơn và thông báo trạng thái giao hàng) <span className="text-red-600">*</span></>} labelClassName={FIELD_LABEL}>
             <TextInput
               size="md"
               type="email"

@@ -182,6 +182,7 @@ async function renderQuoted() {
   render(<CheckoutPage />);
   fireEvent.change(screen.getByPlaceholderText('Họ và tên người nhận'), { target: { value: 'Nguyễn Test' } });
   fireEvent.change(screen.getByPlaceholderText('Ví dụ: 0912345678'), { target: { value: '0912345678' } });
+  fireEvent.change(screen.getByPlaceholderText('email@example.com'), { target: { value: 'khach@example.com' } });
   fireEvent.click(screen.getByText('chọn địa chỉ test'));
   await flush();
   expect(prepareCheckout).toHaveBeenCalledTimes(1);
@@ -267,7 +268,7 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
   it('bật/tắt "Nhờ shop gửi" chỉ tính ở client: phí chờ shop báo, tổng = tiền hàng, tắt lại hiện phí cũ', async () => {
     await renderQuoted();
 
-    fireEvent.click(screen.getByRole('radio', { name: /Nhờ shop gửi/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Shop gửi/ }));
     await flush();
     expect(screen.getByText('Shop báo riêng')).toBeTruthy();
     expect(screen.queryByText(/130\.000/)).toBeNull();
@@ -283,7 +284,7 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
   it('gửi lựa chọn cuối (thanh toán + cách giao) kèm bước xác nhận', async () => {
     await renderQuoted();
     fireEvent.click(screen.getByRole('radio', { name: /VNPay/ }));
-    fireEvent.click(screen.getByRole('radio', { name: /Nhờ shop gửi/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Shop gửi/ }));
 
     await submitOrder();
 
@@ -314,6 +315,7 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
       render(<CheckoutPage />);
       fireEvent.change(screen.getByPlaceholderText('Họ và tên người nhận'), { target: { value: 'Nguyễn Test' } });
       fireEvent.change(screen.getByPlaceholderText('Ví dụ: 0912345678'), { target: { value: '0912345678' } });
+      fireEvent.change(screen.getByPlaceholderText('email@example.com'), { target: { value: 'khach@example.com' } });
       fireEvent.click(screen.getByText('chọn địa chỉ test'));
       await flush();
 
@@ -333,6 +335,7 @@ describe('CheckoutPage – phí giao tính một lần theo địa chỉ + giỏ
     const view = render(<CheckoutPage />);
     fireEvent.change(screen.getByPlaceholderText('Họ và tên người nhận'), { target: { value: 'Nguyễn Test' } });
     fireEvent.change(screen.getByPlaceholderText('Ví dụ: 0912345678'), { target: { value: '0912345678' } });
+    fireEvent.change(screen.getByPlaceholderText('email@example.com'), { target: { value: 'khach@example.com' } });
     fireEvent.click(screen.getByText('chọn địa chỉ test'));
     await flush();
     expect(prepareCheckout.mock.calls[0][0]).toEqual([{ variantId: 'v1', quantity: 1 }]);

@@ -73,18 +73,6 @@ export function CheckoutDeliveryMethodSection({
               <strong className={`text-xs font-bold ${!shopArranged ? 'text-on-selected' : 'text-neutral-900'}`}>
                 Giao hàng tiêu chuẩn
               </strong>
-              <span
-                className={`rounded-full px-1.5 py-0.5 text-3xs font-semibold ring-1 ring-inset ${
-                  !shopArranged
-                    ? 'bg-white text-brand-700 ring-brand-200'
-                    : 'bg-neutral-100 text-neutral-600 ring-neutral-200'
-                }`}
-              >
-                Khuyên dùng
-              </span>
-            </span>
-            <span className="mt-0.5 block text-2xs leading-snug text-neutral-500">
-              Giao toàn quốc qua GHN.
             </span>
 
             {!shopArranged && (
@@ -123,11 +111,7 @@ export function CheckoutDeliveryMethodSection({
                       {quoteView.branchName && <> · Từ {quoteView.branchName}</>}
                     </p>
                   </div>
-                ) : !readyToQuote ? (
-                  <span className="font-medium text-neutral-600">
-                    Nhập địa chỉ ở bước 1 để xem phí giao.
-                  </span>
-                ) : (
+                ) : !readyToQuote ? null : (
                   <span className="font-semibold text-red-600">Chưa tính được phí vận chuyển</span>
                 )}
               </div>
@@ -148,12 +132,12 @@ export function CheckoutDeliveryMethodSection({
 
           <span className="min-w-0 flex-1">
             <strong className={`block text-xs font-bold ${shopArranged ? 'text-on-selected' : 'text-neutral-900'}`}>
-              Nhờ shop gửi
+              Shop gửi
             </strong>
             <span className="mt-0.5 block text-2xs leading-snug text-neutral-500">
               {shopArrangedRequired
-                ? 'Đơn hàng cồng kềnh chỉ hỗ trợ nhờ shop gửi; shop liên hệ báo cước.'
-                : 'Hàng cồng kềnh; shop báo cước riêng.'}
+                ? 'Đơn hàng này chỉ hỗ trợ shop gửi; shop liên hệ báo cước.'
+                : 'Shop báo cước riêng.'}
             </span>
             {shopArranged && (
               <div className="mt-1.5 border-t border-neutral-100/90 pt-1.5">

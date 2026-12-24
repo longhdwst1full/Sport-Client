@@ -10,7 +10,6 @@ import { isOverStock, useCartActions, useCartStockLimits, type CartItem } from '
 import { useCustomerAuth } from '@/features/auth';
 import { useGetCustomerProfile } from '@/generated/api/customer/customer';
 import { useToast } from '@/shared/components/global-toast';
-import { usePublicNumberParameter } from '@/features/site-config';
 import { toOrderDetailView } from '@/features/orders';
 import { CheckoutOrderSummary } from '../components/checkout-order-summary';
 import { CheckoutSuccess } from '../components/checkout-success';

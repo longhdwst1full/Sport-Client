@@ -39,7 +39,7 @@ export function useCheckoutForm() {
   // Tên người nhận bắt buộc: báo đỏ như ô SĐT khi để trống. Backend vẫn là nơi chuẩn hoá cuối.
   const nameInvalid = name.trim() ? undefined : 'Vui lòng nhập tên người nhận.';
   const phoneInvalid = phoneError(phone);
-  const emailInvalid = emailError(email);
+  const emailInvalid = emailError(email, { required: true });
 
   const buildInput = () => ({
     recipient: {

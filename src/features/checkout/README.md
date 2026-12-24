@@ -11,14 +11,14 @@
 - `useCheckoutPickupOptions(lines)` gọi `listCheckoutPickupOptions` (tồn từng chi nhánh cho đúng các dòng đang đặt, cache 15 giây); `toPickupOptionViews` ánh xạ sang `PickupOptionView` (nhãn tồn: "Còn N", "Chỉ còn N, cần M", "Hết hàng", "Đủ hàng cho cả giỏ").
 - `useCheckoutForm.pickupBranchId` (`null` = Backend chọn, mặc định Hà Nội). Đổi chi nhánh: có báo giá thì `invalidateQuote(true)` (giữ số cũ mờ) để `useAutoQuote` báo giá lại kèm `pickupBranchId`; phí/tổng luôn do Backend tính, client không tự tính.
 - 409 `CHECKOUT_PICKUP_BRANCH_UNAVAILABLE` (chi nhánh vừa hết hàng): bỏ lựa chọn, báo giá lại theo chi nhánh còn hàng và báo khách.
-- Bộ chọn chỉ hiện khi có từ hai chi nhánh và không ở chế độ "Nhờ shop gửi". Sau khi đặt đơn không đổi được (nhân viên đổi ở Admin).
+- Bộ chọn chỉ hiện khi có từ hai chi nhánh và không ở chế độ "Shop gửi". Sau khi đặt đơn không đổi được (nhân viên đổi ở Admin).
 
 ## Luồng 3 bước (2026-09-26)
 
 | Bước | Nội dung | Điều kiện sang bước sau |
 | --- | --- | --- |
 | 1. Địa chỉ nhận hàng | Khách đăng nhập chọn từ sổ địa chỉ (`listCustomerAddresses`, điền sẵn địa chỉ mặc định) hoặc "Giao tới địa chỉ khác"; khách vãng lai nhập tay | Đủ người nhận, SĐT, số nhà và chọn tới phường/xã |
-| 2. Vận chuyển & thanh toán | "Giao hàng tiêu chuẩn" hiện phí từ báo giá tự động ("Đang tính phí…" khi chờ, "Thử lại" khi lỗi, không bao giờ hiện 0 ₫ tạm) hoặc "Nhờ shop gửi"; chọn COD hay VNPay | Đã có báo giá |
+| 2. Vận chuyển & thanh toán | "Giao hàng tiêu chuẩn" hiện phí từ báo giá tự động ("Đang tính phí…" khi chờ, "Thử lại" khi lỗi, không bao giờ hiện 0 ₫ tạm) hoặc "Shop gửi"; chọn COD hay VNPay | Đã có báo giá |
 | 3. Xác nhận đơn | Xem lại địa chỉ, chi nhánh, vận chuyển, thanh toán (nút Sửa quay về bước tương ứng); đồng ý điều khoản | Tích điều khoản; báo giá không ở trạng thái chờ tư vấn |
 
 - Nút đặt hàng chỉ nằm ở tóm tắt đơn của bước 3. Bấm thì `confirm` (giữ hàng 30 phút) rồi `place` với idempotency key giữ nguyên khi thử lại.
@@ -33,7 +33,8 @@ Chưa làm (cần Backend): gọi lại GHN khi đặt đơn và báo `SHIPPING_
 
 - Tự gọi báo giá (`quote*Checkout`) sau 700 ms khi đủ tên, SĐT, số nhà và chọn tới phường/xã; lượt cũ bị bỏ qua theo `quoteSeq`. Sửa bất kỳ trường nào thì báo giá cũ bị huỷ.
 - Freeship dưới 10 km là luật `BRANCH_FREE` của Backend, chỉ áp khi khách bấm "Dùng vị trí hiện tại" (có toạ độ). Chưa có luật theo quận nội thành.
-- "Nhờ shop gửi" (2026-10-09) là state cục bộ: báo giá luôn là giao thường (phí hãng); bật thì tóm tắt hiện phí "Shop báo riêng" và tổng = tiền hàng, tắt thì hiện lại phí hãng của lượt báo giá đầu — không gọi API. Lúc đặt đơn gửi `shippingArrangement: 'SHOP_ARRANGED'` trong body confirm để Backend chuyển phiên sang SHOP_ARRANGED; khách **đặt được đơn ngay**, shop gọi thống nhất và thu cước riêng. Chỗ nào hiện phí phải ghi "Shop báo riêng", không bao giờ hiện 0 ₫/"Miễn phí".
+- Email người nhận **bắt buộc** (2026-12-22, `emailError(..., { required: true })`); Backend vẫn coi email là tùy chọn.
+- "Shop gửi" (2026-10-09) là state cục bộ: báo giá luôn là giao thường (phí hãng); bật thì tóm tắt hiện phí "Shop báo riêng" và tổng = tiền hàng, tắt thì hiện lại phí hãng của lượt báo giá đầu — không gọi API. Lúc đặt đơn gửi `shippingArrangement: 'SHOP_ARRANGED'` trong body confirm để Backend chuyển phiên sang SHOP_ARRANGED; khách **đặt được đơn ngay**, shop gọi thống nhất và thu cước riêng. Chỗ nào hiện phí phải ghi "Shop báo riêng", không bao giờ hiện 0 ₫/"Miễn phí".
 - `requestShippingConsultation: true` vẫn còn trong hợp đồng và vẫn nghĩa là "chờ nhân viên chốt cước mới đặt được"; Storefront hiện không có nút nào chọn đường đó, nhưng vẫn phải xử lý báo giá `requiresShippingConsultation` do Backend trả về.
 - `resolveCheckoutQuoteGate` là nơi duy nhất quyết định có cho đặt hàng: `CONSULTATION_PENDING` (chờ tư vấn cước) chặn, `shippingFeePending` không bao giờ chặn.
 - Thanh toán storefront chỉ còn `COD` và `VNPAY`; `BANK_TRANSFER` vẫn tồn tại ở Backend cho POS.
