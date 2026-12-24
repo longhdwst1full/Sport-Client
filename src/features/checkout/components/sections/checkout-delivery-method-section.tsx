@@ -108,7 +108,6 @@ export function CheckoutDeliveryMethodSection({
                     )}
                     <p className="text-neutral-500">
                       Dự kiến nhận hàng: <strong className="font-semibold text-neutral-700">{quoteView.etaLabel}</strong>
-                      {quoteView.branchName && <> · Từ {quoteView.branchName}</>}
                     </p>
                   </div>
                 ) : !readyToQuote ? null : (

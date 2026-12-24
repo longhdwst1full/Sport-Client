@@ -10,7 +10,7 @@ export class CatalogPage extends StorefrontPage {
     this.page.getByTestId('catalog-sort-select').or(this.page.locator('select:visible')).first();
   readonly productLinks = (): Locator => this.page.locator('a[href^="/products/"]:visible');
   readonly emptyState = (): Locator =>
-    this.page.getByText('Không tìm thấy sản phẩm phù hợp');
+    this.page.getByRole('heading', { name: 'Không tìm thấy sản phẩm phù hợp' }).first();
 
   async openAll(): Promise<void> {
     await this.goto('/products');
