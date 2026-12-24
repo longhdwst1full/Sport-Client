@@ -56,7 +56,9 @@ describe('CartPickupNotice', () => {
   it('says so when no branch can cover the whole cart', () => {
     hook.value.mockReturnValue(pickup([option('11', 'Hà Nội', false), option('12', 'HCM', false)]));
     render(<CartPickupNotice lines={lines} />);
-    expect(screen.getByRole('status').textContent).toContain('không chi nhánh nào đủ hàng');
+    const text = screen.getByRole('status').textContent ?? '';
+    expect(text).toContain('không chi nhánh nào đủ hàng');
+    expect(text).toContain('đặt thành nhiều đơn');
   });
 
   it('renders nothing when the preferred branch is fine or none was chosen', () => {

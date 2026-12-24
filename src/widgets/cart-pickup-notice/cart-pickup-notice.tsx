@@ -24,7 +24,7 @@ export function CartPickupNotice({ lines }: CartPickupNoticeProps) {
     if (pickup.isError || pickup.isPlaceholderData || pickup.options.length === 0) return null;
     const usable = pickup.options.filter((option) => option.selectable);
     if (usable.length === 0) {
-      return 'Hiện không chi nhánh nào đủ hàng cho cả giỏ. Hãy giảm số lượng hoặc bỏ bớt sản phẩm để đặt hàng.';
+      return 'Hiện không chi nhánh nào đủ hàng cho cả giỏ. Hãy giảm số lượng, hoặc bỏ chọn bớt sản phẩm để đặt thành nhiều đơn (mỗi đơn lấy từ một chi nhánh).';
     }
     const preferred = preferredBranchId
       ? pickup.options.find((option) => option.branchId === preferredBranchId)

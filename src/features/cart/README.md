@@ -95,10 +95,20 @@ Giới hạn còn lại: đăng xuất khi giỏ server đang bị cắt thì c�
 - Ngưỡng `SHIPPING_FREE_ORDER_MIN_AMOUNT` (tham số công khai, 0 = tắt) do `site-config` đọc; `cart` là kernel nên không import `site-config` — route giỏ/checkout bọc `FreeShippingBridge` (`app/(storefront)/_components`) cấp số qua `FreeShippingThresholdProvider`/`useFreeShippingThreshold`.
 - `FreeShippingProgress` (giỏ + tóm tắt checkout) chỉ là NHẮC theo tạm tính client; có miễn phí hay không do báo giá checkout (`freeDeliveryReason = ORDER_AMOUNT_THRESHOLD`) quyết định.
 
+## Giỏ và chi nhánh lấy hàng (2026-12-24)
+
+- Giỏ KHÔNG lưu chi nhánh: dòng giỏ chỉ có biến thể + số lượng. Một đơn lấy từ MỘT chi nhánh (luật Backend, `applyPickupPreference`), chi nhánh chọn ở checkout; gắn chi nhánh vào dòng giỏ sẽ buộc tách đơn theo kho.
+- Trần số lượng khi thêm từ PDP là `variant.availableQuantity` (kho tốt nhất, số API trả), KHÔNG phải tồn chi nhánh đang chọn: dùng tồn chi nhánh từng cắt giỏ 4 xuống 3 khi đổi sang chi nhánh còn 3 trong khi chi nhánh kia vẫn đủ 4. Tồn chi nhánh chỉ để cảnh báo (`product-purchase-panel`, không cắt giỏ).
+- Chi nhánh ưu tiên là một giá trị `sessionStorage` dùng chung (`preferred-pickup-branch`), lần chọn sau cùng thắng; nút đặt hàng ở giỏ không truyền `?branch=`.
+- Trang giỏ nhận widget `PickupNotice` qua prop (`widgets/cart-pickup-notice`, ghép ở route; cart không import checkout): chỉ THÔNG BÁO khi chi nhánh ưu tiên không đủ cả giỏ đang chọn hoặc không chi nhánh nào đủ. Không chặn; checkout tự chuyển sang chi nhánh còn hàng hoặc báo 409 `CHECKOUT_PICKUP_BRANCH_UNAVAILABLE`.
+- Không chi nhánh nào đủ cả giỏ: Backend trả hết hàng hoặc chuyển "chờ tư vấn" (xem `checkout/README.md`, mục "Tách kho"); cách tránh là bỏ chọn bớt sản phẩm và đặt nhiều đơn.
+- Kiểm chứng: test `product-purchase-panel.test.tsx` (nhóm "cart across branches") và `cart-pickup-notice.test.tsx`; mô phỏng Playwright với tồn giả lập. Chưa có kiểm thử với tồn nhiều chi nhánh thật.
+
 ## Revision history
 
 | Version | Date | Change summary |
 | --- | --- | --- |
+| 2.9.0 | 2026-12-24 | Giỏ và chi nhánh: trần theo kho tốt nhất, cảnh báo tồn chi nhánh ở PDP, widget `PickupNotice` ở trang giỏ. |
 | 2.8.0 | 2026-11-16 | Đồng bộ giỏ giữa nhiều tab: `Providers` nghe sự kiện `storage` của `LocalStorageKey.CART` và `hydrateCart` lại, để tab cũ không ghi đè (máy và giỏ tài khoản) món vừa thêm ở tab khác. Test KB5 ở `tests/scenarios/partial-checkout-cart.scenario.test.tsx`. |
 | 2.7.0 | 2026-11-16 | Khôi phục giỏ tài khoản sau checkout một phần (cờ + `account-cart-restore`), test ở `account-cart-restore.test.ts`. |
 | 2.6.0 | 2026-11-15 | Accessible Modal cho xóa toàn giỏ, focus an toàn và test xác nhận/hủy/Escape. |
