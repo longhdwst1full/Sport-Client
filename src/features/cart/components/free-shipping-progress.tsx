@@ -36,7 +36,7 @@ export function FreeShippingProgress({ subtotal, threshold, className = '' }: Fr
       </div>
       <p className={`mt-1.5 font-semibold ${progress.reached ? 'text-success-700' : 'text-neutral-600'}`}>
         {progress.reached
-          ? 'Đơn của bạn đạt mức miễn phí giao hàng'
+          ? 'Đủ mức tiền hàng, miễn phí giao nếu địa chỉ trong nội thành HN/HCM'
           : `Mua thêm ${formatVnd(progress.remaining)} để được miễn phí giao hàng`}
       </p>
     </div>
