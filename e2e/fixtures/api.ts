@@ -60,3 +60,19 @@ export async function fetchPosts(request: APIRequestContext): Promise<{ slug: st
   const body = (await response.json()) as { items?: { slug: string; title: string }[] };
   return body.items ?? [];
 }
+
+/**
+ * Sản phẩm còn hàng mà danh mục chính còn ít nhất một sản phẩm khác: khối "Sản phẩm liên quan" chỉ hiện khi có
+ * sản phẩm cùng danh mục, nên không dùng sản phẩm đầu danh sách (có thể là sản phẩm duy nhất của danh mục).
+ */
+export async function productWithSiblings(request: APIRequestContext): Promise<CatalogProduct> {
+  const products = await fetchProducts(request, 50, { inStock: true });
+  const perCategory = new Map<string, number>();
+  for (const product of products) {
+    const key = product.primaryCategory ?? '';
+    perCategory.set(key, (perCategory.get(key) ?? 0) + 1);
+  }
+  const found = products.find((product) => product.primaryCategory && (perCategory.get(product.primaryCategory) ?? 0) >= 2);
+  if (!found) throw new Error('Không có danh mục nào có từ 2 sản phẩm còn hàng: môi trường chưa đủ dữ liệu cho ca này.');
+  return found;
+}

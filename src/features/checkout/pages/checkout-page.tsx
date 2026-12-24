@@ -244,6 +244,7 @@ export function CheckoutPage({
             refreshing={refreshingQuote}
             authLoaded={isLoaded}
             shopArranged={shopArranged}
+            quoteError={Boolean(error) && !displayQuoteView}
             showSubmit={true}
             acceptedTerms={form.acceptedTerms}
             setAcceptedTerms={form.setAcceptedTerms}

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ProductDetailPage } from '../pages/product-detail.page';
 import { CartPage } from '../pages/cart.page';
-import { firstProduct } from '../fixtures/api';
+import { firstProduct, productWithSiblings } from '../fixtures/api';
 
 test.describe('PDP — Chi tiết sản phẩm', () => {
   test('PDP-01: render tên, breadcrumb và giá từ API', async ({ page, request }) => {
@@ -65,7 +65,8 @@ test.describe('PDP — Chi tiết sản phẩm', () => {
   });
 
   test('PDP-07: có khối sản phẩm liên quan', async ({ page, request }) => {
-    const product = await firstProduct(request);
+    // Sản phẩm đầu danh sách có thể là sản phẩm duy nhất của danh mục (khối liên quan bị ẩn đúng thiết kế).
+    const product = await productWithSiblings(request);
     const pdp = new ProductDetailPage(page);
     await pdp.open(product.slug);
 

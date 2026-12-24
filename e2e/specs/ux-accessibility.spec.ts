@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test';
 import type { ProductListResponseDto } from '../../src/generated/api/catalog/catalog.schemas';
 
 // Chỉ fixture browser GET, không tạo sản phẩm/giỏ/đơn trên DB dùng chung.
-// SSR vẫn dùng backend thật; khi lỗi, client island retry nhận fixture để kiểm đúng thẻ có dữ liệu.
+// SSR luôn dùng backend thật và `page.route` không chặn được lời gọi server, nên test đổi cách sắp xếp để client
+// gọi lại API; lời gọi đó mới nhận fixture. Không dựa vào việc SSR bị lỗi (trước đây ca này chỉ đạt khi backend hỏng).
 const catalog = {
   items: [
     { id: '900001', productNo: 'A11Y-1', name: 'Sản phẩm kiểm tra tương phản', slug: 'a11y-contrast', brand: 'Thương hiệu kiểm thử',
@@ -21,6 +22,7 @@ for (const width of [390, 1440]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('**/api/v1/catalog/products?**', (route) => route.fulfill({ json: catalog }));
     await page.goto('/products');
+    await page.getByTestId('catalog-sort-select').or(page.locator('select:visible')).first().selectOption({ label: 'Giá: Cao đến Thấp' });
     await expect(page.getByRole('link', { name: 'Sản phẩm kiểm tra tương phản', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sản phẩm chưa có bảng giá', exact: true })).toBeVisible();
     const cards = page.locator('main article');

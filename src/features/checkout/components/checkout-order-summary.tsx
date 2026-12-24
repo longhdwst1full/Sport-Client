@@ -23,6 +23,8 @@ interface CheckoutOrderSummaryProps {
   authLoaded: boolean;
   /** "Nhờ shop gửi" đang chọn: phí vận chuyển do shop báo và thu riêng, tổng chỉ gồm tiền hàng. */
   shopArranged?: boolean;
+  /** Báo giá lỗi và chưa có số phí: không được khẳng định đơn miễn phí giao. */
+  quoteError?: boolean;
   /** Đang gọi báo giá: hiện "Đang tính phí", không bao giờ hiện 0 ₫ tạm. */
   quoting?: boolean;
   /** Đang báo giá lại, `quote` là số cũ (vd. vừa đổi phương thức thanh toán): giữ số, làm mờ phí và tổng. */
@@ -46,6 +48,7 @@ export function CheckoutOrderSummary({
   busy,
   authLoaded,
   shopArranged = false,
+  quoteError = false,
   quoting = false,
   refreshing = false,
   showSubmit = false,
@@ -64,6 +67,11 @@ export function CheckoutOrderSummary({
   const consultationPending = Boolean(quote?.requiresShippingConsultation);
   const shippingPending = shopArranged || consultationPending || Boolean(quote?.shippingFeePending);
   const hasFinalTotal = !shippingPending && !quoting && Boolean(quote);
+  // CONTRACT: đủ ngưỡng tiền hàng mới chỉ là điều kiện cần; miễn phí giao còn tuỳ khu vực và hàng không cồng kềnh
+  // (do Backend quyết khi báo giá). Báo giá lỗi hoặc phí giao > 0 thì không được hiện "đạt mức miễn phí giao hàng".
+  const thresholdReached = freeShippingThreshold > 0 && localSubtotal >= freeShippingThreshold;
+  const freeZoneUnknown = thresholdReached && quoteError && !quote;
+  const outsideFreeZone = thresholdReached && !quoteError && !quoting && (quote?.shippingTotalAmount ?? 0) > 0;
   const mobileTotalLabel = hasFinalTotal && quote ? quote.grandTotalLabel : formatVnd(localSubtotal);
   const submitIsDisabled = busy || !authLoaded || submitDisabled;
   const shippingRow: { value: ReactNode; className?: string } = shippingPending
@@ -138,7 +146,19 @@ export function CheckoutOrderSummary({
             />
           )}
           {/* "Nhờ shop gửi"/chờ tư vấn: phí nằm ngoài hệ thống, ngưỡng miễn phí không áp dụng nên không nhắc. */}
-          {!shippingPending && <FreeShippingProgress subtotal={localSubtotal} threshold={freeShippingThreshold} />}
+          {!shippingPending && freeZoneUnknown && (
+            <p className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+              Hiện chưa kiểm tra được khu vực miễn phí do lỗi tính phí. Bạn thử tính lại phí giao hàng ở bước trên.
+            </p>
+          )}
+          {!shippingPending && !freeZoneUnknown && outsideFreeZone && (
+            <p className="rounded-xl bg-neutral-50 p-3 text-xs leading-5 text-neutral-700">
+              Đơn đã đủ mức tiền hàng nhưng địa chỉ ngoài khu vực miễn phí giao hàng, nên được tính phí giao.
+            </p>
+          )}
+          {!shippingPending && !freeZoneUnknown && !outsideFreeZone && (
+            <FreeShippingProgress subtotal={localSubtotal} threshold={freeShippingThreshold} />
+          )}
           {shippingPending && (
             <p className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">
               {consultationPending

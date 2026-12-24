@@ -103,7 +103,8 @@ export function ProductBranchStock({
         </h3>
       </div>
 
-      <ul
+      {/* a11y: nhóm radio là div, không dùng ul/li (li ngoài ul/ol bị axe báo "listitem" mức serious). */}
+      <div
         role="radiogroup"
         aria-label="Chọn chi nhánh lấy hàng"
         className="mt-2 flex flex-wrap gap-2"
@@ -111,7 +112,7 @@ export function ProductBranchStock({
         {availableOptions.map((option) => {
           const isSelected = activeBranchId === option.branchId;
           return (
-            <li key={option.branchId} aria-disabled="false">
+            <div key={option.branchId}>
               <button
                 type="button"
                 role="radio"
@@ -138,10 +139,10 @@ export function ProductBranchStock({
                 </span>
 
               </button>
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </div>
     </section>
   );
 }
