@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, type ComponentType } from 'react';
 import { useCartActions, useCartItems } from '../hooks/use-cart';
 import { useCartLinePricing } from '../hooks/use-cart-line-pricing';
 import { useCartHydrated } from '../hooks/use-cart-hydrated';
@@ -16,7 +16,12 @@ import { CartSelectAllBar } from '../components/cart-select-all-bar';
 import { CartItemRow } from '../components/cart-item-row';
 import { CartSummary } from '../components/cart-summary';
 
-export function CartPage() {
+export interface CartPickupNoticeSlotProps {
+  lines: ReadonlyArray<{ variantId: string; quantity: number }>;
+}
+
+/** `PickupNotice`: widget báo chi nhánh không đủ hàng do route ghép (cart không import checkout). */
+export function CartPage({ PickupNotice }: { PickupNotice?: ComponentType<CartPickupNoticeSlotProps> } = {}) {
   const [clearConfirmationOpen, setClearConfirmationOpen] = useState(false);
   const { removeItem, clear, updateQuantity: setQuantity } = useCartActions();
   const priceLine = useCartLinePricing();
@@ -150,6 +155,10 @@ export function CartPage() {
                 itemCount={items.length}
                 selectedCount={selectedItems.length}
               />
+
+              {PickupNotice && selectedItems.length > 0 && (
+                <PickupNotice lines={selectedItems.map(({ variantId, quantity }) => ({ variantId, quantity }))} />
+              )}
 
               {items.map((item) => {
                 const availableQuantity = stockOf(item);

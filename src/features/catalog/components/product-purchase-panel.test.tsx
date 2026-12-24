@@ -129,3 +129,43 @@ describe('ProductPurchasePanel stock limit', () => {
     expect(routerPush).toHaveBeenCalledWith('/checkout?buyNow=v1&branch=12');
   });
 });
+
+describe('ProductPurchasePanel cart across branches', () => {
+  // HCM còn 4, Hà Nội còn 3 → tồn kho tốt nhất của biến thể là 4.
+  const BranchStockHn = ({ onSelectBranch, onBranchStockChange }: {
+    variantId: string;
+    selectedBranchId?: string | null;
+    onSelectBranch?: (branchId: string | null) => void;
+    onBranchStockChange?: (availableQuantity: number | null) => void;
+  }) => (
+    <button
+      type="button"
+      onClick={() => {
+        onSelectBranch?.('11');
+        onBranchStockChange?.(3);
+      }}
+    >
+      Chọn Hà Nội
+    </button>
+  );
+
+  it('caps the cart line by the best-branch stock, not the selected branch, and warns instead of cutting', () => {
+    cartItems = [{ variantId: 'v1', quantity: 4 }];
+    render(<ProductPurchasePanel product={product(4)} BranchStock={BranchStockHn} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn Hà Nội' }));
+
+    expect(screen.getByRole('status').textContent).toContain('Chi nhánh đang chọn chỉ còn 3');
+    expect(screen.getByRole('status').textContent).toContain('Giỏ của bạn đã có 4');
+
+    fireEvent.click(screen.getByRole('button', { name: /Thêm vào giỏ/ }));
+    expect(addItem).toHaveBeenCalledWith(expect.objectContaining({ variantId: 'v1', availableQuantity: 4 }));
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Đã chạm số lượng còn lại' }));
+  });
+
+  it('shows no branch warning when the cart fits the selected branch', () => {
+    cartItems = [{ variantId: 'v1', quantity: 2 }];
+    render(<ProductPurchasePanel product={product(4)} BranchStock={BranchStockHn} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn Hà Nội' }));
+    expect(screen.queryByText(/Chi nhánh đang chọn chỉ còn/)).toBeNull();
+  });
+});

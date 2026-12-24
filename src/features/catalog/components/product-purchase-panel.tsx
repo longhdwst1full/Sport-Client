@@ -118,6 +118,12 @@ export function ProductPurchasePanel({
   // Không có giá thì không có "giá 0": giỏ và checkout sẽ báo giá lệch hẳn với màn này.
   const price = selectedVariant?.sellable ? (flash?.price ?? selectedVariant.priceAmount) : null;
   const priceLabel = flash?.priceLabel ?? selectedVariant?.priceLabel;
+  // Số đã có trong giỏ vượt tồn chi nhánh đang chọn: không cắt giỏ, chỉ báo để khách chọn chi nhánh đủ hàng.
+  const inCartQuantity = cartItems.find(({ variantId }) => variantId === selectedVariant?.id)?.quantity ?? 0;
+  const branchShort =
+    branchAvailableQuantity !== null && inCartQuantity > 0 && inCartQuantity > branchAvailableQuantity
+      ? branchAvailableQuantity
+      : null;
   const canAdd = Boolean(selectedVariant?.sellable && price !== null && maxQuantity >= 1);
   // Hết hàng vẫn hiện giá (có giá thật) nhưng khoá mua: không đưa hàng không có sẵn vào checkout.
   const outOfStock =
@@ -126,13 +132,16 @@ export function ProductPurchasePanel({
   /** Đưa biến thể đang chọn vào giỏ; trả `false` khi không mua được để hai nút dừng sớm. */
   const addSelectedToCart = () => {
     if (!selectedVariant || !canAdd || price === null) return false;
-    // Giỏ đã có sẵn biến thể này: slice kẹp tổng về số đặt được — báo để khách không tưởng đã thêm đủ.
+    // CONTRACT: giỏ không gắn chi nhánh, một đơn lấy từ MỘT chi nhánh. Trần của dòng giỏ là số đặt được ở kho tốt
+    // nhất (`variant.availableQuantity`, cùng số API/giỏ dùng), không phải tồn chi nhánh vừa chọn: dùng tồn chi nhánh
+    // sẽ cắt hụt dòng giỏ vốn vẫn đặt được ở chi nhánh khác (HCM 4, đổi sang HN còn 3 → giỏ 4 bị cắt xuống 3).
+    const cartCap = selectedVariant.availableQuantity ?? null;
     const inCart = cartItems.find(({ variantId }) => variantId === selectedVariant.id)?.quantity ?? 0;
-    if (availableQuantity !== null && inCart + quantity > maxQuantity) {
+    if (cartCap !== null && inCart + quantity > maxOrderableQuantity(cartCap)) {
       toast({
         type: 'info',
         title: 'Đã chạm số lượng còn lại',
-        message: `Giỏ hàng đã có ${inCart}; chỉ còn ${maxQuantity} sản phẩm có thể đặt nên giỏ được giữ ở ${maxQuantity}.`,
+        message: `Giỏ hàng đã có ${inCart}; chỉ còn ${maxOrderableQuantity(cartCap)} sản phẩm có thể đặt nên giỏ được giữ ở ${maxOrderableQuantity(cartCap)}.`,
       });
     }
     addItem({
@@ -146,7 +155,7 @@ export function ProductPurchasePanel({
       price,
       regularPrice: selectedVariant.priceAmount ?? undefined,
       quantity,
-      availableQuantity: availableQuantity ?? undefined,
+      availableQuantity: cartCap ?? undefined,
     });
     return true;
   };
@@ -258,6 +267,12 @@ export function ProductPurchasePanel({
           onSelectBranch={setSelectedBranchId}
           onBranchStockChange={setBranchAvailableQuantity}
         />
+      )}
+
+      {branchShort !== null && (
+        <p className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900" role="status">
+          Chi nhánh đang chọn chỉ còn {branchShort}. Giỏ của bạn đã có {inCartQuantity}, hãy chọn chi nhánh còn đủ hàng.
+        </p>
       )}
 
       {ShippingEstimate && selectedVariant && selectedVariant.sellable && (

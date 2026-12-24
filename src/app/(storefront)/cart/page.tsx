@@ -1,4 +1,5 @@
 import { CartPage } from '@/features/cart';
+import { CartPickupNotice } from '@/widgets/cart-pickup-notice';
 import { NOINDEX_ROBOTS } from '@/lib/seo/page-metadata';
 import { FreeShippingBridge } from '../_components/free-shipping-bridge';
 
@@ -10,7 +11,7 @@ export const metadata = { title: 'Giỏ hàng', robots: NOINDEX_ROBOTS };
 export default function Page() {
   return (
     <FreeShippingBridge>
-      <CartPage />
+      <CartPage PickupNotice={CartPickupNotice} />
     </FreeShippingBridge>
   );
 }
